@@ -1,0 +1,136 @@
+# Synthetic backend reference, not a historical project document.
+openapi: 3.1.0
+info:
+  title: Synthetic rewards
+  version: 1.0.0
+x-error-codes:
+  E_DUPLICATE: Reward already submitted
+x-pagination:
+  page: int
+  total: int
+x-time-format: ISO-8601
+security:
+  - bearerAuth: []
+paths:
+  /rewards/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Reward identifier
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      summary: Get reward
+      tags: [Rewards]
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+          description: Page number
+      responses:
+        '200':
+          description: Reward details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+        '400':
+          description: Invalid identifier
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error:
+                    type: string
+                    description: Error reason
+    post:
+      summary: Submit reward
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [choice, password]
+              properties:
+                choice:
+                  oneOf:
+                    - type: integer
+                      description: Numeric choice
+                    - type: string
+                      description: Named choice
+                  description: Selected choice
+                password:
+                  type: string
+                  writeOnly: true
+                  description: Submission password
+                server_id:
+                  type: integer
+                  readOnly: true
+                  description: Server assigned identifier
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reward'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Base:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: integer
+          enum: [0, 1]
+          description: Result code
+        message:
+          type: string
+          description: Result message
+    Envelope:
+      allOf:
+        - $ref: '#/components/schemas/Base'
+        - type: object
+          required: [data, total]
+          properties:
+            data:
+              type: array
+              description: Reward list
+              items:
+                $ref: '#/components/schemas/Reward'
+            total:
+              type: integer
+              description: Matching count
+    Reward:
+      type: object
+      required: [id, state]
+      properties:
+        id:
+          type: integer
+          description: Reward identifier
+        state:
+          type: string
+          enum: [pending, claimed]
+          x-state-enums:
+            pending: Can claim
+            claimed: Already claimed
+          description: Reward lifecycle
+        note:
+          type: [string, 'null']
+          enum: [ready, null]
+          x-null-semantics: null means no note
+        secret:
+          type: string
+          writeOnly: true
+          description: Never returned

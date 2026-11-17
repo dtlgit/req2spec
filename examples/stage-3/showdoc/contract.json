@@ -1,0 +1,313 @@
+{
+  "contractVersion": "0.1",
+  "meta": {
+    "project": "synthetic-showdoc",
+    "generatedAt": "2026-11-03T12:00:00+08:00",
+    "side": "backend",
+    "apiDocHash": "sha256:8804feb768c91a0881463d82cab663051b8b2052f836f39ca645e4ddb06fef18"
+  },
+  "conventions": {
+    "namingStyle": "preserve",
+    "envelope": {},
+    "pagination": {},
+    "auth": "unspecified",
+    "timeFormat": "unspecified"
+  },
+  "endpoints": [
+    {
+      "id": "EP-001",
+      "name": "提交签到",
+      "scene": "API",
+      "method": "POST",
+      "path": "/activity/sign",
+      "pathConfidence": 1,
+      "usage": [],
+      "evidence": [
+        {
+          "type": "api-doc",
+          "document": "showdoc.html",
+          "loc": "L4"
+        }
+      ],
+      "request": {
+        "fields": [
+          {
+            "name": "sign_date",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "签到日期",
+            "role": "submit",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "showdoc.html",
+              "loc": "L10"
+            },
+            "confidence": 0.8,
+            "location": "body",
+            "parseConfidence": "medium",
+            "extensions": {
+              "x-table-type": "string",
+              "x-table-schema-path": "L10",
+              "x-table-row": [
+                "sign_date",
+                "string",
+                "是",
+                "签到日期",
+                "",
+                ""
+              ],
+              "x-required-known": true,
+              "x-nullable-known": false
+            },
+            "type": "string"
+          },
+          {
+            "name": "channel",
+            "required": false,
+            "nullable": false,
+            "enum": [
+              "web",
+              "app"
+            ],
+            "desc": "来源渠道",
+            "role": "submit",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "showdoc.html",
+              "loc": "L11"
+            },
+            "confidence": 0.8,
+            "location": "body",
+            "parseConfidence": "medium",
+            "extensions": {
+              "x-table-type": "string",
+              "x-schema": {
+                "default": "web"
+              },
+              "x-table-schema-path": "L11",
+              "x-table-row": [
+                "channel",
+                "string",
+                "否",
+                "来源渠道",
+                "web",
+                "[\"web\",\"app\"]"
+              ],
+              "x-required-known": true,
+              "x-nullable-known": false
+            },
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "code",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "业务状态码",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "showdoc.html",
+              "loc": "L15"
+            },
+            "confidence": 0.8,
+            "parseConfidence": "medium",
+            "extensions": {
+              "x-table-type": "int",
+              "x-schema": {
+                "default": "0"
+              },
+              "x-table-schema-path": "L15",
+              "x-table-row": [
+                "code",
+                "int",
+                "是",
+                "业务状态码",
+                "0"
+              ],
+              "x-required-known": true,
+              "x-nullable-known": false
+            },
+            "type": "int"
+          },
+          {
+            "name": "data",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "奖励数据",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "showdoc.html",
+              "loc": "L16"
+            },
+            "confidence": 0.8,
+            "parseConfidence": "medium",
+            "extensions": {
+              "x-table-type": "object",
+              "x-table-schema-path": "L16",
+              "x-table-row": [
+                "data",
+                "object",
+                "是",
+                "奖励数据",
+                ""
+              ],
+              "x-required-known": true,
+              "x-nullable-known": false
+            },
+            "type": "object",
+            "children": [
+              {
+                "name": "reward_id",
+                "required": true,
+                "nullable": false,
+                "enum": [],
+                "desc": "奖励标识",
+                "role": "display",
+                "usedAt": [],
+                "source": "api-doc",
+                "evidence": {
+                  "type": "api-doc",
+                  "document": "showdoc.html",
+                  "loc": "L17"
+                },
+                "confidence": 0.8,
+                "parseConfidence": "medium",
+                "extensions": {
+                  "x-table-type": "int",
+                  "x-table-schema-path": "L17",
+                  "x-table-row": [
+                    "data.reward_id",
+                    "int",
+                    "是",
+                    "奖励标识",
+                    ""
+                  ],
+                  "x-required-known": true,
+                  "x-nullable-known": false
+                },
+                "type": "int"
+              },
+              {
+                "name": "tags",
+                "required": false,
+                "nullable": false,
+                "enum": [],
+                "desc": "奖励标签",
+                "role": "display",
+                "usedAt": [],
+                "source": "api-doc",
+                "evidence": {
+                  "type": "api-doc",
+                  "document": "showdoc.html",
+                  "loc": "L18"
+                },
+                "confidence": 0.8,
+                "parseConfidence": "medium",
+                "extensions": {
+                  "x-table-schema-path": "L18",
+                  "x-table-row": [
+                    "data.tags",
+                    "array<string>",
+                    "否",
+                    "奖励标签",
+                    ""
+                  ],
+                  "x-required-known": true,
+                  "x-nullable-known": false
+                },
+                "type": "array",
+                "items": {
+                  "name": "$item",
+                  "required": false,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "showdoc.html",
+                    "loc": "L18"
+                  },
+                  "confidence": 0.8,
+                  "parseConfidence": "medium",
+                  "extensions": {
+                    "x-table-type": "string",
+                    "x-table-schema-path": "L18/items"
+                  },
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        ],
+        "envelope": false
+      },
+      "states": [],
+      "frontendAssumptions": [],
+      "openQuestions": [
+        "UNKNOWN_NULLABILITY: Table does not explicitly declare nullability (L10)",
+        "UNKNOWN_NULLABILITY: Table does not explicitly declare nullability (L11)",
+        "UNKNOWN_NULLABILITY: Table does not explicitly declare nullability (L15)",
+        "UNKNOWN_NULLABILITY: Table does not explicitly declare nullability (L16)",
+        "UNKNOWN_NULLABILITY: Table does not explicitly declare nullability (L17)",
+        "UNKNOWN_NULLABILITY: Table does not explicitly declare nullability (L18)",
+        "BLANK_DESCRIPTION: Field description is empty (L18)"
+      ],
+      "parseConfidence": "medium",
+      "extensions": {
+        "x-error-codes": [
+          {
+            "heading": "错误码",
+            "loc": "L21",
+            "rows": [
+              [
+                "code",
+                "说明"
+              ],
+              [
+                "1001",
+                "重复签到"
+              ]
+            ]
+          }
+        ],
+        "x-null-semantics": [
+          {
+            "heading": "空值语义",
+            "loc": "L23",
+            "rows": [
+              [
+                "字段",
+                "说明"
+              ],
+              [
+                "data",
+                "无奖励时为空对象"
+              ]
+            ]
+          }
+        ],
+        "x-parser-tier": "L2"
+      }
+    }
+  ],
+  "openQuestions": []
+}

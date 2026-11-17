@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "req2spec": {
+      "command": "npx",
+      "args": ["--no-install", "req2spec", "--offline"],
+      "env": { "MCP_OFFLINE": "1" }
+    }
+  }
+}

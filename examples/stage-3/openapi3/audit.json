@@ -1,0 +1,88 @@
+{
+  "auditVersion": "0.1",
+  "format": "openapi3",
+  "tier": "L1",
+  "document": "openapi.yaml",
+  "apiDocHash": "sha256:7bbea81ef146bc391891c6daf2d677219399fb5808645584b945cd10b13547f5",
+  "summary": {
+    "endpoints": 2,
+    "fields": 23,
+    "lowConfidenceEndpoints": 0,
+    "blankDescriptions": 7,
+    "warnings": 8,
+    "errors": 0
+  },
+  "issues": [
+    {
+      "code": "BLANK_DESCRIPTION",
+      "severity": "warning",
+      "message": "Field description is empty",
+      "document": "openapi.yaml",
+      "loc": "#/components/schemas/Envelope",
+      "endpointId": "EP-001",
+      "fieldPath": "response[200:application/json:0]"
+    },
+    {
+      "code": "BLANK_DESCRIPTION",
+      "severity": "warning",
+      "message": "Field description is empty",
+      "document": "openapi.yaml",
+      "loc": "#/components/schemas/Reward",
+      "endpointId": "EP-001",
+      "fieldPath": "response.data[]"
+    },
+    {
+      "code": "BLANK_DESCRIPTION",
+      "severity": "warning",
+      "message": "Field description is empty",
+      "document": "openapi.yaml",
+      "loc": "#/components/schemas/Reward",
+      "endpointId": "EP-002",
+      "fieldPath": "response[201:application/json:0]"
+    },
+    {
+      "code": "BLANK_DESCRIPTION",
+      "severity": "warning",
+      "message": "Field description is empty",
+      "document": "openapi.yaml",
+      "loc": "#/components/schemas/Reward/properties/note",
+      "endpointId": "EP-001",
+      "fieldPath": "response.data[].note"
+    },
+    {
+      "code": "BLANK_DESCRIPTION",
+      "severity": "warning",
+      "message": "Field description is empty",
+      "document": "openapi.yaml",
+      "loc": "#/components/schemas/Reward/properties/note",
+      "endpointId": "EP-002",
+      "fieldPath": "response.note"
+    },
+    {
+      "code": "BLANK_DESCRIPTION",
+      "severity": "warning",
+      "message": "Field description is empty",
+      "document": "openapi.yaml",
+      "loc": "#/paths/~1rewards~1{id}/get/responses/400/content/application~1json/schema",
+      "endpointId": "EP-001",
+      "fieldPath": "response[400:application/json:1]"
+    },
+    {
+      "code": "BLANK_DESCRIPTION",
+      "severity": "warning",
+      "message": "Field description is empty",
+      "document": "openapi.yaml",
+      "loc": "#/paths/~1rewards~1{id}/post/requestBody/content/application~1json/schema",
+      "endpointId": "EP-002",
+      "fieldPath": "request[application/json:0]"
+    },
+    {
+      "code": "MULTIPLE_RESPONSES",
+      "severity": "warning",
+      "message": "Primary response view is partial; all status/media variants are retained in x-responses",
+      "document": "openapi.yaml",
+      "loc": "#/paths/~1rewards~1{id}/get",
+      "endpointId": "EP-001"
+    }
+  ]
+}

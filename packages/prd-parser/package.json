@@ -1,0 +1,19 @@
+{
+  "name": "@req2spec/prd-parser",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "dependencies": {
+    "@req2spec/analysis-core": "0.1.0",
+    "unified": "^11.0.5",
+    "remark-parse": "^11.0.0",
+    "remark-gfm": "^4.0.1",
+    "mdast-util-to-string": "^4.0.0",
+    "@types/mdast": "^4.0.4",
+    "zod": "^4.6.7",
+    "exceljs": "^4.4.0",
+    "fast-xml-parser": "^5.12.0",
+    "fflate": "^0.8.2"
+  }
+}

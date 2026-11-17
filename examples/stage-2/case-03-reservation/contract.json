@@ -1,0 +1,215 @@
+{
+  "contractVersion": "0.1",
+  "meta": {
+    "project": "case-03-reservation",
+    "generatedAt": "2026-11-03T12:00:00+08:00",
+    "side": "frontend",
+    "prdHash": "sha256:1c88e7ad8c00b644ce0edf6b32c7c99749ef47d4751f6a8580ea1fc11a884295",
+    "demoHash": "sha256:97eb24cac909540914807aeef730b0f7009af93486461d626c632ea555d367fe"
+  },
+  "conventions": {
+    "namingStyle": "snake_case",
+    "envelope": {
+      "code": "int",
+      "msg": "string",
+      "data": "object"
+    },
+    "pagination": {
+      "page": "int",
+      "page_size": "int",
+      "total": "int",
+      "list": "array"
+    },
+    "auth": "待确认",
+    "timeFormat": "待确认"
+  },
+  "endpoints": [
+    {
+      "id": "EP-001",
+      "name": "reservation submit（提案）",
+      "scene": "reservation",
+      "method": "POST",
+      "path": "/__proposal/reservation/submit",
+      "pathConfidence": 0.3,
+      "usage": [
+        {
+          "screen": "reservation",
+          "component": "reservation.html",
+          "loc": "L6",
+          "role": "submit"
+        },
+        {
+          "screen": "reservation",
+          "component": "reservation.html",
+          "loc": "L7",
+          "role": "submit"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "demo",
+          "file": "reservation.html",
+          "loc": "L6",
+          "snippet": "<input name=\"phone\" type=\"tel\" required>"
+        },
+        {
+          "type": "demo",
+          "file": "reservation.html",
+          "loc": "L7",
+          "snippet": "<select name=\"platform\"><option>ios</option><option>android</option></select>"
+        }
+      ],
+      "request": {
+        "fields": [
+          {
+            "name": "phone",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "提交输入字段 phone（业务含义待 PRD 确认）",
+            "role": "submit",
+            "usedAt": [
+              "reservation#reservation.html:L6"
+            ],
+            "source": "demo-binding",
+            "evidence": {
+              "type": "demo",
+              "file": "reservation.html",
+              "loc": "L6",
+              "snippet": "<input name=\"phone\" type=\"tel\" required>"
+            },
+            "confidence": 0.75,
+            "location": "body",
+            "extensions": {
+              "x-original-path": "phone",
+              "x-usage": [
+                {
+                  "screen": "reservation",
+                  "component": "reservation.html",
+                  "loc": "L6",
+                  "role": "submit"
+                }
+              ]
+            },
+            "type": "string"
+          },
+          {
+            "name": "platform",
+            "required": false,
+            "nullable": false,
+            "enum": [
+              "ios",
+              "android"
+            ],
+            "desc": "提交输入字段 platform（业务含义待 PRD 确认）",
+            "role": "submit",
+            "usedAt": [
+              "reservation#reservation.html:L7"
+            ],
+            "source": "demo-binding",
+            "evidence": {
+              "type": "demo",
+              "file": "reservation.html",
+              "loc": "L7",
+              "snippet": "<select name=\"platform\"><option>ios</option><option>android</option></select>"
+            },
+            "confidence": 0.75,
+            "location": "body",
+            "extensions": {
+              "x-original-path": "platform",
+              "x-usage": [
+                {
+                  "screen": "reservation",
+                  "component": "reservation.html",
+                  "loc": "L7",
+                  "role": "submit"
+                }
+              ]
+            },
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [],
+        "envelope": false
+      },
+      "states": [],
+      "frontendAssumptions": [
+        "不自动注入响应包裹、分页字段或业务状态；全局约定是待确认建议。",
+        "按页面 reservation 的 submit 用途聚合；/__proposal/reservation/submit 是工具占位提案，不是实际后端路径。"
+      ],
+      "openQuestions": [
+        "phone 缺少明确 PRD 业务说明。",
+        "platform 缺少明确 PRD 业务说明。",
+        "接口路径、鉴权、错误码、空态及响应包裹需后端确认。"
+      ],
+      "extensions": {
+        "x-proposed": true,
+        "x-frontend-status": "pending-review"
+      }
+    }
+  ],
+  "openQuestions": [
+    "PRD 未提供可明确识别的字段表；自然语言保留为业务证据，不自动编造字段。",
+    "PRD 未明确接口边界或路径，需结合 demo 使用位置形成待确认提案。",
+    "PRD 未显式覆盖幂等约定，需产品/后端确认。",
+    "PRD 未显式覆盖并发约定，需产品/后端确认。",
+    "PRD 未显式覆盖空态约定，需产品/后端确认。",
+    "PRD 未显式覆盖错误码约定，需产品/后端确认。"
+  ],
+  "extensions": {
+    "x-frontend-status": "pending-review",
+    "x-global-conventions-proposed": true,
+    "x-prd-sections": [
+      {
+        "id": "PRD-001",
+        "heading": "Reference Case: Reservation",
+        "category": "action",
+        "evidence": {
+          "type": "prd",
+          "quote": "# Reference Case: Reservation",
+          "loc": "L1",
+          "file": "prd.md"
+        },
+        "text": "Reference Case: Reservation"
+      },
+      {
+        "id": "PRD-002",
+        "heading": "Reference Case: Reservation",
+        "category": "action",
+        "evidence": {
+          "type": "prd",
+          "quote": "This is a synthetic engineering fixture, not a historical project or an approved golden case.",
+          "loc": "L3",
+          "file": "prd.md"
+        },
+        "text": "This is a synthetic engineering fixture, not a historical project or an approved golden case."
+      },
+      {
+        "id": "PRD-003",
+        "heading": "Reservation",
+        "category": "action",
+        "evidence": {
+          "type": "prd",
+          "quote": "## Reservation",
+          "loc": "L5",
+          "file": "prd.md"
+        },
+        "text": "Reservation"
+      },
+      {
+        "id": "PRD-004",
+        "heading": "Reservation",
+        "category": "action",
+        "evidence": {
+          "type": "prd",
+          "quote": "The user submits a phone number and platform and displays the reservation status.\nThe platform is ios or android. The confirmed status is reserved or pending.\nThe campaign title can be absent.",
+          "loc": "L6-8",
+          "file": "prd.md"
+        },
+        "text": "The user submits a phone number and platform and displays the reservation status.\nThe platform is ios or android. The confirmed status is reserved or pending.\nThe campaign title can be absent."
+      }
+    ]
+  }
+}

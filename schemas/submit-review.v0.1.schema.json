@@ -1,0 +1,3707 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "frontend": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "type": "string",
+          "const": "0.1"
+        },
+        "meta": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "generatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "side": {
+                  "type": "string",
+                  "const": "frontend"
+                },
+                "prdHash": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "demoHash": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "project",
+                "generatedAt",
+                "side",
+                "prdHash"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "generatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "side": {
+                  "type": "string",
+                  "const": "backend"
+                },
+                "apiDocHash": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "prdHash": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "demoHash": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "project",
+                "generatedAt",
+                "side",
+                "apiDocHash"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "conventions": {
+          "type": "object",
+          "properties": {
+            "namingStyle": {
+              "type": "string",
+              "enum": [
+                "snake_case",
+                "camelCase",
+                "PascalCase",
+                "kebab-case",
+                "preserve"
+              ]
+            },
+            "envelope": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1
+              },
+              "additionalProperties": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "int",
+                  "number",
+                  "boolean",
+                  "object",
+                  "array",
+                  "union",
+                  "unknown"
+                ]
+              }
+            },
+            "pagination": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1
+              },
+              "additionalProperties": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "int",
+                  "number",
+                  "boolean",
+                  "object",
+                  "array",
+                  "union",
+                  "unknown"
+                ]
+              }
+            },
+            "auth": {
+              "type": "string",
+              "minLength": 1
+            },
+            "timeFormat": {
+              "type": "string",
+              "minLength": 1
+            },
+            "extensions": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^x-"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/__schema0"
+              }
+            }
+          },
+          "required": [
+            "namingStyle",
+            "envelope",
+            "pagination",
+            "auth",
+            "timeFormat"
+          ],
+          "additionalProperties": false
+        },
+        "endpoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^EP-\\d{3,}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scene": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "GET",
+                  "POST",
+                  "PUT",
+                  "PATCH",
+                  "DELETE",
+                  "HEAD",
+                  "OPTIONS"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^\\/[^?#\\s]*$"
+              },
+              "pathConfidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "usage": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "screen": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "component": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                    },
+                    "loc": {
+                      "type": "string",
+                      "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "submit",
+                        "display",
+                        "filter",
+                        "pagination",
+                        "state",
+                        "auth"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "screen",
+                    "component",
+                    "loc",
+                    "role"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "evidence": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "prd"
+                        },
+                        "quote": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "loc": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "file": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "quote",
+                        "loc"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "demo"
+                        },
+                        "file": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                        },
+                        "loc": {
+                          "type": "string",
+                          "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                        },
+                        "snippet": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "file",
+                        "loc"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "api-doc"
+                        },
+                        "document": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "loc": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "quote": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "document",
+                        "loc"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "image"
+                        },
+                        "file": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                        },
+                        "loc": {
+                          "type": "string",
+                          "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                        },
+                        "imageRef": {
+                          "type": "string",
+                          "pattern": "^sha256:[a-f0-9]{64}$"
+                        },
+                        "region": {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "y": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "w": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "h": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y",
+                            "w",
+                            "h"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "quote": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "file",
+                        "loc",
+                        "imageRef",
+                        "quote"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "request": {
+                "type": "object",
+                "properties": {
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/__schema1"
+                    }
+                  }
+                },
+                "required": [
+                  "fields"
+                ],
+                "additionalProperties": false
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/__schema1"
+                    }
+                  },
+                  "envelope": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "fields",
+                  "envelope"
+                ],
+                "additionalProperties": false
+              },
+              "states": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "loading",
+                    "empty",
+                    "error",
+                    "success"
+                  ]
+                }
+              },
+              "frontendAssumptions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "openQuestions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "parseConfidence": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
+              "extensions": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^x-"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "scene",
+              "method",
+              "path",
+              "pathConfidence",
+              "usage",
+              "evidence",
+              "request",
+              "response",
+              "states",
+              "frontendAssumptions",
+              "openQuestions"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "openQuestions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "extensions": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^x-"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema0"
+          }
+        }
+      },
+      "required": [
+        "contractVersion",
+        "meta",
+        "conventions",
+        "endpoints",
+        "openQuestions"
+      ],
+      "additionalProperties": false
+    },
+    "backend": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "type": "string",
+          "const": "0.1"
+        },
+        "meta": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "generatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "side": {
+                  "type": "string",
+                  "const": "frontend"
+                },
+                "prdHash": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "demoHash": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "project",
+                "generatedAt",
+                "side",
+                "prdHash"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "generatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "side": {
+                  "type": "string",
+                  "const": "backend"
+                },
+                "apiDocHash": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "prdHash": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                },
+                "demoHash": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "project",
+                "generatedAt",
+                "side",
+                "apiDocHash"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "conventions": {
+          "type": "object",
+          "properties": {
+            "namingStyle": {
+              "type": "string",
+              "enum": [
+                "snake_case",
+                "camelCase",
+                "PascalCase",
+                "kebab-case",
+                "preserve"
+              ]
+            },
+            "envelope": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1
+              },
+              "additionalProperties": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "int",
+                  "number",
+                  "boolean",
+                  "object",
+                  "array",
+                  "union",
+                  "unknown"
+                ]
+              }
+            },
+            "pagination": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1
+              },
+              "additionalProperties": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "int",
+                  "number",
+                  "boolean",
+                  "object",
+                  "array",
+                  "union",
+                  "unknown"
+                ]
+              }
+            },
+            "auth": {
+              "type": "string",
+              "minLength": 1
+            },
+            "timeFormat": {
+              "type": "string",
+              "minLength": 1
+            },
+            "extensions": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^x-"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/__schema0"
+              }
+            }
+          },
+          "required": [
+            "namingStyle",
+            "envelope",
+            "pagination",
+            "auth",
+            "timeFormat"
+          ],
+          "additionalProperties": false
+        },
+        "endpoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^EP-\\d{3,}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scene": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "GET",
+                  "POST",
+                  "PUT",
+                  "PATCH",
+                  "DELETE",
+                  "HEAD",
+                  "OPTIONS"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^\\/[^?#\\s]*$"
+              },
+              "pathConfidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "usage": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "screen": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "component": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                    },
+                    "loc": {
+                      "type": "string",
+                      "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "submit",
+                        "display",
+                        "filter",
+                        "pagination",
+                        "state",
+                        "auth"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "screen",
+                    "component",
+                    "loc",
+                    "role"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "evidence": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "prd"
+                        },
+                        "quote": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "loc": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "file": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "quote",
+                        "loc"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "demo"
+                        },
+                        "file": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                        },
+                        "loc": {
+                          "type": "string",
+                          "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                        },
+                        "snippet": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "file",
+                        "loc"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "api-doc"
+                        },
+                        "document": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "loc": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "quote": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "document",
+                        "loc"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "image"
+                        },
+                        "file": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                        },
+                        "loc": {
+                          "type": "string",
+                          "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                        },
+                        "imageRef": {
+                          "type": "string",
+                          "pattern": "^sha256:[a-f0-9]{64}$"
+                        },
+                        "region": {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "y": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "w": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "h": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y",
+                            "w",
+                            "h"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "quote": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "file",
+                        "loc",
+                        "imageRef",
+                        "quote"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "request": {
+                "type": "object",
+                "properties": {
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/__schema1"
+                    }
+                  }
+                },
+                "required": [
+                  "fields"
+                ],
+                "additionalProperties": false
+              },
+              "response": {
+                "type": "object",
+                "properties": {
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/__schema1"
+                    }
+                  },
+                  "envelope": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "fields",
+                  "envelope"
+                ],
+                "additionalProperties": false
+              },
+              "states": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "loading",
+                    "empty",
+                    "error",
+                    "success"
+                  ]
+                }
+              },
+              "frontendAssumptions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "openQuestions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "parseConfidence": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
+              "extensions": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^x-"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "scene",
+              "method",
+              "path",
+              "pathConfidence",
+              "usage",
+              "evidence",
+              "request",
+              "response",
+              "states",
+              "frontendAssumptions",
+              "openQuestions"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "openQuestions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "extensions": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^x-"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema0"
+          }
+        }
+      },
+      "required": [
+        "contractVersion",
+        "meta",
+        "conventions",
+        "endpoints",
+        "openQuestions"
+      ],
+      "additionalProperties": false
+    },
+    "diff": {
+      "type": "object",
+      "properties": {
+        "diffVersion": {
+          "type": "string",
+          "const": "0.1"
+        },
+        "project": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "baseline": {
+          "type": "object",
+          "properties": {
+            "frontend": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "backend": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "mappingRevision": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "frontendGeneratedAt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "backendGeneratedAt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "embeddingHash": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "embeddingModel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "frontend",
+            "backend",
+            "mappingRevision",
+            "frontendGeneratedAt",
+            "backendGeneratedAt"
+          ],
+          "additionalProperties": false
+        },
+        "summary": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "confirmedP0": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "confirmedP1": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "confirmedP2": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "reviewRequired": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "reviewP0": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "byType": {
+              "type": "object",
+              "properties": {
+                "MISSING_IN_BACKEND": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "TYPE_MISMATCH": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "NESTING_MISMATCH": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "REQUIRED_MISMATCH": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "ENUM_MISMATCH": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "SEMANTIC_GAP": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "NAMING_MISMATCH": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "EXTRA_IN_BACKEND": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "MISSING_IN_BACKEND",
+                "TYPE_MISMATCH",
+                "NESTING_MISMATCH",
+                "REQUIRED_MISMATCH",
+                "ENUM_MISMATCH",
+                "SEMANTIC_GAP",
+                "NAMING_MISMATCH",
+                "EXTRA_IN_BACKEND"
+              ],
+              "additionalProperties": false
+            },
+            "conclusion": {
+              "type": "string",
+              "enum": [
+                "blocked",
+                "review-required",
+                "no-confirmed-blockers"
+              ]
+            }
+          },
+          "required": [
+            "total",
+            "confirmedP0",
+            "confirmedP1",
+            "confirmedP2",
+            "reviewRequired",
+            "reviewP0",
+            "byType",
+            "conclusion"
+          ],
+          "additionalProperties": false
+        },
+        "differences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^D-\\d{3,}$"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "MISSING_IN_BACKEND",
+                  "TYPE_MISMATCH",
+                  "NESTING_MISMATCH",
+                  "REQUIRED_MISMATCH",
+                  "ENUM_MISMATCH",
+                  "SEMANTIC_GAP",
+                  "NAMING_MISMATCH",
+                  "EXTRA_IN_BACKEND"
+                ]
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "P0",
+                  "P1",
+                  "P2"
+                ]
+              },
+              "needsHumanConfirm": {
+                "type": "boolean"
+              },
+              "reviewReasons": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                }
+              },
+              "endpoint": {
+                "type": "object",
+                "properties": {
+                  "frontend": {
+                    "type": "object",
+                    "properties": {
+                      "method": {
+                        "type": "string",
+                        "enum": [
+                          "GET",
+                          "POST",
+                          "PUT",
+                          "PATCH",
+                          "DELETE",
+                          "HEAD",
+                          "OPTIONS"
+                        ]
+                      },
+                      "path": {
+                        "type": "string",
+                        "pattern": "^\\/[^?#\\s]*$"
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^EP-\\d{3,}$"
+                      }
+                    },
+                    "required": [
+                      "method",
+                      "path",
+                      "id"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "backend": {
+                    "type": "object",
+                    "properties": {
+                      "method": {
+                        "type": "string",
+                        "enum": [
+                          "GET",
+                          "POST",
+                          "PUT",
+                          "PATCH",
+                          "DELETE",
+                          "HEAD",
+                          "OPTIONS"
+                        ]
+                      },
+                      "path": {
+                        "type": "string",
+                        "pattern": "^\\/[^?#\\s]*$"
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^EP-\\d{3,}$"
+                      }
+                    },
+                    "required": [
+                      "method",
+                      "path",
+                      "id"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "request",
+                  "response"
+                ]
+              },
+              "frontend": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "pattern": "^(?:(?:path|query|body|header|cookie):)?[A-Za-z_][A-Za-z0-9_-]*(?:(?:\\[\\]|\\|\\d+)|\\.[A-Za-z_][A-Za-z0-9_-]*)*$"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "string",
+                      "int",
+                      "number",
+                      "boolean",
+                      "object",
+                      "array",
+                      "union",
+                      "unknown"
+                    ]
+                  },
+                  "required": {
+                    "type": "boolean"
+                  },
+                  "nullable": {
+                    "type": "boolean"
+                  },
+                  "enum": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "submit",
+                      "display",
+                      "filter",
+                      "pagination",
+                      "state",
+                      "auth"
+                    ]
+                  },
+                  "desc": {
+                    "type": "string"
+                  },
+                  "evidence": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "prd"
+                          },
+                          "quote": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "loc": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "file": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "quote",
+                          "loc"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "demo"
+                          },
+                          "file": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                          },
+                          "loc": {
+                            "type": "string",
+                            "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                          },
+                          "snippet": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "file",
+                          "loc"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "api-doc"
+                          },
+                          "document": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "loc": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "quote": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "document",
+                          "loc"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "image"
+                          },
+                          "file": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                          },
+                          "loc": {
+                            "type": "string",
+                            "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                          },
+                          "imageRef": {
+                            "type": "string",
+                            "pattern": "^sha256:[a-f0-9]{64}$"
+                          },
+                          "region": {
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "y": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "w": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "h": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "x",
+                              "y",
+                              "w",
+                              "h"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "quote": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "file",
+                          "loc",
+                          "imageRef",
+                          "quote"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "confidence": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "parseConfidence": {
+                    "type": "string",
+                    "enum": [
+                      "high",
+                      "medium",
+                      "low"
+                    ]
+                  }
+                },
+                "required": [
+                  "path",
+                  "type",
+                  "required",
+                  "nullable",
+                  "enum",
+                  "role",
+                  "desc",
+                  "evidence",
+                  "confidence"
+                ],
+                "additionalProperties": false
+              },
+              "backend": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "pattern": "^(?:(?:path|query|body|header|cookie):)?[A-Za-z_][A-Za-z0-9_-]*(?:(?:\\[\\]|\\|\\d+)|\\.[A-Za-z_][A-Za-z0-9_-]*)*$"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "string",
+                      "int",
+                      "number",
+                      "boolean",
+                      "object",
+                      "array",
+                      "union",
+                      "unknown"
+                    ]
+                  },
+                  "required": {
+                    "type": "boolean"
+                  },
+                  "nullable": {
+                    "type": "boolean"
+                  },
+                  "enum": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "submit",
+                      "display",
+                      "filter",
+                      "pagination",
+                      "state",
+                      "auth"
+                    ]
+                  },
+                  "desc": {
+                    "type": "string"
+                  },
+                  "evidence": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "prd"
+                          },
+                          "quote": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "loc": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "file": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "quote",
+                          "loc"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "demo"
+                          },
+                          "file": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                          },
+                          "loc": {
+                            "type": "string",
+                            "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                          },
+                          "snippet": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "file",
+                          "loc"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "api-doc"
+                          },
+                          "document": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "loc": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "quote": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "document",
+                          "loc"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "image"
+                          },
+                          "file": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                          },
+                          "loc": {
+                            "type": "string",
+                            "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                          },
+                          "imageRef": {
+                            "type": "string",
+                            "pattern": "^sha256:[a-f0-9]{64}$"
+                          },
+                          "region": {
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "y": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "w": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "h": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "x",
+                              "y",
+                              "w",
+                              "h"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "quote": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "file",
+                          "loc",
+                          "imageRef",
+                          "quote"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "confidence": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "parseConfidence": {
+                    "type": "string",
+                    "enum": [
+                      "high",
+                      "medium",
+                      "low"
+                    ]
+                  }
+                },
+                "required": [
+                  "path",
+                  "type",
+                  "required",
+                  "nullable",
+                  "enum",
+                  "role",
+                  "desc",
+                  "evidence",
+                  "confidence"
+                ],
+                "additionalProperties": false
+              },
+              "match": {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "normalized",
+                  "confirmed",
+                  "nesting",
+                  "semantic",
+                  "none"
+                ]
+              },
+              "facts": {
+                "type": "object",
+                "properties": {
+                  "property": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "frontend": {
+                    "$ref": "#/$defs/__schema3"
+                  },
+                  "backend": {
+                    "$ref": "#/$defs/__schema4"
+                  }
+                },
+                "required": [
+                  "property"
+                ],
+                "additionalProperties": false
+              },
+              "impacts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "precision": {
+                      "type": "string",
+                      "enum": [
+                        "field",
+                        "endpoint",
+                        "unavailable"
+                      ]
+                    },
+                    "usage": {
+                      "type": "object",
+                      "properties": {
+                        "screen": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "component": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                        },
+                        "loc": {
+                          "type": "string",
+                          "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "submit",
+                            "display",
+                            "filter",
+                            "pagination",
+                            "state",
+                            "auth"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "screen",
+                        "component",
+                        "loc",
+                        "role"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "evidence": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "prd"
+                            },
+                            "quote": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "loc": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "file": {
+                              "type": "string",
+                              "minLength": 1,
+                              "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "quote",
+                            "loc"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "demo"
+                            },
+                            "file": {
+                              "type": "string",
+                              "minLength": 1,
+                              "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                            },
+                            "loc": {
+                              "type": "string",
+                              "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                            },
+                            "snippet": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "file",
+                            "loc"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "api-doc"
+                            },
+                            "document": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "loc": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "quote": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "document",
+                            "loc"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "image"
+                            },
+                            "file": {
+                              "type": "string",
+                              "minLength": 1,
+                              "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                            },
+                            "loc": {
+                              "type": "string",
+                              "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                            },
+                            "imageRef": {
+                              "type": "string",
+                              "pattern": "^sha256:[a-f0-9]{64}$"
+                            },
+                            "region": {
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "y": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "w": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "h": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "x",
+                                "y",
+                                "w",
+                                "h"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "quote": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "file",
+                            "loc",
+                            "imageRef",
+                            "quote"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "precision"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "suggestions": {
+                "type": "object",
+                "properties": {
+                  "backend": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "frontend": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "required": [
+                  "backend",
+                  "frontend"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "severity",
+              "needsHumanConfirm",
+              "reviewReasons",
+              "endpoint",
+              "match",
+              "facts",
+              "impacts",
+              "suggestions"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "matches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "frontend": {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "GET",
+                      "POST",
+                      "PUT",
+                      "PATCH",
+                      "DELETE",
+                      "HEAD",
+                      "OPTIONS"
+                    ]
+                  },
+                  "path": {
+                    "type": "string",
+                    "pattern": "^\\/[^?#\\s]*$"
+                  }
+                },
+                "required": [
+                  "method",
+                  "path"
+                ],
+                "additionalProperties": false
+              },
+              "backend": {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "GET",
+                      "POST",
+                      "PUT",
+                      "PATCH",
+                      "DELETE",
+                      "HEAD",
+                      "OPTIONS"
+                    ]
+                  },
+                  "path": {
+                    "type": "string",
+                    "pattern": "^\\/[^?#\\s]*$"
+                  }
+                },
+                "required": [
+                  "method",
+                  "path"
+                ],
+                "additionalProperties": false
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "request",
+                  "response"
+                ]
+              },
+              "frontendPath": {
+                "type": "string",
+                "maxLength": 2048,
+                "pattern": "^(?:(?:path|query|body|header|cookie):)?[A-Za-z_][A-Za-z0-9_-]*(?:(?:\\[\\]|\\|\\d+)|\\.[A-Za-z_][A-Za-z0-9_-]*)*$"
+              },
+              "backendPath": {
+                "type": "string",
+                "maxLength": 2048,
+                "pattern": "^(?:(?:path|query|body|header|cookie):)?[A-Za-z_][A-Za-z0-9_-]*(?:(?:\\[\\]|\\|\\d+)|\\.[A-Za-z_][A-Za-z0-9_-]*)*$"
+              },
+              "tier": {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "normalized",
+                  "confirmed",
+                  "nesting",
+                  "semantic",
+                  "none"
+                ]
+              },
+              "conversion": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "enum": [
+                      "string",
+                      "int",
+                      "number",
+                      "boolean"
+                    ]
+                  },
+                  "to": {
+                    "type": "string",
+                    "enum": [
+                      "string",
+                      "int",
+                      "number",
+                      "boolean"
+                    ]
+                  },
+                  "rationale": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "usage": {
+                    "type": "object",
+                    "properties": {
+                      "screen": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "component": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                      },
+                      "loc": {
+                        "type": "string",
+                        "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                      },
+                      "role": {
+                        "type": "string",
+                        "enum": [
+                          "submit",
+                          "display",
+                          "filter",
+                          "pagination",
+                          "state",
+                          "auth"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "screen",
+                      "component",
+                      "loc",
+                      "role"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "from",
+                  "to",
+                  "rationale",
+                  "usage"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "frontend",
+              "backend",
+              "direction",
+              "frontendPath",
+              "backendPath",
+              "tier"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "semanticCandidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "frontend": {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "GET",
+                      "POST",
+                      "PUT",
+                      "PATCH",
+                      "DELETE",
+                      "HEAD",
+                      "OPTIONS"
+                    ]
+                  },
+                  "path": {
+                    "type": "string",
+                    "pattern": "^\\/[^?#\\s]*$"
+                  }
+                },
+                "required": [
+                  "method",
+                  "path"
+                ],
+                "additionalProperties": false
+              },
+              "backend": {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "GET",
+                      "POST",
+                      "PUT",
+                      "PATCH",
+                      "DELETE",
+                      "HEAD",
+                      "OPTIONS"
+                    ]
+                  },
+                  "path": {
+                    "type": "string",
+                    "pattern": "^\\/[^?#\\s]*$"
+                  }
+                },
+                "required": [
+                  "method",
+                  "path"
+                ],
+                "additionalProperties": false
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "request",
+                  "response"
+                ]
+              },
+              "frontendPath": {
+                "type": "string",
+                "maxLength": 2048,
+                "pattern": "^(?:(?:path|query|body|header|cookie):)?[A-Za-z_][A-Za-z0-9_-]*(?:(?:\\[\\]|\\|\\d+)|\\.[A-Za-z_][A-Za-z0-9_-]*)*$"
+              },
+              "backendPath": {
+                "type": "string",
+                "maxLength": 2048,
+                "pattern": "^(?:(?:path|query|body|header|cookie):)?[A-Za-z_][A-Za-z0-9_-]*(?:(?:\\[\\]|\\|\\d+)|\\.[A-Za-z_][A-Za-z0-9_-]*)*$"
+              },
+              "score": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              },
+              "needsHumanConfirm": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "frontend",
+              "backend",
+              "direction",
+              "frontendPath",
+              "backendPath",
+              "score",
+              "needsHumanConfirm"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "notices": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        }
+      },
+      "required": [
+        "diffVersion",
+        "project",
+        "baseline",
+        "summary",
+        "differences",
+        "matches",
+        "semanticCandidates",
+        "notices"
+      ],
+      "additionalProperties": false
+    },
+    "stateDirectory": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "baseline": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "expectedRevision": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "confirmed": {
+      "type": "boolean",
+      "const": true
+    },
+    "confirmedBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "decisions": {
+      "minItems": 1,
+      "maxItems": 500,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^sha256:[a-f0-9]{64}$"
+              },
+              "action": {
+                "type": "string",
+                "const": "confirm"
+              }
+            },
+            "required": [
+              "id",
+              "action"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^sha256:[a-f0-9]{64}$"
+              },
+              "action": {
+                "type": "string",
+                "const": "reject"
+              }
+            },
+            "required": [
+              "id",
+              "action"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^sha256:[a-f0-9]{64}$"
+              },
+              "action": {
+                "type": "string",
+                "const": "correct"
+              },
+              "patch": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "string",
+                      "int",
+                      "number",
+                      "boolean",
+                      "unknown"
+                    ]
+                  },
+                  "required": {
+                    "type": "boolean"
+                  },
+                  "nullable": {
+                    "type": "boolean"
+                  },
+                  "desc": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "enum": {
+                    "type": "array",
+                    "items": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "action",
+              "patch"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "frontend",
+    "baseline",
+    "expectedRevision",
+    "confirmed",
+    "confirmedBy",
+    "reason",
+    "decisions"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema0"
+          }
+        }
+      ]
+    },
+    "__schema1": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^(?:[A-Za-z_][A-Za-z0-9_-]*|\\$item|\\$variant)$"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "nullable": {
+              "type": "boolean"
+            },
+            "enum": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "example": {
+              "$ref": "#/$defs/__schema2"
+            },
+            "desc": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string",
+              "enum": [
+                "submit",
+                "display",
+                "filter",
+                "pagination",
+                "state",
+                "auth"
+              ]
+            },
+            "usedAt": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "prd",
+                "demo-type",
+                "demo-mock",
+                "demo-binding",
+                "convention",
+                "api-doc"
+              ]
+            },
+            "evidence": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "prd"
+                    },
+                    "quote": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "loc": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "quote",
+                    "loc"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "demo"
+                    },
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                    },
+                    "loc": {
+                      "type": "string",
+                      "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                    },
+                    "snippet": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "file",
+                    "loc"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "api-doc"
+                    },
+                    "document": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "loc": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "quote": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "document",
+                    "loc"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "image"
+                    },
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                    },
+                    "loc": {
+                      "type": "string",
+                      "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                    },
+                    "imageRef": {
+                      "type": "string",
+                      "pattern": "^sha256:[a-f0-9]{64}$"
+                    },
+                    "region": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "y": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "w": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "h": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y",
+                        "w",
+                        "h"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "quote": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "file",
+                    "loc",
+                    "imageRef",
+                    "quote"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "location": {
+              "type": "string",
+              "enum": [
+                "path",
+                "query",
+                "body",
+                "header",
+                "cookie"
+              ]
+            },
+            "parseConfidence": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "extensions": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^x-"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/__schema0"
+              }
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "string",
+                "int",
+                "number",
+                "boolean",
+                "unknown"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "required",
+            "nullable",
+            "enum",
+            "desc",
+            "role",
+            "usedAt",
+            "source",
+            "evidence",
+            "confidence",
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^(?:[A-Za-z_][A-Za-z0-9_-]*|\\$item|\\$variant)$"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "nullable": {
+              "type": "boolean"
+            },
+            "enum": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "example": {
+              "$ref": "#/$defs/__schema2"
+            },
+            "desc": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string",
+              "enum": [
+                "submit",
+                "display",
+                "filter",
+                "pagination",
+                "state",
+                "auth"
+              ]
+            },
+            "usedAt": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "prd",
+                "demo-type",
+                "demo-mock",
+                "demo-binding",
+                "convention",
+                "api-doc"
+              ]
+            },
+            "evidence": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "prd"
+                    },
+                    "quote": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "loc": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "quote",
+                    "loc"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "demo"
+                    },
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                    },
+                    "loc": {
+                      "type": "string",
+                      "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                    },
+                    "snippet": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "file",
+                    "loc"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "api-doc"
+                    },
+                    "document": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "loc": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "quote": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "document",
+                    "loc"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "image"
+                    },
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                    },
+                    "loc": {
+                      "type": "string",
+                      "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                    },
+                    "imageRef": {
+                      "type": "string",
+                      "pattern": "^sha256:[a-f0-9]{64}$"
+                    },
+                    "region": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "y": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "w": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "h": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y",
+                        "w",
+                        "h"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "quote": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "file",
+                    "loc",
+                    "imageRef",
+                    "quote"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "location": {
+              "type": "string",
+              "enum": [
+                "path",
+                "query",
+                "body",
+                "header",
+                "cookie"
+              ]
+            },
+            "parseConfidence": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "extensions": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^x-"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/__schema0"
+              }
+            },
+            "type": {
+              "type": "string",
+              "const": "object"
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema1"
+              }
+            }
+          },
+          "required": [
+            "name",
+            "required",
+            "nullable",
+            "enum",
+            "desc",
+            "role",
+            "usedAt",
+            "source",
+            "evidence",
+            "confidence",
+            "type",
+            "children"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^(?:[A-Za-z_][A-Za-z0-9_-]*|\\$item|\\$variant)$"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "nullable": {
+              "type": "boolean"
+            },
+            "enum": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "example": {
+              "$ref": "#/$defs/__schema2"
+            },
+            "desc": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string",
+              "enum": [
+                "submit",
+                "display",
+                "filter",
+                "pagination",
+                "state",
+                "auth"
+              ]
+            },
+            "usedAt": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "prd",
+                "demo-type",
+                "demo-mock",
+                "demo-binding",
+                "convention",
+                "api-doc"
+              ]
+            },
+            "evidence": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "prd"
+                    },
+                    "quote": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "loc": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "quote",
+                    "loc"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "demo"
+                    },
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                    },
+                    "loc": {
+                      "type": "string",
+                      "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                    },
+                    "snippet": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "file",
+                    "loc"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "api-doc"
+                    },
+                    "document": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "loc": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "quote": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "document",
+                    "loc"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "image"
+                    },
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                    },
+                    "loc": {
+                      "type": "string",
+                      "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                    },
+                    "imageRef": {
+                      "type": "string",
+                      "pattern": "^sha256:[a-f0-9]{64}$"
+                    },
+                    "region": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "y": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "w": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "h": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y",
+                        "w",
+                        "h"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "quote": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "file",
+                    "loc",
+                    "imageRef",
+                    "quote"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "location": {
+              "type": "string",
+              "enum": [
+                "path",
+                "query",
+                "body",
+                "header",
+                "cookie"
+              ]
+            },
+            "parseConfidence": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "extensions": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^x-"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/__schema0"
+              }
+            },
+            "type": {
+              "type": "string",
+              "const": "array"
+            },
+            "items": {
+              "$ref": "#/$defs/__schema1"
+            }
+          },
+          "required": [
+            "name",
+            "required",
+            "nullable",
+            "enum",
+            "desc",
+            "role",
+            "usedAt",
+            "source",
+            "evidence",
+            "confidence",
+            "type",
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^(?:[A-Za-z_][A-Za-z0-9_-]*|\\$item|\\$variant)$"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "nullable": {
+              "type": "boolean"
+            },
+            "enum": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "example": {
+              "$ref": "#/$defs/__schema2"
+            },
+            "desc": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string",
+              "enum": [
+                "submit",
+                "display",
+                "filter",
+                "pagination",
+                "state",
+                "auth"
+              ]
+            },
+            "usedAt": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "prd",
+                "demo-type",
+                "demo-mock",
+                "demo-binding",
+                "convention",
+                "api-doc"
+              ]
+            },
+            "evidence": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "prd"
+                    },
+                    "quote": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "loc": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "quote",
+                    "loc"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "demo"
+                    },
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                    },
+                    "loc": {
+                      "type": "string",
+                      "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                    },
+                    "snippet": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "file",
+                    "loc"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "api-doc"
+                    },
+                    "document": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "loc": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "quote": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "document",
+                    "loc"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "image"
+                    },
+                    "file": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                    },
+                    "loc": {
+                      "type": "string",
+                      "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                    },
+                    "imageRef": {
+                      "type": "string",
+                      "pattern": "^sha256:[a-f0-9]{64}$"
+                    },
+                    "region": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "y": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "w": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "h": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y",
+                        "w",
+                        "h"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "quote": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "file",
+                    "loc",
+                    "imageRef",
+                    "quote"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "location": {
+              "type": "string",
+              "enum": [
+                "path",
+                "query",
+                "body",
+                "header",
+                "cookie"
+              ]
+            },
+            "parseConfidence": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "extensions": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^x-"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/__schema0"
+              }
+            },
+            "type": {
+              "type": "string",
+              "const": "union"
+            },
+            "variants": {
+              "minItems": 2,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema1"
+              }
+            }
+          },
+          "required": [
+            "name",
+            "required",
+            "nullable",
+            "enum",
+            "desc",
+            "role",
+            "usedAt",
+            "source",
+            "evidence",
+            "confidence",
+            "type",
+            "variants"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "__schema2": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema2"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema2"
+          }
+        }
+      ]
+    },
+    "__schema3": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema3"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema3"
+          }
+        }
+      ]
+    },
+    "__schema4": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema4"
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema4"
+          }
+        }
+      ]
+    }
+  }
+}

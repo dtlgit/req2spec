@@ -1,0 +1,1627 @@
+{
+  "contractVersion": "0.1",
+  "meta": {
+    "project": "product-crud",
+    "generatedAt": "2026-11-04T00:00:00Z",
+    "side": "frontend",
+    "prdHash": "sha256:e996942d6f107c92c196f12667cdc1871436817cd28492d2dd3dacb0e00f629a",
+    "demoHash": "sha256:19c3722b573adce1baad324aef465ac16f7c2cbea457eace6df606c3387e8095"
+  },
+  "conventions": {
+    "namingStyle": "snake_case",
+    "envelope": {
+      "code": "int",
+      "data": "object",
+      "msg": "string"
+    },
+    "pagination": {
+      "list": "array",
+      "page": "int",
+      "page_size": "int",
+      "total": "int"
+    },
+    "auth": "待确认",
+    "timeFormat": "待确认"
+  },
+  "endpoints": [
+    {
+      "id": "EP-001",
+      "name": "删除产品",
+      "scene": "menu1",
+      "method": "DELETE",
+      "path": "/__proposal/menu1/delete/need%3A43",
+      "pathConfidence": 0.3,
+      "usage": [
+        {
+          "screen": "menu1",
+          "component": "menu1.vue",
+          "loc": "L35",
+          "role": "submit"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "prd",
+          "quote": "## 删除产品",
+          "loc": "L43",
+          "file": "prd.md"
+        },
+        {
+          "type": "prd",
+          "quote": "| product_id | string | 是 | 待删除产品ID |",
+          "loc": "L48",
+          "file": "prd.md"
+        }
+      ],
+      "request": {
+        "fields": [
+          {
+            "name": "product_id",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "example": "P001",
+            "desc": "待删除产品ID",
+            "role": "submit",
+            "usedAt": [
+              "menu1#menu1.vue:L35"
+            ],
+            "source": "prd",
+            "evidence": {
+              "type": "prd",
+              "quote": "| product_id | string | 是 | 待删除产品ID |",
+              "loc": "L48",
+              "file": "prd.md"
+            },
+            "confidence": 0.95,
+            "location": "body",
+            "extensions": {
+              "x-original-path": "productId",
+              "x-ui-context": {
+                "boundary": "menu1.vue:34",
+                "container": "删除产品",
+                "containerControl": "表单",
+                "control": "输入框",
+                "label": "产品ID",
+                "operation": "delete",
+                "page": "菜单1"
+              },
+              "x-usage": [
+                {
+                  "component": "menu1.vue",
+                  "loc": "L35",
+                  "role": "submit",
+                  "screen": "menu1"
+                }
+              ]
+            },
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [],
+        "envelope": false
+      },
+      "states": [],
+      "frontendAssumptions": [
+        "按 PRD 业务需求“删除产品”整理接口；路径 /__proposal/menu1/delete/need%3A43 仅为占位提案，需后端确认。"
+      ],
+      "openQuestions": [],
+      "extensions": {
+        "x-frontend-status": "pending-review",
+        "x-operation": "delete",
+        "x-prd-sections": [
+          {
+            "category": "action",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L43",
+              "quote": "## 删除产品",
+              "type": "prd"
+            },
+            "heading": "删除产品",
+            "id": "PRD-022",
+            "needKey": "need:43",
+            "text": "删除产品"
+          },
+          {
+            "category": "action",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L44",
+              "quote": "作用：删除产品确认按钮。",
+              "type": "prd"
+            },
+            "heading": "删除产品",
+            "id": "PRD-023",
+            "needKey": "need:43",
+            "text": "作用：删除产品确认按钮。"
+          },
+          {
+            "category": "request",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L45",
+              "quote": "### 请求参数",
+              "type": "prd"
+            },
+            "heading": "请求参数",
+            "id": "PRD-024",
+            "needKey": "need:43",
+            "text": "请求参数"
+          },
+          {
+            "category": "request",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L46-48",
+              "quote": "| 字段 | 类型 | 必填 | 说明 |\n|---|---|---|---|\n| product_id | string | 是 | 待删除产品ID |",
+              "type": "prd"
+            },
+            "heading": "请求参数",
+            "id": "PRD-025",
+            "needKey": "need:43",
+            "text": "字段类型必填说明product_idstring是待删除产品ID"
+          }
+        ],
+        "x-proposed": true,
+        "x-purpose": "菜单1 · 删除产品表单"
+      }
+    },
+    {
+      "id": "EP-002",
+      "name": "查询产品列表",
+      "scene": "menu1",
+      "method": "GET",
+      "path": "/__proposal/menu1/read/need%3A15",
+      "pathConfidence": 0.3,
+      "usage": [
+        {
+          "screen": "menu1",
+          "component": "menu1.vue",
+          "loc": "L22",
+          "role": "pagination"
+        },
+        {
+          "screen": "menu1",
+          "component": "menu1.vue",
+          "loc": "L19",
+          "role": "filter"
+        },
+        {
+          "screen": "menu1",
+          "component": "menu1.vue",
+          "loc": "L25",
+          "role": "display"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "prd",
+          "quote": "## 查询产品列表",
+          "loc": "L15",
+          "file": "prd.md"
+        },
+        {
+          "type": "prd",
+          "quote": "| page | int | 是 | 当前页码 |",
+          "loc": "L21",
+          "file": "prd.md"
+        },
+        {
+          "type": "prd",
+          "quote": "| product_id | string | 否 | 筛选产品ID |",
+          "loc": "L20",
+          "file": "prd.md"
+        },
+        {
+          "type": "demo",
+          "file": "menu1.vue",
+          "loc": "L4",
+          "snippet": "const result = reactive({ list: [{ productId: \"P001\", productName: \"产品A\" }] });"
+        },
+        {
+          "type": "prd",
+          "quote": "| list[].product_id | string | 是 | 产品ID |",
+          "loc": "L25",
+          "file": "prd.md"
+        },
+        {
+          "type": "prd",
+          "quote": "| list[].product_name | string | 是 | 产品名称 |",
+          "loc": "L26",
+          "file": "prd.md"
+        }
+      ],
+      "request": {
+        "fields": [
+          {
+            "name": "page",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "example": 1,
+            "desc": "当前页码",
+            "role": "pagination",
+            "usedAt": [
+              "menu1#menu1.vue:L22"
+            ],
+            "source": "prd",
+            "evidence": {
+              "type": "prd",
+              "quote": "| page | int | 是 | 当前页码 |",
+              "loc": "L21",
+              "file": "prd.md"
+            },
+            "confidence": 0.95,
+            "location": "query",
+            "extensions": {
+              "x-original-path": "page",
+              "x-ui-context": {
+                "boundary": "menu1.vue:17",
+                "container": "产品查询",
+                "containerControl": "表单",
+                "control": "输入框",
+                "label": "页码",
+                "operation": "read",
+                "page": "菜单1"
+              },
+              "x-usage": [
+                {
+                  "component": "menu1.vue",
+                  "loc": "L22",
+                  "role": "pagination",
+                  "screen": "menu1"
+                }
+              ]
+            },
+            "type": "int"
+          },
+          {
+            "name": "product_id",
+            "required": false,
+            "nullable": false,
+            "enum": [],
+            "example": "",
+            "desc": "筛选产品ID",
+            "role": "filter",
+            "usedAt": [
+              "menu1#menu1.vue:L19"
+            ],
+            "source": "prd",
+            "evidence": {
+              "type": "prd",
+              "quote": "| product_id | string | 否 | 筛选产品ID |",
+              "loc": "L20",
+              "file": "prd.md"
+            },
+            "confidence": 0.95,
+            "location": "query",
+            "extensions": {
+              "x-original-path": "productId",
+              "x-ui-context": {
+                "boundary": "menu1.vue:17",
+                "container": "产品查询",
+                "containerControl": "表单",
+                "control": "选择框",
+                "label": "产品",
+                "operation": "read",
+                "page": "菜单1"
+              },
+              "x-usage": [
+                {
+                  "component": "menu1.vue",
+                  "loc": "L19",
+                  "role": "filter",
+                  "screen": "menu1"
+                }
+              ]
+            },
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "list",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "产品列表",
+            "role": "display",
+            "usedAt": [
+              "menu1#menu1.vue:L25"
+            ],
+            "source": "demo-mock",
+            "evidence": {
+              "type": "demo",
+              "file": "menu1.vue",
+              "loc": "L4",
+              "snippet": "const result = reactive({ list: [{ productId: \"P001\", productName: \"产品A\" }] });"
+            },
+            "confidence": 0.9,
+            "extensions": {
+              "x-original-path": "list",
+              "x-required-from-example": true,
+              "x-ui-context": {
+                "boundary": "menu1.vue:16",
+                "container": "菜单1",
+                "containerControl": "区域",
+                "control": "列表",
+                "label": "产品列表",
+                "page": "菜单1"
+              },
+              "x-usage": [
+                {
+                  "component": "menu1.vue",
+                  "loc": "L25",
+                  "role": "display",
+                  "screen": "menu1"
+                }
+              ]
+            },
+            "type": "array",
+            "items": {
+              "name": "$item",
+              "required": true,
+              "nullable": false,
+              "enum": [],
+              "desc": "产品列表",
+              "role": "display",
+              "usedAt": [
+                "menu1#menu1.vue:L25"
+              ],
+              "source": "demo-mock",
+              "evidence": {
+                "type": "demo",
+                "file": "menu1.vue",
+                "loc": "L4",
+                "snippet": "const result = reactive({ list: [{ productId: \"P001\", productName: \"产品A\" }] });"
+              },
+              "confidence": 0.9,
+              "extensions": {
+                "x-original-path": "list.$item",
+                "x-required-from-example": true,
+                "x-ui-context": {
+                  "boundary": "menu1.vue:16",
+                  "container": "菜单1",
+                  "containerControl": "区域",
+                  "control": "列表",
+                  "label": "产品列表",
+                  "page": "菜单1"
+                },
+                "x-usage": [
+                  {
+                    "component": "menu1.vue",
+                    "loc": "L25",
+                    "role": "display",
+                    "screen": "menu1"
+                  }
+                ]
+              },
+              "type": "object",
+              "children": [
+                {
+                  "name": "product_id",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "example": "P001",
+                  "desc": "产品ID",
+                  "role": "display",
+                  "usedAt": [
+                    "menu1#menu1.vue:L25"
+                  ],
+                  "source": "prd",
+                  "evidence": {
+                    "type": "prd",
+                    "quote": "| list[].product_id | string | 是 | 产品ID |",
+                    "loc": "L25",
+                    "file": "prd.md"
+                  },
+                  "confidence": 0.95,
+                  "extensions": {
+                    "x-original-path": "list.$item.productId",
+                    "x-ui-context": {
+                      "boundary": "menu1.vue:16",
+                      "container": "菜单1",
+                      "containerControl": "区域",
+                      "control": "列表",
+                      "label": "产品列表",
+                      "page": "菜单1"
+                    },
+                    "x-usage": [
+                      {
+                        "component": "menu1.vue",
+                        "loc": "L25",
+                        "role": "display",
+                        "screen": "menu1"
+                      }
+                    ]
+                  },
+                  "type": "string"
+                },
+                {
+                  "name": "product_name",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "example": "产品A",
+                  "desc": "产品名称",
+                  "role": "display",
+                  "usedAt": [
+                    "menu1#menu1.vue:L25"
+                  ],
+                  "source": "prd",
+                  "evidence": {
+                    "type": "prd",
+                    "quote": "| list[].product_name | string | 是 | 产品名称 |",
+                    "loc": "L26",
+                    "file": "prd.md"
+                  },
+                  "confidence": 0.95,
+                  "extensions": {
+                    "x-original-path": "list.$item.productName",
+                    "x-ui-context": {
+                      "boundary": "menu1.vue:16",
+                      "container": "菜单1",
+                      "containerControl": "区域",
+                      "control": "列表",
+                      "label": "产品列表",
+                      "page": "菜单1"
+                    },
+                    "x-usage": [
+                      {
+                        "component": "menu1.vue",
+                        "loc": "L25",
+                        "role": "display",
+                        "screen": "menu1"
+                      }
+                    ]
+                  },
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "envelope": false
+      },
+      "states": [],
+      "frontendAssumptions": [
+        "按 PRD 业务需求“查询产品列表”整理接口；路径 /__proposal/menu1/read/need%3A15 仅为占位提案，需后端确认。"
+      ],
+      "openQuestions": [
+        "list 必填性仅来自 mock 样本，需后端确认。",
+        "list.$item 必填性仅来自 mock 样本，需后端确认。"
+      ],
+      "extensions": {
+        "x-frontend-status": "pending-review",
+        "x-operation": "read",
+        "x-prd-sections": [
+          {
+            "category": "query",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L15",
+              "quote": "## 查询产品列表",
+              "type": "prd"
+            },
+            "heading": "查询产品列表",
+            "id": "PRD-008",
+            "needKey": "need:15",
+            "text": "查询产品列表"
+          },
+          {
+            "category": "query",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L16",
+              "quote": "作用：菜单1产品列表，产品筛选后分页查询。",
+              "type": "prd"
+            },
+            "heading": "查询产品列表",
+            "id": "PRD-009",
+            "needKey": "need:15",
+            "text": "作用：菜单1产品列表，产品筛选后分页查询。"
+          },
+          {
+            "category": "request",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L17",
+              "quote": "### 请求参数",
+              "type": "prd"
+            },
+            "heading": "请求参数",
+            "id": "PRD-010",
+            "needKey": "need:15",
+            "text": "请求参数"
+          },
+          {
+            "category": "request",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L18-21",
+              "quote": "| 字段 | 类型 | 必填 | 说明 |\n|---|---|---|---|\n| product_id | string | 否 | 筛选产品ID |\n| page | int | 是 | 当前页码 |",
+              "type": "prd"
+            },
+            "heading": "请求参数",
+            "id": "PRD-011",
+            "needKey": "need:15",
+            "text": "字段类型必填说明product_idstring否筛选产品IDpageint是当前页码"
+          },
+          {
+            "category": "response",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L22",
+              "quote": "### 响应参数",
+              "type": "prd"
+            },
+            "heading": "响应参数",
+            "id": "PRD-012",
+            "needKey": "need:15",
+            "text": "响应参数"
+          },
+          {
+            "category": "response",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L23-26",
+              "quote": "| 字段 | 类型 | 必填 | 说明 |\n|---|---|---|---|\n| list[].product_id | string | 是 | 产品ID |\n| list[].product_name | string | 是 | 产品名称 |",
+              "type": "prd"
+            },
+            "heading": "响应参数",
+            "id": "PRD-013",
+            "needKey": "need:15",
+            "text": "字段类型必填说明list[].product_idstring是产品IDlist[].product_namestring是产品名称"
+          }
+        ],
+        "x-proposed": true,
+        "x-purpose": "菜单1 · 产品列表"
+      }
+    },
+    {
+      "id": "EP-003",
+      "name": "查询产品筛选项",
+      "scene": "menu1",
+      "method": "GET",
+      "path": "/__proposal/menu1/read/need%3A3",
+      "pathConfidence": 0.3,
+      "usage": [
+        {
+          "screen": "menu1",
+          "component": "menu1.vue",
+          "loc": "L20",
+          "role": "display"
+        },
+        {
+          "screen": "menu1",
+          "component": "menu1.vue",
+          "loc": "L20",
+          "role": "filter"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "prd",
+          "quote": "## 查询产品筛选项",
+          "loc": "L3",
+          "file": "prd.md"
+        },
+        {
+          "type": "demo",
+          "file": "menu1.vue",
+          "loc": "L3",
+          "snippet": "const products = ref([{ productId: \"P001\", productName: \"产品A\" }]);"
+        },
+        {
+          "type": "prd",
+          "quote": "| products[].product_id | string | 是 | 产品ID |",
+          "loc": "L12",
+          "file": "prd.md"
+        },
+        {
+          "type": "prd",
+          "quote": "| products[].product_name | string | 是 | 产品名称 |",
+          "loc": "L13",
+          "file": "prd.md"
+        },
+        {
+          "type": "prd",
+          "quote": "| account_id | string | 是 | 账号ID |",
+          "loc": "L8",
+          "file": "prd.md"
+        }
+      ],
+      "request": {
+        "fields": [
+          {
+            "name": "account_id",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "账号ID",
+            "role": "filter",
+            "usedAt": [
+              "menu1#menu1.vue:L20"
+            ],
+            "source": "prd",
+            "evidence": {
+              "type": "prd",
+              "quote": "| account_id | string | 是 | 账号ID |",
+              "loc": "L8",
+              "file": "prd.md"
+            },
+            "confidence": 0.65,
+            "location": "query",
+            "extensions": {
+              "x-original-path": "account_id",
+              "x-usage": [],
+              "x-usage-inferred": true
+            },
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "products",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "产品",
+            "role": "display",
+            "usedAt": [
+              "menu1#menu1.vue:L20"
+            ],
+            "source": "demo-mock",
+            "evidence": {
+              "type": "demo",
+              "file": "menu1.vue",
+              "loc": "L3",
+              "snippet": "const products = ref([{ productId: \"P001\", productName: \"产品A\" }]);"
+            },
+            "confidence": 0.9,
+            "extensions": {
+              "x-original-path": "products",
+              "x-required-from-example": true,
+              "x-ui-context": {
+                "boundary": "menu1.vue:17",
+                "container": "产品查询",
+                "containerControl": "表单",
+                "control": "选择框",
+                "label": "产品",
+                "operation": "read",
+                "page": "菜单1"
+              },
+              "x-usage": [
+                {
+                  "component": "menu1.vue",
+                  "loc": "L20",
+                  "role": "display",
+                  "screen": "menu1"
+                },
+                {
+                  "component": "menu1.vue",
+                  "loc": "L20",
+                  "role": "filter",
+                  "screen": "menu1"
+                }
+              ]
+            },
+            "type": "array",
+            "items": {
+              "name": "$item",
+              "required": true,
+              "nullable": false,
+              "enum": [],
+              "desc": "产品",
+              "role": "display",
+              "usedAt": [
+                "menu1#menu1.vue:L20"
+              ],
+              "source": "demo-mock",
+              "evidence": {
+                "type": "demo",
+                "file": "menu1.vue",
+                "loc": "L3",
+                "snippet": "const products = ref([{ productId: \"P001\", productName: \"产品A\" }]);"
+              },
+              "confidence": 0.9,
+              "extensions": {
+                "x-original-path": "products.$item",
+                "x-required-from-example": true,
+                "x-ui-context": {
+                  "boundary": "menu1.vue:17",
+                  "container": "产品查询",
+                  "containerControl": "表单",
+                  "control": "选择框",
+                  "label": "产品",
+                  "operation": "read",
+                  "page": "菜单1"
+                },
+                "x-usage": [
+                  {
+                    "component": "menu1.vue",
+                    "loc": "L20",
+                    "role": "display",
+                    "screen": "menu1"
+                  },
+                  {
+                    "component": "menu1.vue",
+                    "loc": "L20",
+                    "role": "filter",
+                    "screen": "menu1"
+                  }
+                ]
+              },
+              "type": "object",
+              "children": [
+                {
+                  "name": "product_id",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "example": "P001",
+                  "desc": "产品ID",
+                  "role": "filter",
+                  "usedAt": [
+                    "menu1#menu1.vue:L20"
+                  ],
+                  "source": "prd",
+                  "evidence": {
+                    "type": "prd",
+                    "quote": "| products[].product_id | string | 是 | 产品ID |",
+                    "loc": "L12",
+                    "file": "prd.md"
+                  },
+                  "confidence": 0.95,
+                  "extensions": {
+                    "x-original-path": "products.$item.productId",
+                    "x-ui-context": {
+                      "boundary": "menu1.vue:17",
+                      "container": "产品查询",
+                      "containerControl": "表单",
+                      "control": "选择框",
+                      "label": "产品",
+                      "operation": "read",
+                      "page": "菜单1"
+                    },
+                    "x-usage": [
+                      {
+                        "component": "menu1.vue",
+                        "loc": "L20",
+                        "role": "filter",
+                        "screen": "menu1"
+                      }
+                    ]
+                  },
+                  "type": "string"
+                },
+                {
+                  "name": "product_name",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "example": "产品A",
+                  "desc": "产品名称",
+                  "role": "display",
+                  "usedAt": [
+                    "menu1#menu1.vue:L20"
+                  ],
+                  "source": "prd",
+                  "evidence": {
+                    "type": "prd",
+                    "quote": "| products[].product_name | string | 是 | 产品名称 |",
+                    "loc": "L13",
+                    "file": "prd.md"
+                  },
+                  "confidence": 0.95,
+                  "extensions": {
+                    "x-original-path": "products.$item.productName",
+                    "x-ui-context": {
+                      "boundary": "menu1.vue:17",
+                      "container": "产品查询",
+                      "containerControl": "表单",
+                      "control": "选择框",
+                      "label": "产品",
+                      "operation": "read",
+                      "page": "菜单1"
+                    },
+                    "x-usage": [
+                      {
+                        "component": "menu1.vue",
+                        "loc": "L20",
+                        "role": "display",
+                        "screen": "menu1"
+                      }
+                    ]
+                  },
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "envelope": false
+      },
+      "states": [],
+      "frontendAssumptions": [
+        "account_id 来自 PRD 明确要求，demo 尚未访问该字段；使用位置仅定位到接口控件，需前端确认实现。",
+        "按 PRD 业务需求“查询产品筛选项”整理接口；路径 /__proposal/menu1/read/need%3A3 仅为占位提案，需后端确认。"
+      ],
+      "openQuestions": [
+        "products 必填性仅来自 mock 样本，需后端确认。",
+        "products.$item 必填性仅来自 mock 样本，需后端确认。"
+      ],
+      "extensions": {
+        "x-frontend-status": "pending-review",
+        "x-operation": "read",
+        "x-prd-sections": [
+          {
+            "category": "query",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L3",
+              "quote": "## 查询产品筛选项",
+              "type": "prd"
+            },
+            "heading": "查询产品筛选项",
+            "id": "PRD-002",
+            "needKey": "need:3",
+            "text": "查询产品筛选项"
+          },
+          {
+            "category": "query",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L4",
+              "quote": "作用：菜单1产品选择框，按账号获取可选产品。",
+              "type": "prd"
+            },
+            "heading": "查询产品筛选项",
+            "id": "PRD-003",
+            "needKey": "need:3",
+            "text": "作用：菜单1产品选择框，按账号获取可选产品。"
+          },
+          {
+            "category": "request",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L5",
+              "quote": "### 请求参数",
+              "type": "prd"
+            },
+            "heading": "请求参数",
+            "id": "PRD-004",
+            "needKey": "need:3",
+            "text": "请求参数"
+          },
+          {
+            "category": "request",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L6-8",
+              "quote": "| 字段 | 类型 | 必填 | 说明 |\n|---|---|---|---|\n| account_id | string | 是 | 账号ID |",
+              "type": "prd"
+            },
+            "heading": "请求参数",
+            "id": "PRD-005",
+            "needKey": "need:3",
+            "text": "字段类型必填说明account_idstring是账号ID"
+          },
+          {
+            "category": "response",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L9",
+              "quote": "### 响应参数",
+              "type": "prd"
+            },
+            "heading": "响应参数",
+            "id": "PRD-006",
+            "needKey": "need:3",
+            "text": "响应参数"
+          },
+          {
+            "category": "response",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L10-13",
+              "quote": "| 字段 | 类型 | 必填 | 说明 |\n|---|---|---|---|\n| products[].product_id | string | 是 | 产品ID |\n| products[].product_name | string | 是 | 产品名称 |",
+              "type": "prd"
+            },
+            "heading": "响应参数",
+            "id": "PRD-007",
+            "needKey": "need:3",
+            "text": "字段类型必填说明products[].product_idstring是产品IDproducts[].product_namestring是产品名称"
+          }
+        ],
+        "x-proposed": true,
+        "x-purpose": "菜单1 · 产品选择框"
+      }
+    },
+    {
+      "id": "EP-004",
+      "name": "修改产品",
+      "scene": "menu1",
+      "method": "PATCH",
+      "path": "/__proposal/menu1/update/need%3A35",
+      "pathConfidence": 0.3,
+      "usage": [
+        {
+          "screen": "menu1",
+          "component": "menu1.vue",
+          "loc": "L31",
+          "role": "submit"
+        },
+        {
+          "screen": "menu1",
+          "component": "menu1.vue",
+          "loc": "L32",
+          "role": "submit"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "prd",
+          "quote": "## 修改产品",
+          "loc": "L35",
+          "file": "prd.md"
+        },
+        {
+          "type": "prd",
+          "quote": "| product_id | string | 是 | 产品ID |",
+          "loc": "L40",
+          "file": "prd.md"
+        },
+        {
+          "type": "prd",
+          "quote": "| product_name | string | 是 | 产品名称 |",
+          "loc": "L41",
+          "file": "prd.md"
+        }
+      ],
+      "request": {
+        "fields": [
+          {
+            "name": "product_id",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "example": "P001",
+            "desc": "产品ID",
+            "role": "submit",
+            "usedAt": [
+              "menu1#menu1.vue:L31"
+            ],
+            "source": "prd",
+            "evidence": {
+              "type": "prd",
+              "quote": "| product_id | string | 是 | 产品ID |",
+              "loc": "L40",
+              "file": "prd.md"
+            },
+            "confidence": 0.95,
+            "location": "body",
+            "extensions": {
+              "x-original-path": "productId",
+              "x-ui-context": {
+                "boundary": "menu1.vue:30",
+                "container": "修改产品",
+                "containerControl": "表单",
+                "control": "输入框",
+                "label": "产品ID",
+                "operation": "update",
+                "page": "菜单1"
+              },
+              "x-usage": [
+                {
+                  "component": "menu1.vue",
+                  "loc": "L31",
+                  "role": "submit",
+                  "screen": "menu1"
+                }
+              ]
+            },
+            "type": "string"
+          },
+          {
+            "name": "product_name",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "example": "产品A",
+            "desc": "产品名称",
+            "role": "submit",
+            "usedAt": [
+              "menu1#menu1.vue:L32"
+            ],
+            "source": "prd",
+            "evidence": {
+              "type": "prd",
+              "quote": "| product_name | string | 是 | 产品名称 |",
+              "loc": "L41",
+              "file": "prd.md"
+            },
+            "confidence": 0.95,
+            "location": "body",
+            "extensions": {
+              "x-original-path": "productName",
+              "x-ui-context": {
+                "boundary": "menu1.vue:30",
+                "container": "修改产品",
+                "containerControl": "表单",
+                "control": "输入框",
+                "label": "产品名称",
+                "operation": "update",
+                "page": "菜单1"
+              },
+              "x-usage": [
+                {
+                  "component": "menu1.vue",
+                  "loc": "L32",
+                  "role": "submit",
+                  "screen": "menu1"
+                }
+              ]
+            },
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [],
+        "envelope": false
+      },
+      "states": [],
+      "frontendAssumptions": [
+        "按 PRD 业务需求“修改产品”整理接口；路径 /__proposal/menu1/update/need%3A35 仅为占位提案，需后端确认。"
+      ],
+      "openQuestions": [],
+      "extensions": {
+        "x-frontend-status": "pending-review",
+        "x-operation": "update",
+        "x-prd-sections": [
+          {
+            "category": "action",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L35",
+              "quote": "## 修改产品",
+              "type": "prd"
+            },
+            "heading": "修改产品",
+            "id": "PRD-018",
+            "needKey": "need:35",
+            "text": "修改产品"
+          },
+          {
+            "category": "action",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L36",
+              "quote": "作用：修改产品表单。",
+              "type": "prd"
+            },
+            "heading": "修改产品",
+            "id": "PRD-019",
+            "needKey": "need:35",
+            "text": "作用：修改产品表单。"
+          },
+          {
+            "category": "request",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L37",
+              "quote": "### 请求参数",
+              "type": "prd"
+            },
+            "heading": "请求参数",
+            "id": "PRD-020",
+            "needKey": "need:35",
+            "text": "请求参数"
+          },
+          {
+            "category": "request",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L38-41",
+              "quote": "| 字段 | 类型 | 必填 | 说明 |\n|---|---|---|---|\n| product_id | string | 是 | 产品ID |\n| product_name | string | 是 | 产品名称 |",
+              "type": "prd"
+            },
+            "heading": "请求参数",
+            "id": "PRD-021",
+            "needKey": "need:35",
+            "text": "字段类型必填说明product_idstring是产品IDproduct_namestring是产品名称"
+          }
+        ],
+        "x-proposed": true,
+        "x-purpose": "菜单1 · 修改产品表单"
+      }
+    },
+    {
+      "id": "EP-005",
+      "name": "新增产品",
+      "scene": "menu1",
+      "method": "POST",
+      "path": "/__proposal/menu1/create/need%3A28",
+      "pathConfidence": 0.3,
+      "usage": [
+        {
+          "screen": "menu1",
+          "component": "menu1.vue",
+          "loc": "L28",
+          "role": "submit"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "prd",
+          "quote": "## 新增产品",
+          "loc": "L28",
+          "file": "prd.md"
+        },
+        {
+          "type": "prd",
+          "quote": "| product_name | string | 是 | 产品名称 |",
+          "loc": "L33",
+          "file": "prd.md"
+        }
+      ],
+      "request": {
+        "fields": [
+          {
+            "name": "product_name",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "example": "",
+            "desc": "产品名称",
+            "role": "submit",
+            "usedAt": [
+              "menu1#menu1.vue:L28"
+            ],
+            "source": "prd",
+            "evidence": {
+              "type": "prd",
+              "quote": "| product_name | string | 是 | 产品名称 |",
+              "loc": "L33",
+              "file": "prd.md"
+            },
+            "confidence": 0.95,
+            "location": "body",
+            "extensions": {
+              "x-original-path": "productName",
+              "x-ui-context": {
+                "boundary": "menu1.vue:27",
+                "container": "新增产品",
+                "containerControl": "表单",
+                "control": "输入框",
+                "label": "产品名称",
+                "operation": "create",
+                "page": "菜单1"
+              },
+              "x-usage": [
+                {
+                  "component": "menu1.vue",
+                  "loc": "L28",
+                  "role": "submit",
+                  "screen": "menu1"
+                }
+              ]
+            },
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [],
+        "envelope": false
+      },
+      "states": [],
+      "frontendAssumptions": [
+        "按 PRD 业务需求“新增产品”整理接口；路径 /__proposal/menu1/create/need%3A28 仅为占位提案，需后端确认。"
+      ],
+      "openQuestions": [],
+      "extensions": {
+        "x-frontend-status": "pending-review",
+        "x-operation": "create",
+        "x-prd-sections": [
+          {
+            "category": "action",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L28",
+              "quote": "## 新增产品",
+              "type": "prd"
+            },
+            "heading": "新增产品",
+            "id": "PRD-014",
+            "needKey": "need:28",
+            "text": "新增产品"
+          },
+          {
+            "category": "action",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L29",
+              "quote": "作用：新增产品表单。",
+              "type": "prd"
+            },
+            "heading": "新增产品",
+            "id": "PRD-015",
+            "needKey": "need:28",
+            "text": "作用：新增产品表单。"
+          },
+          {
+            "category": "request",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L30",
+              "quote": "### 请求参数",
+              "type": "prd"
+            },
+            "heading": "请求参数",
+            "id": "PRD-016",
+            "needKey": "need:28",
+            "text": "请求参数"
+          },
+          {
+            "category": "request",
+            "evidence": {
+              "file": "prd.md",
+              "loc": "L31-33",
+              "quote": "| 字段 | 类型 | 必填 | 说明 |\n|---|---|---|---|\n| product_name | string | 是 | 产品名称 |",
+              "type": "prd"
+            },
+            "heading": "请求参数",
+            "id": "PRD-017",
+            "needKey": "need:28",
+            "text": "字段类型必填说明product_namestring是产品名称"
+          }
+        ],
+        "x-proposed": true,
+        "x-purpose": "菜单1 · 新增产品表单"
+      }
+    }
+  ],
+  "openQuestions": [
+    "PRD 未明确接口边界或路径，需结合 demo 使用位置形成待确认提案。"
+  ],
+  "extensions": {
+    "x-frontend-status": "pending-review",
+    "x-global-conventions-proposed": true,
+    "x-prd-sections": [
+      {
+        "category": "unknown",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L1",
+          "quote": "# 产品管理",
+          "type": "prd"
+        },
+        "heading": "产品管理",
+        "id": "PRD-001",
+        "text": "产品管理"
+      },
+      {
+        "category": "query",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L3",
+          "quote": "## 查询产品筛选项",
+          "type": "prd"
+        },
+        "heading": "查询产品筛选项",
+        "id": "PRD-002",
+        "needKey": "need:3",
+        "text": "查询产品筛选项"
+      },
+      {
+        "category": "query",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L4",
+          "quote": "作用：菜单1产品选择框，按账号获取可选产品。",
+          "type": "prd"
+        },
+        "heading": "查询产品筛选项",
+        "id": "PRD-003",
+        "needKey": "need:3",
+        "text": "作用：菜单1产品选择框，按账号获取可选产品。"
+      },
+      {
+        "category": "request",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L5",
+          "quote": "### 请求参数",
+          "type": "prd"
+        },
+        "heading": "请求参数",
+        "id": "PRD-004",
+        "needKey": "need:3",
+        "text": "请求参数"
+      },
+      {
+        "category": "request",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L6-8",
+          "quote": "| 字段 | 类型 | 必填 | 说明 |\n|---|---|---|---|\n| account_id | string | 是 | 账号ID |",
+          "type": "prd"
+        },
+        "heading": "请求参数",
+        "id": "PRD-005",
+        "needKey": "need:3",
+        "text": "字段类型必填说明account_idstring是账号ID"
+      },
+      {
+        "category": "response",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L9",
+          "quote": "### 响应参数",
+          "type": "prd"
+        },
+        "heading": "响应参数",
+        "id": "PRD-006",
+        "needKey": "need:3",
+        "text": "响应参数"
+      },
+      {
+        "category": "response",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L10-13",
+          "quote": "| 字段 | 类型 | 必填 | 说明 |\n|---|---|---|---|\n| products[].product_id | string | 是 | 产品ID |\n| products[].product_name | string | 是 | 产品名称 |",
+          "type": "prd"
+        },
+        "heading": "响应参数",
+        "id": "PRD-007",
+        "needKey": "need:3",
+        "text": "字段类型必填说明products[].product_idstring是产品IDproducts[].product_namestring是产品名称"
+      },
+      {
+        "category": "query",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L15",
+          "quote": "## 查询产品列表",
+          "type": "prd"
+        },
+        "heading": "查询产品列表",
+        "id": "PRD-008",
+        "needKey": "need:15",
+        "text": "查询产品列表"
+      },
+      {
+        "category": "query",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L16",
+          "quote": "作用：菜单1产品列表，产品筛选后分页查询。",
+          "type": "prd"
+        },
+        "heading": "查询产品列表",
+        "id": "PRD-009",
+        "needKey": "need:15",
+        "text": "作用：菜单1产品列表，产品筛选后分页查询。"
+      },
+      {
+        "category": "request",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L17",
+          "quote": "### 请求参数",
+          "type": "prd"
+        },
+        "heading": "请求参数",
+        "id": "PRD-010",
+        "needKey": "need:15",
+        "text": "请求参数"
+      },
+      {
+        "category": "request",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L18-21",
+          "quote": "| 字段 | 类型 | 必填 | 说明 |\n|---|---|---|---|\n| product_id | string | 否 | 筛选产品ID |\n| page | int | 是 | 当前页码 |",
+          "type": "prd"
+        },
+        "heading": "请求参数",
+        "id": "PRD-011",
+        "needKey": "need:15",
+        "text": "字段类型必填说明product_idstring否筛选产品IDpageint是当前页码"
+      },
+      {
+        "category": "response",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L22",
+          "quote": "### 响应参数",
+          "type": "prd"
+        },
+        "heading": "响应参数",
+        "id": "PRD-012",
+        "needKey": "need:15",
+        "text": "响应参数"
+      },
+      {
+        "category": "response",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L23-26",
+          "quote": "| 字段 | 类型 | 必填 | 说明 |\n|---|---|---|---|\n| list[].product_id | string | 是 | 产品ID |\n| list[].product_name | string | 是 | 产品名称 |",
+          "type": "prd"
+        },
+        "heading": "响应参数",
+        "id": "PRD-013",
+        "needKey": "need:15",
+        "text": "字段类型必填说明list[].product_idstring是产品IDlist[].product_namestring是产品名称"
+      },
+      {
+        "category": "action",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L28",
+          "quote": "## 新增产品",
+          "type": "prd"
+        },
+        "heading": "新增产品",
+        "id": "PRD-014",
+        "needKey": "need:28",
+        "text": "新增产品"
+      },
+      {
+        "category": "action",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L29",
+          "quote": "作用：新增产品表单。",
+          "type": "prd"
+        },
+        "heading": "新增产品",
+        "id": "PRD-015",
+        "needKey": "need:28",
+        "text": "作用：新增产品表单。"
+      },
+      {
+        "category": "request",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L30",
+          "quote": "### 请求参数",
+          "type": "prd"
+        },
+        "heading": "请求参数",
+        "id": "PRD-016",
+        "needKey": "need:28",
+        "text": "请求参数"
+      },
+      {
+        "category": "request",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L31-33",
+          "quote": "| 字段 | 类型 | 必填 | 说明 |\n|---|---|---|---|\n| product_name | string | 是 | 产品名称 |",
+          "type": "prd"
+        },
+        "heading": "请求参数",
+        "id": "PRD-017",
+        "needKey": "need:28",
+        "text": "字段类型必填说明product_namestring是产品名称"
+      },
+      {
+        "category": "action",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L35",
+          "quote": "## 修改产品",
+          "type": "prd"
+        },
+        "heading": "修改产品",
+        "id": "PRD-018",
+        "needKey": "need:35",
+        "text": "修改产品"
+      },
+      {
+        "category": "action",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L36",
+          "quote": "作用：修改产品表单。",
+          "type": "prd"
+        },
+        "heading": "修改产品",
+        "id": "PRD-019",
+        "needKey": "need:35",
+        "text": "作用：修改产品表单。"
+      },
+      {
+        "category": "request",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L37",
+          "quote": "### 请求参数",
+          "type": "prd"
+        },
+        "heading": "请求参数",
+        "id": "PRD-020",
+        "needKey": "need:35",
+        "text": "请求参数"
+      },
+      {
+        "category": "request",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L38-41",
+          "quote": "| 字段 | 类型 | 必填 | 说明 |\n|---|---|---|---|\n| product_id | string | 是 | 产品ID |\n| product_name | string | 是 | 产品名称 |",
+          "type": "prd"
+        },
+        "heading": "请求参数",
+        "id": "PRD-021",
+        "needKey": "need:35",
+        "text": "字段类型必填说明product_idstring是产品IDproduct_namestring是产品名称"
+      },
+      {
+        "category": "action",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L43",
+          "quote": "## 删除产品",
+          "type": "prd"
+        },
+        "heading": "删除产品",
+        "id": "PRD-022",
+        "needKey": "need:43",
+        "text": "删除产品"
+      },
+      {
+        "category": "action",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L44",
+          "quote": "作用：删除产品确认按钮。",
+          "type": "prd"
+        },
+        "heading": "删除产品",
+        "id": "PRD-023",
+        "needKey": "need:43",
+        "text": "作用：删除产品确认按钮。"
+      },
+      {
+        "category": "request",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L45",
+          "quote": "### 请求参数",
+          "type": "prd"
+        },
+        "heading": "请求参数",
+        "id": "PRD-024",
+        "needKey": "need:43",
+        "text": "请求参数"
+      },
+      {
+        "category": "request",
+        "evidence": {
+          "file": "prd.md",
+          "loc": "L46-48",
+          "quote": "| 字段 | 类型 | 必填 | 说明 |\n|---|---|---|---|\n| product_id | string | 是 | 待删除产品ID |",
+          "type": "prd"
+        },
+        "heading": "请求参数",
+        "id": "PRD-025",
+        "needKey": "need:43",
+        "text": "字段类型必填说明product_idstring是待删除产品ID"
+      }
+    ]
+  }
+}

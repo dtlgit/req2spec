@@ -1,0 +1,249 @@
+{
+  "diffVersion": "0.1",
+  "project": "synthetic-stage-4",
+  "baseline": {
+    "frontend": "sha256:fd741adc2a12b9b55289203b3112752b1328cdd99e787a424fd7e5b24f5b956f",
+    "backend": "sha256:548d7f3df02c365d0642421e44af376fb8f1f50ce95f8c6e8b177f17820a6e49",
+    "mappingRevision": "sha256:711cba5ef863e5ffa7c5c0a8a338ae1c914355196f5d158ba5b081dabb56f123",
+    "frontendGeneratedAt": "2026-11-04T09:00:00+08:00",
+    "backendGeneratedAt": "2026-11-04T09:00:00+08:00",
+    "embeddingHash": "sha256:26b0ee74faf26cbccab19093556a4f95759efce43f0a8910e70712169e41cd5b",
+    "embeddingModel": "synthetic-vector-fixture"
+  },
+  "summary": {
+    "total": 3,
+    "confirmedP0": 1,
+    "confirmedP1": 0,
+    "confirmedP2": 1,
+    "reviewRequired": 1,
+    "reviewP0": 0,
+    "byType": {
+      "MISSING_IN_BACKEND": 1,
+      "TYPE_MISMATCH": 0,
+      "NESTING_MISMATCH": 0,
+      "REQUIRED_MISMATCH": 0,
+      "ENUM_MISMATCH": 0,
+      "SEMANTIC_GAP": 0,
+      "NAMING_MISMATCH": 1,
+      "EXTRA_IN_BACKEND": 1
+    },
+    "conclusion": "blocked"
+  },
+  "differences": [
+    {
+      "id": "D-001",
+      "type": "MISSING_IN_BACKEND",
+      "severity": "P0",
+      "needsHumanConfirm": false,
+      "reviewReasons": [],
+      "endpoint": {
+        "frontend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        },
+        "backend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        }
+      },
+      "direction": "response",
+      "frontend": {
+        "path": "prize_name",
+        "type": "string",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "display",
+        "desc": "Documented prize_name",
+        "evidence": {
+          "type": "demo",
+          "file": "demo/rewards.vue",
+          "loc": "L6"
+        },
+        "confidence": 1
+      },
+      "match": "none",
+      "facts": {
+        "property": "fieldPath",
+        "frontend": "prize_name",
+        "backend": null
+      },
+      "impacts": [
+        {
+          "precision": "field",
+          "usage": {
+            "screen": "rewards",
+            "component": "demo/rewards.vue",
+            "loc": "L6",
+            "role": "display"
+          },
+          "evidence": {
+            "type": "demo",
+            "file": "demo/rewards.vue",
+            "loc": "L6"
+          }
+        }
+      ],
+      "suggestions": {
+        "backend": "补充或明确 prize_name: string，提供对应文档证据。",
+        "frontend": "在影响位置确认 prize_name 是否仍属必要输入/展示；若采用替代字段或服务端派生值，调整请求、绑定和校验后更新契约。"
+      }
+    },
+    {
+      "id": "D-002",
+      "type": "NAMING_MISMATCH",
+      "severity": "P1",
+      "needsHumanConfirm": true,
+      "reviewReasons": [
+        "EMBEDDING_IS_NOT_PROOF",
+        "MAPPING_REQUIRES_CONFIRMATION"
+      ],
+      "endpoint": {
+        "frontend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        },
+        "backend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        }
+      },
+      "direction": "response",
+      "frontend": {
+        "path": "prize_name",
+        "type": "string",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "display",
+        "desc": "Documented prize_name",
+        "evidence": {
+          "type": "demo",
+          "file": "demo/rewards.vue",
+          "loc": "L6"
+        },
+        "confidence": 1
+      },
+      "backend": {
+        "path": "reward_label",
+        "type": "string",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "display",
+        "desc": "Documented reward_label",
+        "evidence": {
+          "type": "api-doc",
+          "document": "synthetic-stage-4.openapi.json",
+          "loc": "#/properties/reward_label"
+        },
+        "confidence": 1
+      },
+      "match": "semantic",
+      "facts": {
+        "property": "embeddingCandidate",
+        "frontend": "prize_name",
+        "backend": "reward_label"
+      },
+      "impacts": [
+        {
+          "precision": "field",
+          "usage": {
+            "screen": "rewards",
+            "component": "demo/rewards.vue",
+            "loc": "L6",
+            "role": "display"
+          },
+          "evidence": {
+            "type": "demo",
+            "file": "demo/rewards.vue",
+            "loc": "L6"
+          }
+        }
+      ],
+      "suggestions": {
+        "backend": "确认 prize_name 与 reward_label 的业务含义，再登记映射；不要仅凭相似度改名。",
+        "frontend": "业务含义确认后，在影响位置调整 prize_name 的请求键或响应访问路径，并登记该接口和方向的映射。"
+      }
+    },
+    {
+      "id": "D-003",
+      "type": "EXTRA_IN_BACKEND",
+      "severity": "P2",
+      "needsHumanConfirm": false,
+      "reviewReasons": [],
+      "endpoint": {
+        "frontend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        },
+        "backend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        }
+      },
+      "direction": "response",
+      "backend": {
+        "path": "reward_label",
+        "type": "string",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "display",
+        "desc": "Documented reward_label",
+        "evidence": {
+          "type": "api-doc",
+          "document": "synthetic-stage-4.openapi.json",
+          "loc": "#/properties/reward_label"
+        },
+        "confidence": 1
+      },
+      "match": "none",
+      "facts": {
+        "property": "fieldPath",
+        "frontend": null,
+        "backend": "reward_label"
+      },
+      "impacts": [
+        {
+          "precision": "endpoint",
+          "usage": {
+            "screen": "rewards",
+            "component": "demo/rewards.vue",
+            "loc": "L2-11",
+            "role": "display"
+          }
+        }
+      ],
+      "suggestions": {
+        "backend": "确认额外字段是否属于当前接口，保留向后兼容。",
+        "frontend": "不使用的额外字段可忽略，不将其自动加入前端需求。"
+      }
+    }
+  ],
+  "matches": [],
+  "semanticCandidates": [
+    {
+      "frontend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "backend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "direction": "response",
+      "frontendPath": "prize_name",
+      "backendPath": "reward_label",
+      "score": 1,
+      "needsHumanConfirm": true
+    }
+  ],
+  "notices": []
+}

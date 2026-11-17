@@ -1,0 +1,46 @@
+{
+  "kind": "synthetic-development-check-not-business-acceptance",
+  "cases": [
+    {
+      "name": "mixed",
+      "confirmedP0": 6,
+      "reviewP0": 0,
+      "expectedP0": [
+        "MISSING_IN_BACKEND:request:body:sign_date:fieldPath",
+        "MISSING_IN_BACKEND:response:prize_name:fieldPath",
+        "NESTING_MISMATCH:response:items:type",
+        "NESTING_MISMATCH:response:items[].id:fieldPath",
+        "REQUIRED_MISMATCH:request:body:token:required",
+        "TYPE_MISMATCH:response:points:type"
+      ],
+      "exactSyntheticP0Set": true,
+      "repeatBytesEqual": true
+    },
+    {
+      "name": "aligned",
+      "confirmedP0": 0,
+      "reviewP0": 0,
+      "expectedP0": [],
+      "exactSyntheticP0Set": true,
+      "repeatBytesEqual": true
+    },
+    {
+      "name": "review",
+      "confirmedP0": 0,
+      "reviewP0": 1,
+      "expectedP0": [],
+      "exactSyntheticP0Set": true,
+      "repeatBytesEqual": true
+    },
+    {
+      "name": "semantic",
+      "confirmedP0": 1,
+      "reviewP0": 0,
+      "expectedP0": [
+        "MISSING_IN_BACKEND:response:prize_name:fieldPath"
+      ],
+      "exactSyntheticP0Set": true,
+      "repeatBytesEqual": true
+    }
+  ]
+}

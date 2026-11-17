@@ -1,0 +1,257 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Synthetic backend: proposal paths are NOT published endpoints",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/__proposal/menu1/delete/need%3A43": {
+      "delete": {
+        "summary": "删除产品",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "product_id": {
+                    "description": "待删除产品ID",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "product_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Synthetic comparison response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {},
+                  "required": []
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/__proposal/menu1/read/need%3A15": {
+      "get": {
+        "summary": "查询产品列表",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "description": "当前页码",
+              "type": "integer"
+            },
+            "description": "当前页码"
+          },
+          {
+            "name": "product_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "筛选产品ID",
+              "type": "string"
+            },
+            "description": "筛选产品ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic comparison response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "list": {
+                      "description": "产品列表",
+                      "type": "array",
+                      "items": {
+                        "description": "产品列表",
+                        "type": "object",
+                        "properties": {
+                          "product_id": {
+                            "description": "产品ID",
+                            "type": "string"
+                          },
+                          "product_name": {
+                            "description": "产品名称",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "product_id",
+                          "product_name"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "list"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/__proposal/menu1/read/need%3A3": {
+      "get": {
+        "summary": "查询产品筛选项",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "description": "账号ID",
+              "type": "integer"
+            },
+            "description": "账号ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic comparison response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "products": {
+                          "description": "产品",
+                          "type": "array",
+                          "items": {
+                            "description": "产品",
+                            "type": "object",
+                            "properties": {
+                              "product_id": {
+                                "description": "产品ID",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "product_id"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "products"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-envelope": true
+      }
+    },
+    "/__proposal/menu1/update/need%3A35": {
+      "patch": {
+        "summary": "修改产品",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "product_id": {
+                    "description": "产品ID",
+                    "type": "string"
+                  },
+                  "product_name": {
+                    "description": "产品名称",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "product_id",
+                  "product_name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Synthetic comparison response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {},
+                  "required": []
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/__proposal/menu1/create/need%3A28": {
+      "post": {
+        "summary": "新增产品",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "product_name": {
+                    "description": "产品名称",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "product_name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Synthetic comparison response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {},
+                  "required": []
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

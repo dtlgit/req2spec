@@ -1,0 +1,74 @@
+{
+  "auditVersion": "0.1",
+  "format": "showdoc-html",
+  "tier": "L2",
+  "document": "showdoc.html",
+  "apiDocHash": "sha256:8804feb768c91a0881463d82cab663051b8b2052f836f39ca645e4ddb06fef18",
+  "summary": {
+    "endpoints": 1,
+    "fields": 7,
+    "lowConfidenceEndpoints": 0,
+    "blankDescriptions": 1,
+    "warnings": 7,
+    "errors": 0
+  },
+  "issues": [
+    {
+      "code": "BLANK_DESCRIPTION",
+      "severity": "warning",
+      "message": "Field description is empty",
+      "document": "showdoc.html",
+      "loc": "L18",
+      "endpointId": "EP-001",
+      "fieldPath": "response.data.tags[]"
+    },
+    {
+      "code": "UNKNOWN_NULLABILITY",
+      "severity": "warning",
+      "message": "Table does not explicitly declare nullability",
+      "document": "showdoc.html",
+      "loc": "L10",
+      "endpointId": "EP-001"
+    },
+    {
+      "code": "UNKNOWN_NULLABILITY",
+      "severity": "warning",
+      "message": "Table does not explicitly declare nullability",
+      "document": "showdoc.html",
+      "loc": "L11",
+      "endpointId": "EP-001"
+    },
+    {
+      "code": "UNKNOWN_NULLABILITY",
+      "severity": "warning",
+      "message": "Table does not explicitly declare nullability",
+      "document": "showdoc.html",
+      "loc": "L15",
+      "endpointId": "EP-001"
+    },
+    {
+      "code": "UNKNOWN_NULLABILITY",
+      "severity": "warning",
+      "message": "Table does not explicitly declare nullability",
+      "document": "showdoc.html",
+      "loc": "L16",
+      "endpointId": "EP-001"
+    },
+    {
+      "code": "UNKNOWN_NULLABILITY",
+      "severity": "warning",
+      "message": "Table does not explicitly declare nullability",
+      "document": "showdoc.html",
+      "loc": "L17",
+      "endpointId": "EP-001"
+    },
+    {
+      "code": "UNKNOWN_NULLABILITY",
+      "severity": "warning",
+      "message": "Table does not explicitly declare nullability",
+      "document": "showdoc.html",
+      "loc": "L18",
+      "endpointId": "EP-001"
+    }
+  ]
+}

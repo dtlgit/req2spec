@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "req2spec": {
+      "command": "node",
+      "args": ["E:/agent-create/req2spec/packages/mcp-server/dist/index.js", "--offline"],
+      "env": { "MCP_OFFLINE": "1" }
+    }
+  }
+}

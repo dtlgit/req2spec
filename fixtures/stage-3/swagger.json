@@ -1,0 +1,53 @@
+{
+  "swagger": "2.0",
+  "info": { "title": "Synthetic reservation", "version": "1" },
+  "basePath": "/v1",
+  "securityDefinitions": { "apiKey": { "type": "apiKey", "in": "header", "name": "X-Api-Key" } },
+  "security": [{ "apiKey": [] }],
+  "x-null-semantics": "null means not assigned",
+  "paths": {
+    "/reservations": {
+      "post": {
+        "summary": "Create reservation",
+        "parameters": [{
+          "name": "reservation",
+          "in": "body",
+          "required": true,
+          "schema": { "$ref": "#/definitions/Reservation" }
+        }],
+        "responses": {
+          "200": { "description": "Created", "schema": { "$ref": "#/definitions/Reservation" } },
+          "default": {
+            "description": "Business error",
+            "schema": {
+              "type": "object",
+              "properties": { "error_code": { "type": "integer", "description": "Business error code" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Reservation": {
+      "type": "object",
+      "required": ["user_id", "slots"],
+      "properties": {
+        "user_id": { "type": "integer", "description": "User identifier" },
+        "remark": { "type": "string", "x-nullable": true, "description": "Optional note" },
+        "slots": {
+          "type": "array",
+          "description": "Selected slots",
+          "items": {
+            "type": "object",
+            "required": ["date"],
+            "properties": {
+              "date": { "type": "string", "format": "date", "description": "Reservation date" },
+              "count": { "type": "integer", "minimum": 1, "description": "Reserved count" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

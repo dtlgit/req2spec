@@ -1,0 +1,14 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/contract-schema" },
+    { "path": "./packages/analysis-core" },
+    { "path": "./packages/prd-parser" },
+    { "path": "./packages/demo-parser" },
+    { "path": "./packages/contract-builder" },
+    { "path": "./packages/doc-parser" },
+    { "path": "./packages/diff-engine" },
+    { "path": "./packages/workflow-core" },
+    { "path": "./packages/mcp-server" }
+  ]
+}

@@ -1,0 +1,190 @@
+import path from "node:path";
+import { z } from "zod";
+import { AnalysisError } from "@req2spec/analysis-core";
+import { checkBudget, digest, stable } from "@req2spec/diff-engine";
+import { atomicWrite, locked, readState } from "@req2spec/workflow-core";
+import { buildFieldAudit } from "@req2spec/contract-builder";
+
+export const artifactRefSchema = z.string().regex(/^sha256:[a-f0-9]{64}$/);
+const kindSchema = z.enum(["prd", "demo", "contract", "pipeline", "markdown", "review"]);
+type Kind = z.infer<typeof kindSchema>;
+const recordSchema = z.strictObject({
+  version: z.literal("1"), kind: kindSchema, ref: artifactRefSchema, value: z.json(),
+});
+
+export class ArtifactStore {
+  readonly directory: string;
+  constructor(directory = process.env.MCP_ARTIFACT_DIRECTORY ?? ".req2spec/mcp-artifacts") {
+    this.directory = path.resolve(directory);
+  }
+  async put(kind: Kind, value: unknown) {
+    checkBudget(value);
+    const data = z.json().parse(JSON.parse(JSON.stringify(value)));
+    const ref = digest({ kind, value: data });
+    const file = path.join(this.directory, `${ref.slice(7)}.json`);
+    await locked(file, async () => {
+      const previous = await readState(file);
+      if (previous !== undefined) {
+        const parsed = recordSchema.parse(previous);
+        if (parsed.ref !== ref || digest({ kind: parsed.kind, value: parsed.value }) !== ref) {
+          throw new AnalysisError("INVALID_INPUT", "Analysis artifact checksum mismatch");
+        }
+      } else await atomicWrite(file, stable({ version: "1", kind, ref, value: data }) + "\n");
+    });
+    return ref;
+  }
+  async get(ref: string, kinds?: Kind[]) {
+    artifactRefSchema.parse(ref);
+    const data = await readState(path.join(this.directory, `${ref.slice(7)}.json`));
+    if (data === undefined) throw new AnalysisError("INPUT_NOT_FOUND", "Analysis reference not found; ingest again or reuse its MCP_ARTIFACT_DIRECTORY");
+    const record = recordSchema.parse(data);
+    if (record.ref !== ref || digest({ kind: record.kind, value: record.value }) !== ref) {
+      throw new AnalysisError("INVALID_INPUT", "Analysis artifact checksum mismatch");
+    }
+    if (kinds && !kinds.includes(record.kind)) throw new AnalysisError("INVALID_INPUT", "Analysis reference has the wrong kind");
+    return record;
+  }
+}
+
+export const readAnalysisInputSchema = z.strictObject({
+  ref: artifactRefSchema,
+  view: z.enum(["sources", "sections", "scenarios", "needs", "fields", "interactions", "inventory", "endpoints", "field-audit", "quality", "coverage", "review", "document1"]),
+  query: z.string().trim().min(1).max(512).optional().describe("Literal search: whitespace-separated terms must ALL match the same record. Not semantic search. Search narrows retrieval, never establishes coverage."),
+  focus: z.string().min(1).max(4096).optional().describe("Exact file, section/scenario ID, inventory ID or endpoint ID. field-audit also accepts requirement ID. Endpoint detail includes complete nested request and response models."),
+  offset: z.number().int().nonnegative().default(0),
+  limit: z.number().int().min(256).max(12000).default(6000).describe("Maximum returned characters. Follow nextOffset until null to read the entire selected view."),
+});
+export const readAnalysisOutputSchema = z.strictObject({
+  ref: artifactRefSchema, view: z.string(), matchedRecords: z.number().int().nonnegative(),
+  totalChars: z.number().int().nonnegative(), offset: z.number().int().nonnegative(),
+  nextOffset: z.number().int().nonnegative().nullable(), complete: z.boolean(), text: z.string(),
+});
+
+type Row = { id: string; text: string; search?: string };
+function rows(value: unknown, label: string, focus?: string): Row[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item, index) => {
+    const data = item as Record<string, unknown>;
+    const id = String(data.id ?? data.key ?? data.file ?? `${label}:${index}`);
+    if (focus && id !== focus && !(["field-audit", "quality"].includes(label) && (data.endpointId === focus || data.requirementId === focus || data.subject === focus))) return [];
+    return [{ id, text: JSON.stringify(item, null, 2) }];
+  });
+}
+function sourceRows(data: Record<string, any>): Row[] {
+  const sources = data.sourceDocuments?.map((item: any) => ({
+    file: item.file, text: item.text, locations: item.locations,
+  })) ?? data.sourceRecords?.map((item: any) => ({ file: item.file, text: item.snippet, loc: item.loc }))
+    ?? data.sections?.map((item: any) => ({
+      file: item.evidence.file ?? data.document, text: item.evidence.quote, loc: item.evidence.loc, sectionId: item.id,
+      headingPath: item.headingPath,
+    })) ?? [];
+  // Images are registered metadata only; the transcript stays the sole quotable text.
+  const result: Row[] = (data.imageSources ?? []).map((item: any) => ({
+    id: String(item.ref), search: "image",
+    text: JSON.stringify({
+      kind: "image", file: item.file, imageRef: item.ref, format: item.format,
+      width: item.width, height: item.height,
+      transcript: item.transcript ? { chars: String(item.transcript.text).length } : "missing",
+      note: "Registered image. Tools never recognize content; quote only from the bound transcript.",
+    }, null, 2),
+  }));
+  for (const source of sources) {
+    const lines = String(source.text ?? "").split(/\r?\n/);
+    const base = Number(/^L(\d+)/.exec(source.loc ?? "")?.[1] ?? 1);
+    for (let start = 0; start < lines.length; start += 40) {
+      const end = Math.min(start + 40, lines.length);
+      const loc = `L${base + start}-${base + end - 1}`;
+      const locations = (source.locations ?? []).filter((item: any) => {
+        const line = Number(/^L(\d+)/.exec(item.loc)?.[1]);
+        return line >= base + start && line < base + end;
+      });
+      result.push({ id: source.file, search: lines.slice(start, end).join("\n"), text: JSON.stringify({
+        file: source.file, loc, ...(source.sectionId ? { sectionId: source.sectionId, headingPath: source.headingPath } : {}),
+        ...(locations.length ? { originalLocations: locations } : {}), text: lines.slice(start, end).join("\n"),
+      }, null, 2) });
+      if (end === lines.length) break;
+    }
+  }
+  return result;
+}
+
+type Selection = { text: string; matchedRecords: number };
+const selections = new WeakMap<ArtifactStore, Map<string, Selection>>();
+function remember(store: ArtifactStore, key: string, value: Selection) {
+  const cache = selections.get(store) ?? new Map<string, Selection>();
+  cache.delete(key);
+  cache.set(key, value);
+  // Bound retained UTF-16 text to 8 MiB per active store, even for large source sets.
+  let chars = [...cache.values()].reduce((sum, item) => sum + item.text.length, 0);
+  while (cache.size > 16 || chars > 4 * 1024 * 1024) {
+    const first = cache.keys().next().value!;
+    chars -= cache.get(first)!.text.length;
+    cache.delete(first);
+  }
+  selections.set(store, cache);
+}
+
+export async function readAnalysis(store: ArtifactStore, input: unknown) {
+  const parsed = readAnalysisInputSchema.parse(input);
+  const record = await store.get(parsed.ref);
+  const raw = (typeof record.value === "object" && record.value !== null ? record.value : {}) as Record<string, any>;
+  const data = raw.analysis ?? raw;
+  const resolve = async (ref: string | undefined, fallback: any) => ref ? (await store.get(ref)).value : fallback;
+  const allowed: Record<Kind, string[]> = {
+    prd: ["sources", "sections", "scenarios", "needs", "fields", "endpoints"],
+    demo: ["sources", "fields", "interactions"], contract: ["inventory", "endpoints", "field-audit", "quality", "coverage"],
+    review: ["review"],
+    pipeline: ["inventory", "endpoints", "field-audit", "quality", "coverage", "review", "document1"],
+    markdown: ["document1"],
+  };
+  if (!allowed[record.kind].includes(parsed.view)) throw new AnalysisError("INVALID_INPUT", "View is not supported by this analysis kind");
+  const front = ["endpoints", "field-audit"].includes(parsed.view)
+    ? await resolve(data.frontendRef, data.frontend ?? data) : undefined;
+  const frontend = front?.contract ?? front;
+  const documents: Record<string, any> = {};
+  if (parsed.view === "document1") {
+    documents[parsed.view] = await resolve(data[`${parsed.view}Ref`], data[parsed.view]);
+  }
+  // Every page still verifies the root and used dependency checksums before cache reuse.
+  const key = JSON.stringify([parsed.ref, parsed.view, parsed.focus, parsed.query]);
+  let selection = selections.get(store)?.get(key);
+  if (!selection) {
+    let selected: Row[];
+    switch (parsed.view) {
+      case "sources": selected = sourceRows(data); break;
+      case "sections": selected = rows(data.sections, "section", parsed.focus); break;
+      case "scenarios": selected = rows(data.frontendScenarios, "scenario", parsed.focus); break;
+      case "needs": selected = rows(data.needs, "need", parsed.focus); break;
+      case "fields": selected = rows(data.fields, "field", parsed.focus); break;
+      case "interactions": selected = rows(data.interactions, "interaction", parsed.focus); break;
+      case "inventory": selected = rows(data.apiInventory, "inventory", parsed.focus); break;
+      case "endpoints": selected = rows(frontend?.endpoints, "endpoint", parsed.focus); break;
+      case "field-audit": selected = rows(frontend ? buildFieldAudit(frontend).items : [], "field-audit", parsed.focus); break;
+      case "coverage": selected = rows(data.coverage?.items, "coverage", parsed.focus); break;
+      case "quality": selected = rows(data.quality?.issues, "quality", parsed.focus); break;
+      case "review": selected = rows((record.kind === "review" ? data : data.review)?.items, "review", parsed.focus); break;
+      case "document1": selected = typeof documents.document1 === "string" ? [{ id: "document1", text: documents.document1 }]
+        : record.kind === "markdown" ? [{ id: "document1", text: String(record.value) }] : []; break;
+    }
+    if (parsed.focus && ["sources", "document1"].includes(parsed.view)) selected = selected.filter(row => row.id === parsed.focus);
+    const normalize = (text: string) => text.normalize("NFKC").toLowerCase();
+    if (parsed.query) {
+      const terms = normalize(parsed.query).split(/\s+/);
+      selected = selected.filter(row => terms.every(term => normalize(row.search ?? row.text).includes(term)))
+        .sort((a, b) => Number(normalize(b.search ?? b.text).includes(normalize(parsed.query!)))
+          - Number(normalize(a.search ?? a.text).includes(normalize(parsed.query!))));
+    }
+    selection = { text: selected.map(row => row.text).join("\n\n"), matchedRecords: selected.length };
+    remember(store, key, selection);
+  }
+  const { text, matchedRecords } = selection;
+  if (parsed.offset > text.length) throw new AnalysisError("INVALID_INPUT", "Read offset exceeds the selected view");
+  let end = Math.min(parsed.offset + parsed.limit, text.length);
+  // Avoid splitting a UTF-16 surrogate pair across retrieval pages.
+  if (end < text.length && /[\uD800-\uDBFF]/.test(text[end - 1]!)) end--;
+  return readAnalysisOutputSchema.parse({
+    ref: parsed.ref, view: parsed.view, matchedRecords, totalChars: text.length, offset: parsed.offset,
+    nextOffset: end < text.length ? end : null, complete: end === text.length,
+    text: text.slice(parsed.offset, end),
+  });
+}

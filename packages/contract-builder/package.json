@@ -1,0 +1,12 @@
+{
+  "name": "@req2spec/contract-builder",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "dependencies": {
+    "@req2spec/analysis-core": "0.1.0",
+    "@req2spec/schema": "0.1.0",
+    "zod": "^4.6.7"
+  }
+}

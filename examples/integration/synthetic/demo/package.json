@@ -1,0 +1,5 @@
+{
+  "name": "synthetic-rewards-demo",
+  "private": true,
+  "dependencies": { "vue": "^3.5.44" }
+}

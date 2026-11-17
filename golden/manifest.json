@@ -1,0 +1,9 @@
+{
+  "stage": 1,
+  "status": "awaiting-real-sources-and-human-review",
+  "cases": [
+    { "id": "case-01-titok-sign", "project": "titok-lottery-h5", "directory": null, "approvedBy": null, "approvedAt": null },
+    { "id": "case-02-titok-lottery", "project": "titok-lottery-h5", "directory": null, "approvedBy": null, "approvedAt": null },
+    { "id": "case-03-xianyu", "project": "仙遇", "directory": null, "approvedBy": null, "approvedAt": null }
+  ]
+}

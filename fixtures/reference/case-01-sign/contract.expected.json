@@ -1,0 +1,113 @@
+{
+  "contractVersion": "0.1",
+  "meta": {
+    "project": "reference-sign",
+    "side": "frontend",
+    "prdHash": "sha256:4737dfc859bb3c5125c44f4426bad847ecab672f71bcaf27539ed2e447103d6a",
+    "demoHash": "sha256:3b257b1c85af277854d0c271757868266e219398a54445db29aae591edbf2dd6",
+    "generatedAt": "2026-11-03T11:00:00+08:00"
+  },
+  "conventions": {
+    "namingStyle": "snake_case",
+    "envelope": {
+      "code": "int",
+      "msg": "string",
+      "data": "object"
+    },
+    "pagination": {},
+    "auth": "none",
+    "timeFormat": "yyyy-MM-dd"
+  },
+  "endpoints": [
+    {
+      "id": "EP-001",
+      "name": "Submit daily sign-in",
+      "scene": "home",
+      "method": "POST",
+      "path": "/reference/sign",
+      "pathConfidence": 0.5,
+      "usage": [
+        {
+          "screen": "home",
+          "component": "demo/sign-panel.vue",
+          "loc": "L8-10",
+          "role": "submit"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "prd",
+          "file": "prd.md",
+          "loc": "L6",
+          "quote": "The user submits the selected sign date and displays the awarded points."
+        }
+      ],
+      "request": {
+        "fields": [
+          {
+            "name": "sign_date",
+            "type": "string",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "example": "2026-11-03",
+            "desc": "Selected sign-in date",
+            "role": "submit",
+            "usedAt": [
+              "home#sign-panel"
+            ],
+            "source": "demo-binding",
+            "location": "body",
+            "evidence": {
+              "type": "demo",
+              "file": "demo/sign-panel.vue",
+              "loc": "L9",
+              "snippet": "v-model=\"form.signDate\""
+            },
+            "confidence": 0.95
+          }
+        ]
+      },
+      "response": {
+        "envelope": true,
+        "fields": [
+          {
+            "name": "points",
+            "type": "int",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "example": 10,
+            "desc": "Points awarded for sign-in",
+            "role": "display",
+            "usedAt": [
+              "home#sign-panel"
+            ],
+            "source": "demo-mock",
+            "evidence": {
+              "type": "demo",
+              "file": "demo/sign-panel.vue",
+              "loc": "L4",
+              "snippet": "const reward = ref({ points: 10 });"
+            },
+            "confidence": 0.9
+          }
+        ]
+      },
+      "states": [
+        "loading",
+        "error",
+        "success"
+      ],
+      "frontendAssumptions": [
+        "The submission response carries awarded points."
+      ],
+      "openQuestions": [
+        "Should duplicate sign-in return an error?"
+      ]
+    }
+  ],
+  "openQuestions": [
+    "The endpoint path is provisional and has no request-call evidence."
+  ]
+}

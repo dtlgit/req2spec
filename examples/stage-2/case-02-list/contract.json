@@ -1,0 +1,395 @@
+{
+  "contractVersion": "0.1",
+  "meta": {
+    "project": "case-02-list",
+    "generatedAt": "2026-11-03T12:00:00+08:00",
+    "side": "frontend",
+    "prdHash": "sha256:672ba22bdf004c5ab123bcf6ec2ab9c2ee0f85be055d48e25b20616676db0bfb",
+    "demoHash": "sha256:a9e4cb6bf703b2a6e94aa3a70957b535c897ef8ecc9a23b3c2ff6ed67d8f2348"
+  },
+  "conventions": {
+    "namingStyle": "snake_case",
+    "envelope": {
+      "code": "int",
+      "msg": "string",
+      "data": "object"
+    },
+    "pagination": {
+      "page": "int",
+      "page_size": "int",
+      "total": "int",
+      "list": "array"
+    },
+    "auth": "待确认",
+    "timeFormat": "待确认"
+  },
+  "endpoints": [
+    {
+      "id": "EP-001",
+      "name": "rewards display（提案）",
+      "scene": "rewards",
+      "method": "GET",
+      "path": "/__proposal/rewards/display",
+      "pathConfidence": 0.3,
+      "usage": [
+        {
+          "screen": "rewards",
+          "component": "rewards.vue",
+          "loc": "L11",
+          "role": "display"
+        },
+        {
+          "screen": "rewards",
+          "component": "rewards.vue",
+          "loc": "L9",
+          "role": "display"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "demo",
+          "file": "rewards.vue",
+          "loc": "L5",
+          "snippet": "const result = ref({ total: 1, list: [{ id: 1, name: \"Reward\" }] });"
+        }
+      ],
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "list",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "展示字段 list（业务含义待 PRD 确认）",
+            "role": "display",
+            "usedAt": [
+              "rewards#rewards.vue:L11"
+            ],
+            "source": "demo-mock",
+            "evidence": {
+              "type": "demo",
+              "file": "rewards.vue",
+              "loc": "L5",
+              "snippet": "const result = ref({ total: 1, list: [{ id: 1, name: \"Reward\" }] });"
+            },
+            "confidence": 0.9,
+            "extensions": {
+              "x-original-path": "list",
+              "x-usage": [
+                {
+                  "screen": "rewards",
+                  "component": "rewards.vue",
+                  "loc": "L11",
+                  "role": "display"
+                }
+              ],
+              "x-required-from-example": true
+            },
+            "type": "array",
+            "items": {
+              "name": "$item",
+              "required": true,
+              "nullable": false,
+              "enum": [],
+              "desc": "展示字段 list.$item（业务含义待 PRD 确认）",
+              "role": "display",
+              "usedAt": [
+                "rewards#rewards.vue:L11"
+              ],
+              "source": "demo-mock",
+              "evidence": {
+                "type": "demo",
+                "file": "rewards.vue",
+                "loc": "L5",
+                "snippet": "const result = ref({ total: 1, list: [{ id: 1, name: \"Reward\" }] });"
+              },
+              "confidence": 0.9,
+              "extensions": {
+                "x-original-path": "list.$item",
+                "x-usage": [
+                  {
+                    "screen": "rewards",
+                    "component": "rewards.vue",
+                    "loc": "L11",
+                    "role": "display"
+                  }
+                ],
+                "x-required-from-example": true
+              },
+              "type": "object",
+              "children": [
+                {
+                  "name": "id",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "example": 1,
+                  "desc": "展示字段 list.$item.id（业务含义待 PRD 确认）",
+                  "role": "display",
+                  "usedAt": [
+                    "rewards#rewards.vue:L11"
+                  ],
+                  "source": "demo-mock",
+                  "evidence": {
+                    "type": "demo",
+                    "file": "rewards.vue",
+                    "loc": "L5",
+                    "snippet": "const result = ref({ total: 1, list: [{ id: 1, name: \"Reward\" }] });"
+                  },
+                  "confidence": 0.9,
+                  "extensions": {
+                    "x-original-path": "list.$item.id",
+                    "x-usage": [
+                      {
+                        "screen": "rewards",
+                        "component": "rewards.vue",
+                        "loc": "L11",
+                        "role": "display"
+                      }
+                    ],
+                    "x-required-from-example": true
+                  },
+                  "type": "int"
+                },
+                {
+                  "name": "name",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "example": "Reward",
+                  "desc": "展示字段 list.$item.name（业务含义待 PRD 确认）",
+                  "role": "display",
+                  "usedAt": [
+                    "rewards#rewards.vue:L11"
+                  ],
+                  "source": "demo-mock",
+                  "evidence": {
+                    "type": "demo",
+                    "file": "rewards.vue",
+                    "loc": "L5",
+                    "snippet": "const result = ref({ total: 1, list: [{ id: 1, name: \"Reward\" }] });"
+                  },
+                  "confidence": 0.9,
+                  "extensions": {
+                    "x-original-path": "list.$item.name",
+                    "x-usage": [
+                      {
+                        "screen": "rewards",
+                        "component": "rewards.vue",
+                        "loc": "L11",
+                        "role": "display"
+                      }
+                    ],
+                    "x-required-from-example": true
+                  },
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "name": "total",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "example": 1,
+            "desc": "展示字段 total（业务含义待 PRD 确认）",
+            "role": "display",
+            "usedAt": [
+              "rewards#rewards.vue:L9"
+            ],
+            "source": "demo-mock",
+            "evidence": {
+              "type": "demo",
+              "file": "rewards.vue",
+              "loc": "L5",
+              "snippet": "const result = ref({ total: 1, list: [{ id: 1, name: \"Reward\" }] });"
+            },
+            "confidence": 0.9,
+            "extensions": {
+              "x-original-path": "total",
+              "x-usage": [
+                {
+                  "screen": "rewards",
+                  "component": "rewards.vue",
+                  "loc": "L9",
+                  "role": "display"
+                }
+              ],
+              "x-required-from-example": true
+            },
+            "type": "int"
+          }
+        ],
+        "envelope": false
+      },
+      "states": [],
+      "frontendAssumptions": [
+        "不自动注入响应包裹、分页字段或业务状态；全局约定是待确认建议。",
+        "按页面 rewards 的 display 用途聚合；/__proposal/rewards/display 是工具占位提案，不是实际后端路径。"
+      ],
+      "openQuestions": [
+        "list 必填性仅来自 mock 样本，需后端确认。",
+        "list 缺少明确 PRD 业务说明。",
+        "list.$item 必填性仅来自 mock 样本，需后端确认。",
+        "list.$item 缺少明确 PRD 业务说明。",
+        "list.$item.id 必填性仅来自 mock 样本，需后端确认。",
+        "list.$item.id 缺少明确 PRD 业务说明。",
+        "list.$item.name 必填性仅来自 mock 样本，需后端确认。",
+        "list.$item.name 缺少明确 PRD 业务说明。",
+        "total 必填性仅来自 mock 样本，需后端确认。",
+        "total 缺少明确 PRD 业务说明。",
+        "接口路径、鉴权、错误码、空态及响应包裹需后端确认。"
+      ],
+      "extensions": {
+        "x-proposed": true,
+        "x-frontend-status": "pending-review"
+      }
+    },
+    {
+      "id": "EP-002",
+      "name": "rewards submit（提案）",
+      "scene": "rewards",
+      "method": "POST",
+      "path": "/__proposal/rewards/submit",
+      "pathConfidence": 0.3,
+      "usage": [
+        {
+          "screen": "rewards",
+          "component": "rewards.vue",
+          "loc": "L8",
+          "role": "submit"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "demo",
+          "file": "rewards.vue",
+          "loc": "L4",
+          "snippet": "const page = ref(1);"
+        }
+      ],
+      "request": {
+        "fields": [
+          {
+            "name": "page",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "example": 1,
+            "desc": "提交输入字段 page（业务含义待 PRD 确认）",
+            "role": "submit",
+            "usedAt": [
+              "rewards#rewards.vue:L8"
+            ],
+            "source": "demo-mock",
+            "evidence": {
+              "type": "demo",
+              "file": "rewards.vue",
+              "loc": "L4",
+              "snippet": "const page = ref(1);"
+            },
+            "confidence": 0.9,
+            "location": "body",
+            "extensions": {
+              "x-original-path": "page",
+              "x-usage": [
+                {
+                  "screen": "rewards",
+                  "component": "rewards.vue",
+                  "loc": "L8",
+                  "role": "submit"
+                }
+              ],
+              "x-required-from-example": true
+            },
+            "type": "int"
+          }
+        ]
+      },
+      "response": {
+        "fields": [],
+        "envelope": false
+      },
+      "states": [],
+      "frontendAssumptions": [
+        "不自动注入响应包裹、分页字段或业务状态；全局约定是待确认建议。",
+        "按页面 rewards 的 submit 用途聚合；/__proposal/rewards/submit 是工具占位提案，不是实际后端路径。"
+      ],
+      "openQuestions": [
+        "page 必填性仅来自 mock 样本，需后端确认。",
+        "page 缺少明确 PRD 业务说明。",
+        "接口路径、鉴权、错误码、空态及响应包裹需后端确认。"
+      ],
+      "extensions": {
+        "x-proposed": true,
+        "x-frontend-status": "pending-review"
+      }
+    }
+  ],
+  "openQuestions": [
+    "PRD 未提供可明确识别的字段表；自然语言保留为业务证据，不自动编造字段。",
+    "PRD 未明确接口边界或路径，需结合 demo 使用位置形成待确认提案。",
+    "PRD 未显式覆盖幂等约定，需产品/后端确认。",
+    "PRD 未显式覆盖并发约定，需产品/后端确认。",
+    "PRD 未显式覆盖空态约定，需产品/后端确认。",
+    "PRD 未显式覆盖错误码约定，需产品/后端确认。"
+  ],
+  "extensions": {
+    "x-frontend-status": "pending-review",
+    "x-global-conventions-proposed": true,
+    "x-prd-sections": [
+      {
+        "id": "PRD-001",
+        "heading": "Reference Case: Reward List",
+        "category": "unknown",
+        "evidence": {
+          "type": "prd",
+          "quote": "# Reference Case: Reward List",
+          "loc": "L1",
+          "file": "prd.md"
+        },
+        "text": "Reference Case: Reward List"
+      },
+      {
+        "id": "PRD-002",
+        "heading": "Reference Case: Reward List",
+        "category": "unknown",
+        "evidence": {
+          "type": "prd",
+          "quote": "This is a synthetic engineering fixture, not a historical project or an approved golden case.",
+          "loc": "L3",
+          "file": "prd.md"
+        },
+        "text": "This is a synthetic engineering fixture, not a historical project or an approved golden case."
+      },
+      {
+        "id": "PRD-003",
+        "heading": "List",
+        "category": "unknown",
+        "evidence": {
+          "type": "prd",
+          "quote": "## List",
+          "loc": "L5",
+          "file": "prd.md"
+        },
+        "text": "List"
+      },
+      {
+        "id": "PRD-004",
+        "heading": "List",
+        "category": "unknown",
+        "evidence": {
+          "type": "prd",
+          "quote": "The user selects a page and displays reward IDs and names with the total count.\nAn empty list is valid.",
+          "loc": "L6-7",
+          "file": "prd.md"
+        },
+        "text": "The user selects a page and displays reward IDs and names with the total count.\nAn empty list is valid."
+      }
+    ]
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "diffVersion": "0.1",
+  "project": "synthetic-stage-4",
+  "baseline": {
+    "frontend": "sha256:9f44e9562fcb298da41a30cd71d9bbca430a7d14e7aa1444b486f0768eea4fd6",
+    "backend": "sha256:bdc6f0cd686aa406d33c2664d457d70db68902eefb476a6193595a6b687742ce",
+    "mappingRevision": "sha256:711cba5ef863e5ffa7c5c0a8a338ae1c914355196f5d158ba5b081dabb56f123",
+    "frontendGeneratedAt": "2026-11-04T09:00:00+08:00",
+    "backendGeneratedAt": "2026-11-04T09:00:00+08:00"
+  },
+  "summary": {
+    "total": 1,
+    "confirmedP0": 0,
+    "confirmedP1": 0,
+    "confirmedP2": 0,
+    "reviewRequired": 1,
+    "reviewP0": 1,
+    "byType": {
+      "MISSING_IN_BACKEND": 0,
+      "TYPE_MISMATCH": 1,
+      "NESTING_MISMATCH": 0,
+      "REQUIRED_MISMATCH": 0,
+      "ENUM_MISMATCH": 0,
+      "SEMANTIC_GAP": 0,
+      "NAMING_MISMATCH": 0,
+      "EXTRA_IN_BACKEND": 0
+    },
+    "conclusion": "review-required"
+  },
+  "differences": [
+    {
+      "id": "D-001",
+      "type": "TYPE_MISMATCH",
+      "severity": "P0",
+      "needsHumanConfirm": true,
+      "reviewReasons": [
+        "LOW_CONFIDENCE_FIELD"
+      ],
+      "endpoint": {
+        "frontend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        },
+        "backend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        }
+      },
+      "direction": "response",
+      "frontend": {
+        "path": "points",
+        "type": "int",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "display",
+        "desc": "Documented points",
+        "evidence": {
+          "type": "demo",
+          "file": "demo/rewards.vue",
+          "loc": "L7"
+        },
+        "confidence": 0.6
+      },
+      "backend": {
+        "path": "points",
+        "type": "string",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "display",
+        "desc": "Documented points",
+        "evidence": {
+          "type": "api-doc",
+          "document": "synthetic-stage-4.openapi.json",
+          "loc": "#/properties/points"
+        },
+        "confidence": 1
+      },
+      "match": "exact",
+      "facts": {
+        "property": "type",
+        "frontend": "int",
+        "backend": "string"
+      },
+      "impacts": [
+        {
+          "precision": "field",
+          "usage": {
+            "screen": "rewards",
+            "component": "demo/rewards.vue",
+            "loc": "L7",
+            "role": "display"
+          },
+          "evidence": {
+            "type": "demo",
+            "file": "demo/rewards.vue",
+            "loc": "L7"
+          }
+        }
+      ],
+      "suggestions": {
+        "backend": "将 points 的声明及实际取值对齐为前端 int；若保留后端类型，明确范围、精度和兼容转换约定。",
+        "frontend": "调整实际调用或渲染代码的类型处理；仅在兼容转换已实现且人工确认后登记转换。"
+      }
+    }
+  ],
+  "matches": [
+    {
+      "frontend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "backend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "direction": "response",
+      "frontendPath": "points",
+      "backendPath": "points",
+      "tier": "exact"
+    }
+  ],
+  "semanticCandidates": [],
+  "notices": [
+    "EMBEDDINGS_NOT_PROVIDED: 只执行确定性匹配；语义相似度未运行，不用词形相似度冒充 embedding。"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "pipeline": {
+    "project": "titok-lottery-h5",
+    "feature": "抽奖活动",
+    "prd": { "path": "./prd/prd.md" },
+    "demo": { "path": "./demo" },
+    "offline": true
+  },
+  "outputDirectory": "./req2spec-output"
+}

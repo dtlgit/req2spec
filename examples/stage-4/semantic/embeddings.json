@@ -1,0 +1,33 @@
+{
+  "model": "synthetic-vector-fixture",
+  "threshold": 0.9,
+  "margin": 0.05,
+  "frontend": [
+    {
+      "endpoint": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "direction": "response",
+      "fieldPath": "prize_name",
+      "vector": [
+        1,
+        0
+      ]
+    }
+  ],
+  "backend": [
+    {
+      "endpoint": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "direction": "response",
+      "fieldPath": "reward_label",
+      "vector": [
+        1,
+        0
+      ]
+    }
+  ]
+}

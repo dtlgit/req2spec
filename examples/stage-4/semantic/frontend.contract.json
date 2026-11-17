@@ -1,0 +1,85 @@
+{
+  "contractVersion": "0.1",
+  "meta": {
+    "project": "synthetic-stage-4",
+    "side": "frontend",
+    "generatedAt": "2026-11-04T09:00:00+08:00",
+    "prdHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "demoHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "conventions": {
+    "namingStyle": "preserve",
+    "envelope": {},
+    "pagination": {},
+    "auth": "none",
+    "timeFormat": "unspecified"
+  },
+  "endpoints": [
+    {
+      "id": "EP-001",
+      "name": "Rewards",
+      "scene": "rewards",
+      "method": "POST",
+      "path": "/rewards",
+      "pathConfidence": 1,
+      "usage": [
+        {
+          "screen": "rewards",
+          "component": "demo/rewards.vue",
+          "loc": "L2-11",
+          "role": "display"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "demo",
+          "file": "demo/rewards.vue",
+          "loc": "L2"
+        }
+      ],
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "prize_name",
+            "type": "string",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Documented prize_name",
+            "role": "display",
+            "usedAt": [
+              "rewards#panel"
+            ],
+            "source": "demo-binding",
+            "evidence": {
+              "type": "demo",
+              "file": "demo/rewards.vue",
+              "loc": "L6"
+            },
+            "confidence": 1,
+            "extensions": {
+              "x-usage": [
+                {
+                  "screen": "rewards",
+                  "component": "demo/rewards.vue",
+                  "loc": "L6",
+                  "role": "display"
+                }
+              ]
+            }
+          }
+        ],
+        "envelope": false
+      },
+      "states": [
+        "success"
+      ],
+      "frontendAssumptions": [],
+      "openQuestions": []
+    }
+  ],
+  "openQuestions": []
+}

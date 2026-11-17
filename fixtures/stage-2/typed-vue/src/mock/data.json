@@ -1,0 +1,3 @@
+[
+  { "rewardId": "incorrect-mock-type", "name": "Reward", "detail": { "label": "Gift" }, "internalUnused": "secret" }
+]

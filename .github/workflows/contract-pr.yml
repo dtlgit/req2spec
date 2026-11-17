@@ -1,0 +1,61 @@
+name: Interface Documents
+on:
+  pull_request:
+    paths:
+      - 'prd/**'
+      - 'demo/**'
+      - 'api-doc/**'
+      - 'req2spec.config.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  documents:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Local state is intentionally not uploaded or cached across untrusted PRs.
+      - name: Render Base Documents
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/contract-base" "${{ github.event.pull_request.base.sha }}"
+          node packages/mcp-server/dist/cli.js run --config "$RUNNER_TEMP/contract-base/req2spec.config.json" --offline > "$RUNNER_TEMP/contract-base-run.json"
+          node --input-type=module - "$RUNNER_TEMP/contract-base-run.json" <<'NODE'
+          import fs from "node:fs";
+          import path from "node:path";
+          import { outputLayout, pipelineInputSchema } from "./packages/workflow-core/dist/index.js";
+          const base = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+          const config = JSON.parse(fs.readFileSync("req2spec.config.json", "utf8"));
+          const pipeline = pipelineInputSchema.parse(config.pipeline);
+          const target = outputLayout(pipeline.project, config.outputDirectory ?? pipeline.outputDirectory, pipeline.stateDirectory, pipeline.feature);
+          fs.cpSync(path.join(base.stateDirectory, "versions"), path.join(target.stateDirectory, "versions"), { recursive: true });
+          NODE
+      - name: Render PR Documents
+        shell: bash
+        run: node packages/mcp-server/dist/cli.js run --config req2spec.config.json --offline | tee "$RUNNER_TEMP/contract-pr-run.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: interface-documents
+          path: |
+            req2spec-output/*/*/*前端接口需求说明书.md
+            req2spec-output/*/*/*前后端契约差异报告.md
+          retention-days: 7
+      - name: Show Version Diff
+        shell: bash
+        run: |
+          node --input-type=module - "$RUNNER_TEMP/contract-pr-run.json" <<'NODE'
+          import fs from "node:fs";
+          import path from "node:path";
+          const run = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+          const diff = fs.readFileSync(path.join(run.analysisDirectory, "document1.diff"), "utf8");
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, "## Document 1 version diff\n\n~~~diff\n" + diff.replaceAll("~~~", "~ ~ ~") + "\n~~~\n");
+          NODE

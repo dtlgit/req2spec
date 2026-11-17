@@ -1,0 +1,65 @@
+{
+  "contractVersion": "0.1",
+  "meta": {
+    "project": "synthetic-stage-4",
+    "side": "backend",
+    "generatedAt": "2026-11-04T09:00:00+08:00",
+    "apiDocHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "conventions": {
+    "namingStyle": "preserve",
+    "envelope": {},
+    "pagination": {},
+    "auth": "none",
+    "timeFormat": "unspecified"
+  },
+  "endpoints": [
+    {
+      "id": "EP-001",
+      "name": "Rewards",
+      "scene": "rewards",
+      "method": "POST",
+      "path": "/rewards",
+      "pathConfidence": 1,
+      "usage": [],
+      "evidence": [
+        {
+          "type": "api-doc",
+          "document": "synthetic-stage-4.openapi.json",
+          "loc": "#/paths/~1rewards/post"
+        }
+      ],
+      "request": {
+        "fields": []
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "points",
+            "type": "string",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Documented points",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "synthetic-stage-4.openapi.json",
+              "loc": "#/properties/points"
+            },
+            "confidence": 1
+          }
+        ],
+        "envelope": false
+      },
+      "states": [
+        "success"
+      ],
+      "frontendAssumptions": [],
+      "openQuestions": []
+    }
+  ],
+  "openQuestions": []
+}

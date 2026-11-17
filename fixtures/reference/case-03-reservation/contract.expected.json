@@ -1,0 +1,156 @@
+{
+  "contractVersion": "0.1",
+  "meta": {
+    "project": "reference-reservation",
+    "side": "frontend",
+    "prdHash": "sha256:1c88e7ad8c00b644ce0edf6b32c7c99749ef47d4751f6a8580ea1fc11a884295",
+    "demoHash": "sha256:97eb24cac909540914807aeef730b0f7009af93486461d626c632ea555d367fe",
+    "generatedAt": "2026-11-03T11:00:00+08:00"
+  },
+  "conventions": {
+    "namingStyle": "snake_case",
+    "envelope": {
+      "code": "int",
+      "msg": "string",
+      "data": "object"
+    },
+    "pagination": {},
+    "auth": "none",
+    "timeFormat": "yyyy-MM-dd HH:mm:ss"
+  },
+  "endpoints": [
+    {
+      "id": "EP-001",
+      "name": "Create reservation",
+      "scene": "reservation",
+      "method": "POST",
+      "path": "/reference/reservation",
+      "pathConfidence": 0.5,
+      "usage": [
+        {
+          "screen": "reservation",
+          "component": "demo/reservation.html",
+          "loc": "L5-10",
+          "role": "submit"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "prd",
+          "file": "prd.md",
+          "loc": "L6",
+          "quote": "The user submits a phone number and platform and displays the reservation status."
+        }
+      ],
+      "request": {
+        "fields": [
+          {
+            "name": "phone",
+            "type": "string",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Submitted phone number",
+            "role": "submit",
+            "usedAt": [
+              "reservation#form"
+            ],
+            "source": "demo-binding",
+            "location": "body",
+            "confidence": 0.85,
+            "evidence": {
+              "type": "demo",
+              "file": "demo/reservation.html",
+              "loc": "L6",
+              "snippet": "name=\"phone\""
+            }
+          },
+          {
+            "name": "platform",
+            "type": "string",
+            "required": true,
+            "nullable": false,
+            "enum": [
+              "ios",
+              "android"
+            ],
+            "desc": "Selected platform",
+            "role": "submit",
+            "usedAt": [
+              "reservation#form"
+            ],
+            "source": "prd",
+            "location": "body",
+            "confidence": 0.95,
+            "evidence": {
+              "type": "prd",
+              "file": "prd.md",
+              "loc": "L7",
+              "quote": "The platform is ios or android."
+            }
+          }
+        ]
+      },
+      "response": {
+        "envelope": true,
+        "fields": [
+          {
+            "name": "status",
+            "type": "string",
+            "required": true,
+            "nullable": false,
+            "enum": [
+              "reserved",
+              "pending"
+            ],
+            "desc": "Reservation state",
+            "role": "state",
+            "usedAt": [
+              "reservation#status"
+            ],
+            "source": "prd",
+            "confidence": 0.95,
+            "evidence": {
+              "type": "prd",
+              "file": "prd.md",
+              "loc": "L7",
+              "quote": "The confirmed status is reserved or pending."
+            }
+          },
+          {
+            "name": "campaign_title",
+            "type": "string",
+            "required": false,
+            "nullable": true,
+            "enum": [],
+            "desc": "Optional campaign title",
+            "role": "display",
+            "usedAt": [
+              "reservation#campaign-title"
+            ],
+            "source": "prd",
+            "confidence": 0.8,
+            "evidence": {
+              "type": "prd",
+              "file": "prd.md",
+              "loc": "L8",
+              "quote": "The campaign title can be absent."
+            }
+          }
+        ]
+      },
+      "states": [
+        "loading",
+        "error",
+        "success"
+      ],
+      "frontendAssumptions": [],
+      "openQuestions": [
+        "Phone validation rules and rate limits are not specified."
+      ]
+    }
+  ],
+  "openQuestions": [
+    "The endpoint path is provisional and has no request-call evidence."
+  ]
+}

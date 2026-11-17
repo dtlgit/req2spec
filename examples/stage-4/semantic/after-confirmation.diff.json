@@ -1,0 +1,53 @@
+{
+  "diffVersion": "0.1",
+  "project": "synthetic-stage-4",
+  "baseline": {
+    "frontend": "sha256:fd741adc2a12b9b55289203b3112752b1328cdd99e787a424fd7e5b24f5b956f",
+    "backend": "sha256:548d7f3df02c365d0642421e44af376fb8f1f50ce95f8c6e8b177f17820a6e49",
+    "mappingRevision": "sha256:73d344bee5a5b4f38acb0ad663367a6ee2ef15a3bf2f6c628e1ee81f5fb73523",
+    "frontendGeneratedAt": "2026-11-04T09:00:00+08:00",
+    "backendGeneratedAt": "2026-11-04T09:00:00+08:00",
+    "embeddingHash": "sha256:26b0ee74faf26cbccab19093556a4f95759efce43f0a8910e70712169e41cd5b",
+    "embeddingModel": "synthetic-vector-fixture"
+  },
+  "summary": {
+    "total": 0,
+    "confirmedP0": 0,
+    "confirmedP1": 0,
+    "confirmedP2": 0,
+    "reviewRequired": 0,
+    "reviewP0": 0,
+    "byType": {
+      "MISSING_IN_BACKEND": 0,
+      "TYPE_MISMATCH": 0,
+      "NESTING_MISMATCH": 0,
+      "REQUIRED_MISMATCH": 0,
+      "ENUM_MISMATCH": 0,
+      "SEMANTIC_GAP": 0,
+      "NAMING_MISMATCH": 0,
+      "EXTRA_IN_BACKEND": 0
+    },
+    "conclusion": "no-confirmed-blockers"
+  },
+  "differences": [],
+  "matches": [
+    {
+      "frontend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "backend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "direction": "response",
+      "frontendPath": "prize_name",
+      "backendPath": "reward_label",
+      "tier": "confirmed"
+    }
+  ],
+  "semanticCandidates": [],
+  "notices": [
+    "MAPPINGS_ARE_PROJECT_SCOPED: 确认仅用于已登记的接口、方向与字段路径。"
+  ]
+}

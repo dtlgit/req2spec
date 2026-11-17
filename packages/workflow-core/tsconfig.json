@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "rootDir": "src", "outDir": "dist" },
+  "include": ["src/**/*.ts"],
+  "references": [
+    { "path": "../contract-schema" }, { "path": "../analysis-core" },
+    { "path": "../prd-parser" }, { "path": "../demo-parser" },
+    { "path": "../contract-builder" }, { "path": "../doc-parser" },
+    { "path": "../diff-engine" }
+  ]
+}

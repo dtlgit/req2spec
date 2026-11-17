@@ -1,0 +1,921 @@
+{
+  "diffVersion": "0.1",
+  "project": "synthetic-stage-4",
+  "baseline": {
+    "frontend": "sha256:c0a061d301fece3826b626f5cabeebd4a577b696b06390a1eff5e8602a9b8b7a",
+    "backend": "sha256:e9ad35dec3e4b9b489dfd6de0ae881ca05f47c716eb1ad5634391edbae6194e1",
+    "mappingRevision": "sha256:711cba5ef863e5ffa7c5c0a8a338ae1c914355196f5d158ba5b081dabb56f123",
+    "frontendGeneratedAt": "2026-11-04T09:00:00+08:00",
+    "backendGeneratedAt": "2026-11-04T09:00:00+08:00"
+  },
+  "summary": {
+    "total": 11,
+    "confirmedP0": 6,
+    "confirmedP1": 2,
+    "confirmedP2": 1,
+    "reviewRequired": 2,
+    "reviewP0": 0,
+    "byType": {
+      "MISSING_IN_BACKEND": 3,
+      "TYPE_MISMATCH": 1,
+      "NESTING_MISMATCH": 2,
+      "REQUIRED_MISMATCH": 1,
+      "ENUM_MISMATCH": 1,
+      "SEMANTIC_GAP": 1,
+      "NAMING_MISMATCH": 1,
+      "EXTRA_IN_BACKEND": 1
+    },
+    "conclusion": "blocked"
+  },
+  "differences": [
+    {
+      "id": "D-001",
+      "type": "NESTING_MISMATCH",
+      "severity": "P0",
+      "needsHumanConfirm": false,
+      "reviewReasons": [],
+      "endpoint": {
+        "frontend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        },
+        "backend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        }
+      },
+      "direction": "response",
+      "frontend": {
+        "path": "items[].id",
+        "type": "int",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "display",
+        "desc": "Documented id",
+        "evidence": {
+          "type": "demo",
+          "file": "demo/rewards.vue",
+          "loc": "L8"
+        },
+        "confidence": 1
+      },
+      "backend": {
+        "path": "items.id",
+        "type": "int",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "display",
+        "desc": "Documented id",
+        "evidence": {
+          "type": "api-doc",
+          "document": "synthetic-stage-4.openapi.json",
+          "loc": "#/properties/id"
+        },
+        "confidence": 1
+      },
+      "match": "nesting",
+      "facts": {
+        "property": "fieldPath",
+        "frontend": "items[].id",
+        "backend": "items.id"
+      },
+      "impacts": [
+        {
+          "precision": "field",
+          "usage": {
+            "screen": "rewards",
+            "component": "demo/rewards.vue",
+            "loc": "L8",
+            "role": "display"
+          },
+          "evidence": {
+            "type": "demo",
+            "file": "demo/rewards.vue",
+            "loc": "L8"
+          }
+        }
+      ],
+      "suggestions": {
+        "backend": "对齐 items[].id 的数组/对象层级和子字段路径，提供真实结构示例；不要仅通过改名掩盖层级差异。",
+        "frontend": "在影响位置按确认后的真实结构调整 items[].id 的对象访问、数组遍历和空集合处理，并同步类型声明。"
+      }
+    },
+    {
+      "id": "D-002",
+      "type": "NESTING_MISMATCH",
+      "severity": "P0",
+      "needsHumanConfirm": false,
+      "reviewReasons": [],
+      "endpoint": {
+        "frontend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        },
+        "backend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        }
+      },
+      "direction": "response",
+      "frontend": {
+        "path": "items",
+        "type": "array",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "display",
+        "desc": "Documented items",
+        "evidence": {
+          "type": "demo",
+          "file": "demo/rewards.vue",
+          "loc": "L8"
+        },
+        "confidence": 1
+      },
+      "backend": {
+        "path": "items",
+        "type": "object",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "display",
+        "desc": "Documented items",
+        "evidence": {
+          "type": "api-doc",
+          "document": "synthetic-stage-4.openapi.json",
+          "loc": "#/properties/items"
+        },
+        "confidence": 1
+      },
+      "match": "exact",
+      "facts": {
+        "property": "type",
+        "frontend": "array",
+        "backend": "object"
+      },
+      "impacts": [
+        {
+          "precision": "field",
+          "usage": {
+            "screen": "rewards",
+            "component": "demo/rewards.vue",
+            "loc": "L8",
+            "role": "display"
+          },
+          "evidence": {
+            "type": "demo",
+            "file": "demo/rewards.vue",
+            "loc": "L8"
+          }
+        }
+      ],
+      "suggestions": {
+        "backend": "对齐 items 的数组/对象层级和子字段路径，提供真实结构示例；不要仅通过改名掩盖层级差异。",
+        "frontend": "在影响位置按确认后的真实结构调整 items 的对象访问、数组遍历和空集合处理，并同步类型声明。"
+      }
+    },
+    {
+      "id": "D-003",
+      "type": "TYPE_MISMATCH",
+      "severity": "P0",
+      "needsHumanConfirm": false,
+      "reviewReasons": [],
+      "endpoint": {
+        "frontend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        },
+        "backend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        }
+      },
+      "direction": "response",
+      "frontend": {
+        "path": "points",
+        "type": "int",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "display",
+        "desc": "Documented points",
+        "evidence": {
+          "type": "demo",
+          "file": "demo/rewards.vue",
+          "loc": "L7"
+        },
+        "confidence": 1
+      },
+      "backend": {
+        "path": "points",
+        "type": "string",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "display",
+        "desc": "Documented points",
+        "evidence": {
+          "type": "api-doc",
+          "document": "synthetic-stage-4.openapi.json",
+          "loc": "#/properties/points"
+        },
+        "confidence": 1
+      },
+      "match": "exact",
+      "facts": {
+        "property": "type",
+        "frontend": "int",
+        "backend": "string"
+      },
+      "impacts": [
+        {
+          "precision": "field",
+          "usage": {
+            "screen": "rewards",
+            "component": "demo/rewards.vue",
+            "loc": "L7",
+            "role": "display"
+          },
+          "evidence": {
+            "type": "demo",
+            "file": "demo/rewards.vue",
+            "loc": "L7"
+          }
+        }
+      ],
+      "suggestions": {
+        "backend": "将 points 的声明及实际取值对齐为前端 int；若保留后端类型，明确范围、精度和兼容转换约定。",
+        "frontend": "调整实际调用或渲染代码的类型处理；仅在兼容转换已实现且人工确认后登记转换。"
+      }
+    },
+    {
+      "id": "D-004",
+      "type": "REQUIRED_MISMATCH",
+      "severity": "P0",
+      "needsHumanConfirm": false,
+      "reviewReasons": [],
+      "endpoint": {
+        "frontend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        },
+        "backend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        }
+      },
+      "direction": "request",
+      "frontend": {
+        "path": "body:token",
+        "type": "string",
+        "required": false,
+        "nullable": false,
+        "enum": [],
+        "role": "submit",
+        "desc": "Documented token",
+        "evidence": {
+          "type": "demo",
+          "file": "demo/rewards.vue",
+          "loc": "L3"
+        },
+        "confidence": 1
+      },
+      "backend": {
+        "path": "body:token",
+        "type": "string",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "submit",
+        "desc": "Documented token",
+        "evidence": {
+          "type": "api-doc",
+          "document": "synthetic-stage-4.openapi.json",
+          "loc": "#/properties/token"
+        },
+        "confidence": 1
+      },
+      "match": "exact",
+      "facts": {
+        "property": "required",
+        "frontend": false,
+        "backend": true
+      },
+      "impacts": [
+        {
+          "precision": "field",
+          "usage": {
+            "screen": "rewards",
+            "component": "demo/rewards.vue",
+            "loc": "L3",
+            "role": "submit"
+          },
+          "evidence": {
+            "type": "demo",
+            "file": "demo/rewards.vue",
+            "loc": "L3"
+          }
+        }
+      ],
+      "suggestions": {
+        "backend": "明确 body:token 是否确需必填，以及缺参、缺字段时的默认值或错误行为。",
+        "frontend": "在请求组装和提交校验位置调整 body:token 的必填校验、默认值或省略规则。"
+      }
+    },
+    {
+      "id": "D-005",
+      "type": "MISSING_IN_BACKEND",
+      "severity": "P0",
+      "needsHumanConfirm": false,
+      "reviewReasons": [],
+      "endpoint": {
+        "frontend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        },
+        "backend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        }
+      },
+      "direction": "request",
+      "frontend": {
+        "path": "body:sign_date",
+        "type": "string",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "submit",
+        "desc": "Documented sign_date",
+        "evidence": {
+          "type": "demo",
+          "file": "demo/rewards.vue",
+          "loc": "L2"
+        },
+        "confidence": 1
+      },
+      "match": "none",
+      "facts": {
+        "property": "fieldPath",
+        "frontend": "body:sign_date",
+        "backend": null
+      },
+      "impacts": [
+        {
+          "precision": "field",
+          "usage": {
+            "screen": "rewards",
+            "component": "demo/rewards.vue",
+            "loc": "L2",
+            "role": "submit"
+          },
+          "evidence": {
+            "type": "demo",
+            "file": "demo/rewards.vue",
+            "loc": "L2"
+          }
+        }
+      ],
+      "suggestions": {
+        "backend": "补充或明确 body:sign_date: string，提供对应文档证据。",
+        "frontend": "在影响位置确认 body:sign_date 是否仍属必要输入/展示；若采用替代字段或服务端派生值，调整请求、绑定和校验后更新契约。"
+      }
+    },
+    {
+      "id": "D-006",
+      "type": "MISSING_IN_BACKEND",
+      "severity": "P0",
+      "needsHumanConfirm": false,
+      "reviewReasons": [],
+      "endpoint": {
+        "frontend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        },
+        "backend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        }
+      },
+      "direction": "response",
+      "frontend": {
+        "path": "prize_name",
+        "type": "string",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "display",
+        "desc": "Documented prize_name",
+        "evidence": {
+          "type": "demo",
+          "file": "demo/rewards.vue",
+          "loc": "L6"
+        },
+        "confidence": 1
+      },
+      "match": "none",
+      "facts": {
+        "property": "fieldPath",
+        "frontend": "prize_name",
+        "backend": null
+      },
+      "impacts": [
+        {
+          "precision": "field",
+          "usage": {
+            "screen": "rewards",
+            "component": "demo/rewards.vue",
+            "loc": "L6",
+            "role": "display"
+          },
+          "evidence": {
+            "type": "demo",
+            "file": "demo/rewards.vue",
+            "loc": "L6"
+          }
+        }
+      ],
+      "suggestions": {
+        "backend": "补充或明确 prize_name: string，提供对应文档证据。",
+        "frontend": "在影响位置确认 prize_name 是否仍属必要输入/展示；若采用替代字段或服务端派生值，调整请求、绑定和校验后更新契约。"
+      }
+    },
+    {
+      "id": "D-007",
+      "type": "SEMANTIC_GAP",
+      "severity": "P1",
+      "needsHumanConfirm": true,
+      "reviewReasons": [
+        "SEMANTICS_REQUIRE_REVIEW"
+      ],
+      "endpoint": {
+        "frontend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        },
+        "backend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        }
+      },
+      "direction": "response",
+      "frontend": {
+        "path": "note",
+        "type": "string",
+        "required": true,
+        "nullable": true,
+        "enum": [],
+        "role": "display",
+        "desc": "Documented note",
+        "evidence": {
+          "type": "demo",
+          "file": "demo/rewards.vue",
+          "loc": "L10"
+        },
+        "confidence": 1
+      },
+      "backend": {
+        "path": "note",
+        "type": "string",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "display",
+        "desc": "Documented note",
+        "evidence": {
+          "type": "api-doc",
+          "document": "synthetic-stage-4.openapi.json",
+          "loc": "#/properties/note"
+        },
+        "confidence": 1
+      },
+      "match": "exact",
+      "facts": {
+        "property": "nullable",
+        "frontend": true,
+        "backend": false
+      },
+      "impacts": [
+        {
+          "precision": "field",
+          "usage": {
+            "screen": "rewards",
+            "component": "demo/rewards.vue",
+            "loc": "L10",
+            "role": "display"
+          },
+          "evidence": {
+            "type": "demo",
+            "file": "demo/rewards.vue",
+            "loc": "L10"
+          }
+        }
+      ],
+      "suggestions": {
+        "backend": "补齐 note 的 nullable 约定及边界示例，明确空值、分页总数、状态或错误处理中的对应行为。",
+        "frontend": "在影响位置按确认后的 nullable 约定调整 note 的边界处理，并同步契约及测试。"
+      }
+    },
+    {
+      "id": "D-008",
+      "type": "ENUM_MISMATCH",
+      "severity": "P1",
+      "needsHumanConfirm": false,
+      "reviewReasons": [],
+      "endpoint": {
+        "frontend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        },
+        "backend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        }
+      },
+      "direction": "response",
+      "frontend": {
+        "path": "status",
+        "type": "string",
+        "required": true,
+        "nullable": false,
+        "enum": [
+          "done",
+          "new"
+        ],
+        "role": "display",
+        "desc": "Documented status",
+        "evidence": {
+          "type": "demo",
+          "file": "demo/rewards.vue",
+          "loc": "L9"
+        },
+        "confidence": 1
+      },
+      "backend": {
+        "path": "status",
+        "type": "string",
+        "required": true,
+        "nullable": false,
+        "enum": [
+          "new"
+        ],
+        "role": "display",
+        "desc": "Documented status",
+        "evidence": {
+          "type": "api-doc",
+          "document": "synthetic-stage-4.openapi.json",
+          "loc": "#/properties/status"
+        },
+        "confidence": 1
+      },
+      "match": "exact",
+      "facts": {
+        "property": "enum",
+        "frontend": [
+          "done",
+          "new"
+        ],
+        "backend": [
+          "new"
+        ]
+      },
+      "impacts": [
+        {
+          "precision": "field",
+          "usage": {
+            "screen": "rewards",
+            "component": "demo/rewards.vue",
+            "loc": "L9",
+            "role": "display"
+          },
+          "evidence": {
+            "type": "demo",
+            "file": "demo/rewards.vue",
+            "loc": "L9"
+          }
+        }
+      ],
+      "suggestions": {
+        "backend": "对齐 status 的完整枚举及每个值的业务含义，覆盖前端依赖的状态分支，不仅修改展示文案。",
+        "frontend": "在 status 的状态分支和筛选选项中对齐枚举，保留未知值兜底。"
+      }
+    },
+    {
+      "id": "D-009",
+      "type": "NAMING_MISMATCH",
+      "severity": "P1",
+      "needsHumanConfirm": true,
+      "reviewReasons": [
+        "MAPPING_REQUIRES_CONFIRMATION"
+      ],
+      "endpoint": {
+        "frontend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        },
+        "backend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        }
+      },
+      "direction": "response",
+      "frontend": {
+        "path": "userId",
+        "type": "string",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "display",
+        "desc": "Documented userId",
+        "evidence": {
+          "type": "demo",
+          "file": "demo/rewards.vue",
+          "loc": "L11"
+        },
+        "confidence": 1
+      },
+      "backend": {
+        "path": "user_id",
+        "type": "string",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "display",
+        "desc": "Documented userId",
+        "evidence": {
+          "type": "api-doc",
+          "document": "synthetic-stage-4.openapi.json",
+          "loc": "#/properties/user_id"
+        },
+        "confidence": 1
+      },
+      "match": "normalized",
+      "facts": {
+        "property": "fieldPath",
+        "frontend": "userId",
+        "backend": "user_id"
+      },
+      "impacts": [
+        {
+          "precision": "field",
+          "usage": {
+            "screen": "rewards",
+            "component": "demo/rewards.vue",
+            "loc": "L11",
+            "role": "display"
+          },
+          "evidence": {
+            "type": "demo",
+            "file": "demo/rewards.vue",
+            "loc": "L11"
+          }
+        }
+      ],
+      "suggestions": {
+        "backend": "确认 userId 与 user_id 的业务含义，再登记映射；不要仅凭相似度改名。",
+        "frontend": "业务含义确认后，在影响位置调整 userId 的请求键或响应访问路径，并登记该接口和方向的映射。"
+      }
+    },
+    {
+      "id": "D-010",
+      "type": "MISSING_IN_BACKEND",
+      "severity": "P1",
+      "needsHumanConfirm": false,
+      "reviewReasons": [],
+      "endpoint": {
+        "frontend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        },
+        "backend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        }
+      },
+      "direction": "request",
+      "frontend": {
+        "path": "query:status_query",
+        "type": "string",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "filter",
+        "desc": "Documented status_query",
+        "evidence": {
+          "type": "demo",
+          "file": "demo/rewards.vue",
+          "loc": "L4"
+        },
+        "confidence": 1
+      },
+      "match": "none",
+      "facts": {
+        "property": "fieldPath",
+        "frontend": "query:status_query",
+        "backend": null
+      },
+      "impacts": [
+        {
+          "precision": "field",
+          "usage": {
+            "screen": "rewards",
+            "component": "demo/rewards.vue",
+            "loc": "L4",
+            "role": "filter"
+          },
+          "evidence": {
+            "type": "demo",
+            "file": "demo/rewards.vue",
+            "loc": "L4"
+          }
+        }
+      ],
+      "suggestions": {
+        "backend": "补充或明确 query:status_query: string，提供对应文档证据。",
+        "frontend": "在影响位置确认 query:status_query 是否仍属必要输入/展示；若采用替代字段或服务端派生值，调整请求、绑定和校验后更新契约。"
+      }
+    },
+    {
+      "id": "D-011",
+      "type": "EXTRA_IN_BACKEND",
+      "severity": "P2",
+      "needsHumanConfirm": false,
+      "reviewReasons": [],
+      "endpoint": {
+        "frontend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        },
+        "backend": {
+          "method": "POST",
+          "path": "/rewards",
+          "id": "EP-001"
+        }
+      },
+      "direction": "response",
+      "backend": {
+        "path": "audit_id",
+        "type": "string",
+        "required": true,
+        "nullable": false,
+        "enum": [],
+        "role": "display",
+        "desc": "Documented audit_id",
+        "evidence": {
+          "type": "api-doc",
+          "document": "synthetic-stage-4.openapi.json",
+          "loc": "#/properties/audit_id"
+        },
+        "confidence": 1
+      },
+      "match": "none",
+      "facts": {
+        "property": "fieldPath",
+        "frontend": null,
+        "backend": "audit_id"
+      },
+      "impacts": [
+        {
+          "precision": "endpoint",
+          "usage": {
+            "screen": "rewards",
+            "component": "demo/rewards.vue",
+            "loc": "L2-11",
+            "role": "display"
+          }
+        }
+      ],
+      "suggestions": {
+        "backend": "确认额外字段是否属于当前接口，保留向后兼容。",
+        "frontend": "不使用的额外字段可忽略，不将其自动加入前端需求。"
+      }
+    }
+  ],
+  "matches": [
+    {
+      "frontend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "backend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "direction": "request",
+      "frontendPath": "body:token",
+      "backendPath": "body:token",
+      "tier": "exact"
+    },
+    {
+      "frontend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "backend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "direction": "response",
+      "frontendPath": "items",
+      "backendPath": "items",
+      "tier": "exact"
+    },
+    {
+      "frontend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "backend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "direction": "response",
+      "frontendPath": "items[].id",
+      "backendPath": "items.id",
+      "tier": "nesting"
+    },
+    {
+      "frontend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "backend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "direction": "response",
+      "frontendPath": "note",
+      "backendPath": "note",
+      "tier": "exact"
+    },
+    {
+      "frontend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "backend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "direction": "response",
+      "frontendPath": "points",
+      "backendPath": "points",
+      "tier": "exact"
+    },
+    {
+      "frontend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "backend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "direction": "response",
+      "frontendPath": "status",
+      "backendPath": "status",
+      "tier": "exact"
+    },
+    {
+      "frontend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "backend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "direction": "response",
+      "frontendPath": "userId",
+      "backendPath": "user_id",
+      "tier": "normalized"
+    }
+  ],
+  "semanticCandidates": [],
+  "notices": [
+    "EMBEDDINGS_NOT_PROVIDED: 只执行确定性匹配；语义相似度未运行，不用词形相似度冒充 embedding。"
+  ]
+}

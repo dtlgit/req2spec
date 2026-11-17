@@ -1,0 +1,70 @@
+{
+  "auditVersion": "0.1",
+  "format": "swagger2",
+  "tier": "L1",
+  "document": "swagger.json",
+  "apiDocHash": "sha256:1b1c07f08a9501e69ba64c0498b1a23d24f11e835b1cf58b054e0c8e92d11d44",
+  "summary": {
+    "endpoints": 1,
+    "fields": 16,
+    "lowConfidenceEndpoints": 0,
+    "blankDescriptions": 5,
+    "warnings": 6,
+    "errors": 0
+  },
+  "issues": [
+    {
+      "code": "BLANK_DESCRIPTION",
+      "severity": "warning",
+      "message": "Field description is empty",
+      "document": "swagger.json",
+      "loc": "#/definitions/Reservation",
+      "endpointId": "EP-001",
+      "fieldPath": "request[application/json:0]"
+    },
+    {
+      "code": "BLANK_DESCRIPTION",
+      "severity": "warning",
+      "message": "Field description is empty",
+      "document": "swagger.json",
+      "loc": "#/definitions/Reservation",
+      "endpointId": "EP-001",
+      "fieldPath": "response[200:application/json:0]"
+    },
+    {
+      "code": "BLANK_DESCRIPTION",
+      "severity": "warning",
+      "message": "Field description is empty",
+      "document": "swagger.json",
+      "loc": "#/definitions/Reservation/properties/slots/items",
+      "endpointId": "EP-001",
+      "fieldPath": "request.body:slots[]"
+    },
+    {
+      "code": "BLANK_DESCRIPTION",
+      "severity": "warning",
+      "message": "Field description is empty",
+      "document": "swagger.json",
+      "loc": "#/definitions/Reservation/properties/slots/items",
+      "endpointId": "EP-001",
+      "fieldPath": "response.slots[]"
+    },
+    {
+      "code": "BLANK_DESCRIPTION",
+      "severity": "warning",
+      "message": "Field description is empty",
+      "document": "swagger.json",
+      "loc": "#/paths/~1reservations/post/responses/default/schema",
+      "endpointId": "EP-001",
+      "fieldPath": "response[default:application/json:1]"
+    },
+    {
+      "code": "MULTIPLE_RESPONSES",
+      "severity": "warning",
+      "message": "Primary response view is partial; all status/media variants are retained in x-responses",
+      "document": "swagger.json",
+      "loc": "#/paths/~1reservations/post",
+      "endpointId": "EP-001"
+    }
+  ]
+}

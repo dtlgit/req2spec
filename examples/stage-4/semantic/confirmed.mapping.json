@@ -1,0 +1,24 @@
+{
+  "mappingVersion": "0.1",
+  "project": "synthetic-stage-4",
+  "entries": [
+    {
+      "mapping": {
+        "frontend": {
+          "method": "POST",
+          "path": "/rewards"
+        },
+        "backend": {
+          "method": "POST",
+          "path": "/rewards"
+        },
+        "kind": "field",
+        "direction": "response",
+        "frontendPath": "prize_name",
+        "backendPath": "reward_label"
+      },
+      "confirmedBy": "synthetic-example-reviewer",
+      "reason": "Synthetic exercise: explicitly declare the two labels to have identical business meaning"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@req2spec/demo-parser",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "dependencies": {
+    "@req2spec/analysis-core": "0.1.0",
+    "@vue/compiler-sfc": "^3.5.44",
+    "@vue/compiler-dom": "^3.5.44",
+    "ts-morph": "^28.0.0",
+    "parse5": "^8.1.0",
+    "zod": "^4.6.7"
+  }
+}

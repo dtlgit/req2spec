@@ -1,0 +1,1143 @@
+{
+  "contractVersion": "0.1",
+  "meta": {
+    "project": "synthetic-openapi3",
+    "generatedAt": "2026-11-03T12:00:00+08:00",
+    "side": "backend",
+    "apiDocHash": "sha256:7bbea81ef146bc391891c6daf2d677219399fb5808645584b945cd10b13547f5"
+  },
+  "conventions": {
+    "namingStyle": "preserve",
+    "envelope": {},
+    "pagination": {
+      "page": "int",
+      "total": "int"
+    },
+    "auth": "[{\"bearerAuth\":[]}]",
+    "timeFormat": "ISO-8601",
+    "extensions": {
+      "x-error-codes": {
+        "E_DUPLICATE": "Reward already submitted"
+      },
+      "x-pagination": {
+        "page": "int",
+        "total": "int"
+      },
+      "x-time-format": "ISO-8601"
+    }
+  },
+  "endpoints": [
+    {
+      "id": "EP-001",
+      "name": "Get reward",
+      "scene": "Rewards",
+      "method": "GET",
+      "path": "/rewards/{id}",
+      "pathConfidence": 1,
+      "usage": [],
+      "evidence": [
+        {
+          "type": "api-doc",
+          "document": "openapi.yaml",
+          "loc": "#/paths/~1rewards~1{id}/get"
+        }
+      ],
+      "request": {
+        "fields": [
+          {
+            "name": "id",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Reward identifier",
+            "role": "submit",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "openapi.yaml",
+              "loc": "#/paths/~1rewards~1{id}/parameters/0/schema"
+            },
+            "confidence": 1,
+            "location": "path",
+            "parseConfidence": "high",
+            "extensions": {
+              "x-schema": {
+                "minimum": 1
+              },
+              "x-parameter": {
+                "name": "id",
+                "in": "path",
+                "required": true,
+                "description": "Reward identifier",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "type": "int"
+          },
+          {
+            "name": "page",
+            "required": false,
+            "nullable": false,
+            "enum": [],
+            "desc": "Page number",
+            "role": "submit",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "openapi.yaml",
+              "loc": "#/paths/~1rewards~1{id}/get/parameters/0/schema"
+            },
+            "confidence": 1,
+            "location": "query",
+            "parseConfidence": "high",
+            "extensions": {
+              "x-schema": {
+                "default": 1
+              },
+              "x-parameter": {
+                "name": "page",
+                "in": "query",
+                "schema": {
+                  "type": "integer",
+                  "default": 1
+                },
+                "description": "Page number"
+              }
+            },
+            "type": "int"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "code",
+            "required": true,
+            "nullable": false,
+            "enum": [
+              0,
+              1
+            ],
+            "desc": "Result code",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "openapi.yaml",
+              "loc": "#/components/schemas/Base/properties/code"
+            },
+            "confidence": 1,
+            "parseConfidence": "high",
+            "extensions": {},
+            "type": "int"
+          },
+          {
+            "name": "message",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Result message",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "openapi.yaml",
+              "loc": "#/components/schemas/Base/properties/message"
+            },
+            "confidence": 1,
+            "parseConfidence": "high",
+            "extensions": {},
+            "type": "string"
+          },
+          {
+            "name": "data",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Reward list",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "openapi.yaml",
+              "loc": "#/components/schemas/Envelope/allOf/1/properties/data"
+            },
+            "confidence": 1,
+            "parseConfidence": "high",
+            "extensions": {},
+            "type": "array",
+            "items": {
+              "name": "$item",
+              "required": false,
+              "nullable": false,
+              "enum": [],
+              "desc": "",
+              "role": "display",
+              "usedAt": [],
+              "source": "api-doc",
+              "evidence": {
+                "type": "api-doc",
+                "document": "openapi.yaml",
+                "loc": "#/components/schemas/Reward"
+              },
+              "confidence": 1,
+              "parseConfidence": "high",
+              "extensions": {
+                "x-source-ref": "#/components/schemas/Reward",
+                "x-direction-excluded-properties": {
+                  "secret": {
+                    "type": "string",
+                    "writeOnly": true,
+                    "description": "Never returned"
+                  }
+                }
+              },
+              "type": "object",
+              "children": [
+                {
+                  "name": "id",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "Reward identifier",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "openapi.yaml",
+                    "loc": "#/components/schemas/Reward/properties/id"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {},
+                  "type": "int"
+                },
+                {
+                  "name": "state",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [
+                    "pending",
+                    "claimed"
+                  ],
+                  "desc": "Reward lifecycle",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "openapi.yaml",
+                    "loc": "#/components/schemas/Reward/properties/state"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {
+                    "x-state-enums": {
+                      "pending": "Can claim",
+                      "claimed": "Already claimed"
+                    }
+                  },
+                  "type": "string"
+                },
+                {
+                  "name": "note",
+                  "required": false,
+                  "nullable": true,
+                  "enum": [
+                    "ready",
+                    null
+                  ],
+                  "desc": "",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "openapi.yaml",
+                    "loc": "#/components/schemas/Reward/properties/note"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {
+                    "x-null-semantics": "null means no note"
+                  },
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "name": "total",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Matching count",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "openapi.yaml",
+              "loc": "#/components/schemas/Envelope/allOf/1/properties/total"
+            },
+            "confidence": 1,
+            "parseConfidence": "high",
+            "extensions": {},
+            "type": "int"
+          }
+        ],
+        "envelope": true
+      },
+      "states": [],
+      "frontendAssumptions": [],
+      "openQuestions": [
+        "MULTIPLE_RESPONSES: Primary response view is partial; all status/media variants are retained in x-responses (#/paths/~1rewards~1{id}/get)",
+        "BLANK_DESCRIPTION: Field description is empty (#/components/schemas/Reward)",
+        "BLANK_DESCRIPTION: Field description is empty (#/components/schemas/Reward/properties/note)",
+        "BLANK_DESCRIPTION: Field description is empty (#/components/schemas/Envelope)",
+        "BLANK_DESCRIPTION: Field description is empty (#/paths/~1rewards~1{id}/get/responses/400/content/application~1json/schema)"
+      ],
+      "parseConfidence": "high",
+      "extensions": {
+        "x-operation-id": "",
+        "x-security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-response-selection": "lowest explicit 2xx status, JSON media preferred; all variants in x-responses",
+        "x-responses": [
+          {
+            "status": "200",
+            "mediaType": "application/json",
+            "description": "Reward details",
+            "metadata": {
+              "description": "Reward details"
+            },
+            "root": {
+              "name": "_response",
+              "required": true,
+              "nullable": false,
+              "enum": [],
+              "desc": "",
+              "role": "display",
+              "usedAt": [],
+              "source": "api-doc",
+              "evidence": {
+                "type": "api-doc",
+                "document": "openapi.yaml",
+                "loc": "#/components/schemas/Envelope"
+              },
+              "confidence": 1,
+              "parseConfidence": "high",
+              "extensions": {
+                "x-source-ref": "#/components/schemas/Envelope",
+                "x-allOf": [
+                  {
+                    "$ref": "#/components/schemas/Base"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "data",
+                      "total"
+                    ],
+                    "properties": {
+                      "data": {
+                        "type": "array",
+                        "description": "Reward list",
+                        "items": {
+                          "$ref": "#/components/schemas/Reward"
+                        }
+                      },
+                      "total": {
+                        "type": "integer",
+                        "description": "Matching count"
+                      }
+                    }
+                  }
+                ]
+              },
+              "type": "object",
+              "children": [
+                {
+                  "name": "code",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [
+                    0,
+                    1
+                  ],
+                  "desc": "Result code",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "openapi.yaml",
+                    "loc": "#/components/schemas/Base/properties/code"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {},
+                  "type": "int"
+                },
+                {
+                  "name": "message",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "Result message",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "openapi.yaml",
+                    "loc": "#/components/schemas/Base/properties/message"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {},
+                  "type": "string"
+                },
+                {
+                  "name": "data",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "Reward list",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "openapi.yaml",
+                    "loc": "#/components/schemas/Envelope/allOf/1/properties/data"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {},
+                  "type": "array",
+                  "items": {
+                    "name": "$item",
+                    "required": false,
+                    "nullable": false,
+                    "enum": [],
+                    "desc": "",
+                    "role": "display",
+                    "usedAt": [],
+                    "source": "api-doc",
+                    "evidence": {
+                      "type": "api-doc",
+                      "document": "openapi.yaml",
+                      "loc": "#/components/schemas/Reward"
+                    },
+                    "confidence": 1,
+                    "parseConfidence": "high",
+                    "extensions": {
+                      "x-source-ref": "#/components/schemas/Reward",
+                      "x-direction-excluded-properties": {
+                        "secret": {
+                          "type": "string",
+                          "writeOnly": true,
+                          "description": "Never returned"
+                        }
+                      }
+                    },
+                    "type": "object",
+                    "children": [
+                      {
+                        "name": "id",
+                        "required": true,
+                        "nullable": false,
+                        "enum": [],
+                        "desc": "Reward identifier",
+                        "role": "display",
+                        "usedAt": [],
+                        "source": "api-doc",
+                        "evidence": {
+                          "type": "api-doc",
+                          "document": "openapi.yaml",
+                          "loc": "#/components/schemas/Reward/properties/id"
+                        },
+                        "confidence": 1,
+                        "parseConfidence": "high",
+                        "extensions": {},
+                        "type": "int"
+                      },
+                      {
+                        "name": "state",
+                        "required": true,
+                        "nullable": false,
+                        "enum": [
+                          "pending",
+                          "claimed"
+                        ],
+                        "desc": "Reward lifecycle",
+                        "role": "display",
+                        "usedAt": [],
+                        "source": "api-doc",
+                        "evidence": {
+                          "type": "api-doc",
+                          "document": "openapi.yaml",
+                          "loc": "#/components/schemas/Reward/properties/state"
+                        },
+                        "confidence": 1,
+                        "parseConfidence": "high",
+                        "extensions": {
+                          "x-state-enums": {
+                            "pending": "Can claim",
+                            "claimed": "Already claimed"
+                          }
+                        },
+                        "type": "string"
+                      },
+                      {
+                        "name": "note",
+                        "required": false,
+                        "nullable": true,
+                        "enum": [
+                          "ready",
+                          null
+                        ],
+                        "desc": "",
+                        "role": "display",
+                        "usedAt": [],
+                        "source": "api-doc",
+                        "evidence": {
+                          "type": "api-doc",
+                          "document": "openapi.yaml",
+                          "loc": "#/components/schemas/Reward/properties/note"
+                        },
+                        "confidence": 1,
+                        "parseConfidence": "high",
+                        "extensions": {
+                          "x-null-semantics": "null means no note"
+                        },
+                        "type": "string"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "total",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "Matching count",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "openapi.yaml",
+                    "loc": "#/components/schemas/Envelope/allOf/1/properties/total"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {},
+                  "type": "int"
+                }
+              ]
+            }
+          },
+          {
+            "status": "400",
+            "mediaType": "application/json",
+            "description": "Invalid identifier",
+            "metadata": {
+              "description": "Invalid identifier"
+            },
+            "root": {
+              "name": "_response",
+              "required": true,
+              "nullable": false,
+              "enum": [],
+              "desc": "",
+              "role": "display",
+              "usedAt": [],
+              "source": "api-doc",
+              "evidence": {
+                "type": "api-doc",
+                "document": "openapi.yaml",
+                "loc": "#/paths/~1rewards~1{id}/get/responses/400/content/application~1json/schema"
+              },
+              "confidence": 1,
+              "parseConfidence": "high",
+              "extensions": {},
+              "type": "object",
+              "children": [
+                {
+                  "name": "error",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "Error reason",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "openapi.yaml",
+                    "loc": "#/paths/~1rewards~1{id}/get/responses/400/content/application~1json/schema/properties/error"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {},
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "x-primary-response": {
+          "status": "200",
+          "mediaType": "application/json"
+        }
+      }
+    },
+    {
+      "id": "EP-002",
+      "name": "Submit reward",
+      "scene": "API",
+      "method": "POST",
+      "path": "/rewards/{id}",
+      "pathConfidence": 1,
+      "usage": [],
+      "evidence": [
+        {
+          "type": "api-doc",
+          "document": "openapi.yaml",
+          "loc": "#/paths/~1rewards~1{id}/post"
+        }
+      ],
+      "request": {
+        "fields": [
+          {
+            "name": "id",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Reward identifier",
+            "role": "submit",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "openapi.yaml",
+              "loc": "#/paths/~1rewards~1{id}/parameters/0/schema"
+            },
+            "confidence": 1,
+            "location": "path",
+            "parseConfidence": "high",
+            "extensions": {
+              "x-schema": {
+                "minimum": 1
+              },
+              "x-parameter": {
+                "name": "id",
+                "in": "path",
+                "required": true,
+                "description": "Reward identifier",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "type": "int"
+          },
+          {
+            "name": "choice",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Selected choice",
+            "role": "submit",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "openapi.yaml",
+              "loc": "#/paths/~1rewards~1{id}/post/requestBody/content/application~1json/schema/properties/choice"
+            },
+            "confidence": 1,
+            "location": "body",
+            "parseConfidence": "high",
+            "extensions": {
+              "x-composition": "oneOf"
+            },
+            "type": "union",
+            "variants": [
+              {
+                "name": "$variant",
+                "required": false,
+                "nullable": false,
+                "enum": [],
+                "desc": "Numeric choice",
+                "role": "submit",
+                "usedAt": [],
+                "source": "api-doc",
+                "evidence": {
+                  "type": "api-doc",
+                  "document": "openapi.yaml",
+                  "loc": "#/paths/~1rewards~1{id}/post/requestBody/content/application~1json/schema/properties/choice/oneOf/0"
+                },
+                "confidence": 1,
+                "parseConfidence": "high",
+                "extensions": {},
+                "type": "int"
+              },
+              {
+                "name": "$variant",
+                "required": false,
+                "nullable": false,
+                "enum": [],
+                "desc": "Named choice",
+                "role": "submit",
+                "usedAt": [],
+                "source": "api-doc",
+                "evidence": {
+                  "type": "api-doc",
+                  "document": "openapi.yaml",
+                  "loc": "#/paths/~1rewards~1{id}/post/requestBody/content/application~1json/schema/properties/choice/oneOf/1"
+                },
+                "confidence": 1,
+                "parseConfidence": "high",
+                "extensions": {},
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "name": "password",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Submission password",
+            "role": "submit",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "openapi.yaml",
+              "loc": "#/paths/~1rewards~1{id}/post/requestBody/content/application~1json/schema/properties/password"
+            },
+            "confidence": 1,
+            "location": "body",
+            "parseConfidence": "high",
+            "extensions": {
+              "x-schema": {
+                "writeOnly": true
+              }
+            },
+            "type": "string"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "id",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Reward identifier",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "openapi.yaml",
+              "loc": "#/components/schemas/Reward/properties/id"
+            },
+            "confidence": 1,
+            "parseConfidence": "high",
+            "extensions": {},
+            "type": "int"
+          },
+          {
+            "name": "state",
+            "required": true,
+            "nullable": false,
+            "enum": [
+              "pending",
+              "claimed"
+            ],
+            "desc": "Reward lifecycle",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "openapi.yaml",
+              "loc": "#/components/schemas/Reward/properties/state"
+            },
+            "confidence": 1,
+            "parseConfidence": "high",
+            "extensions": {
+              "x-state-enums": {
+                "pending": "Can claim",
+                "claimed": "Already claimed"
+              }
+            },
+            "type": "string"
+          },
+          {
+            "name": "note",
+            "required": false,
+            "nullable": true,
+            "enum": [
+              "ready",
+              null
+            ],
+            "desc": "",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "openapi.yaml",
+              "loc": "#/components/schemas/Reward/properties/note"
+            },
+            "confidence": 1,
+            "parseConfidence": "high",
+            "extensions": {
+              "x-null-semantics": "null means no note"
+            },
+            "type": "string"
+          }
+        ],
+        "envelope": false
+      },
+      "states": [],
+      "frontendAssumptions": [],
+      "openQuestions": [
+        "BLANK_DESCRIPTION: Field description is empty (#/components/schemas/Reward/properties/note)",
+        "BLANK_DESCRIPTION: Field description is empty (#/components/schemas/Reward)",
+        "BLANK_DESCRIPTION: Field description is empty (#/paths/~1rewards~1{id}/post/requestBody/content/application~1json/schema)"
+      ],
+      "parseConfidence": "high",
+      "extensions": {
+        "x-operation-id": "",
+        "x-security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-response-selection": "lowest explicit 2xx status, JSON media preferred; all variants in x-responses",
+        "x-request-body": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "choice",
+                  "password"
+                ],
+                "properties": {
+                  "choice": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "description": "Numeric choice"
+                      },
+                      {
+                        "type": "string",
+                        "description": "Named choice"
+                      }
+                    ],
+                    "description": "Selected choice"
+                  },
+                  "password": {
+                    "type": "string",
+                    "writeOnly": true,
+                    "description": "Submission password"
+                  },
+                  "server_id": {
+                    "type": "integer",
+                    "readOnly": true,
+                    "description": "Server assigned identifier"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-body-required": true,
+        "x-request-bodies": [
+          {
+            "mediaType": "application/json",
+            "root": {
+              "name": "_body",
+              "required": true,
+              "nullable": false,
+              "enum": [],
+              "desc": "",
+              "role": "submit",
+              "usedAt": [],
+              "source": "api-doc",
+              "evidence": {
+                "type": "api-doc",
+                "document": "openapi.yaml",
+                "loc": "#/paths/~1rewards~1{id}/post/requestBody/content/application~1json/schema"
+              },
+              "confidence": 1,
+              "parseConfidence": "high",
+              "extensions": {
+                "x-direction-excluded-properties": {
+                  "server_id": {
+                    "type": "integer",
+                    "readOnly": true,
+                    "description": "Server assigned identifier"
+                  }
+                }
+              },
+              "type": "object",
+              "children": [
+                {
+                  "name": "choice",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "Selected choice",
+                  "role": "submit",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "openapi.yaml",
+                    "loc": "#/paths/~1rewards~1{id}/post/requestBody/content/application~1json/schema/properties/choice"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {
+                    "x-composition": "oneOf"
+                  },
+                  "type": "union",
+                  "variants": [
+                    {
+                      "name": "$variant",
+                      "required": false,
+                      "nullable": false,
+                      "enum": [],
+                      "desc": "Numeric choice",
+                      "role": "submit",
+                      "usedAt": [],
+                      "source": "api-doc",
+                      "evidence": {
+                        "type": "api-doc",
+                        "document": "openapi.yaml",
+                        "loc": "#/paths/~1rewards~1{id}/post/requestBody/content/application~1json/schema/properties/choice/oneOf/0"
+                      },
+                      "confidence": 1,
+                      "parseConfidence": "high",
+                      "extensions": {},
+                      "type": "int"
+                    },
+                    {
+                      "name": "$variant",
+                      "required": false,
+                      "nullable": false,
+                      "enum": [],
+                      "desc": "Named choice",
+                      "role": "submit",
+                      "usedAt": [],
+                      "source": "api-doc",
+                      "evidence": {
+                        "type": "api-doc",
+                        "document": "openapi.yaml",
+                        "loc": "#/paths/~1rewards~1{id}/post/requestBody/content/application~1json/schema/properties/choice/oneOf/1"
+                      },
+                      "confidence": 1,
+                      "parseConfidence": "high",
+                      "extensions": {},
+                      "type": "string"
+                    }
+                  ]
+                },
+                {
+                  "name": "password",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "Submission password",
+                  "role": "submit",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "openapi.yaml",
+                    "loc": "#/paths/~1rewards~1{id}/post/requestBody/content/application~1json/schema/properties/password"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {
+                    "x-schema": {
+                      "writeOnly": true
+                    }
+                  },
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "x-responses": [
+          {
+            "status": "201",
+            "mediaType": "application/json",
+            "description": "Created",
+            "metadata": {
+              "description": "Created"
+            },
+            "root": {
+              "name": "_response",
+              "required": true,
+              "nullable": false,
+              "enum": [],
+              "desc": "",
+              "role": "display",
+              "usedAt": [],
+              "source": "api-doc",
+              "evidence": {
+                "type": "api-doc",
+                "document": "openapi.yaml",
+                "loc": "#/components/schemas/Reward"
+              },
+              "confidence": 1,
+              "parseConfidence": "high",
+              "extensions": {
+                "x-source-ref": "#/components/schemas/Reward",
+                "x-direction-excluded-properties": {
+                  "secret": {
+                    "type": "string",
+                    "writeOnly": true,
+                    "description": "Never returned"
+                  }
+                }
+              },
+              "type": "object",
+              "children": [
+                {
+                  "name": "id",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "Reward identifier",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "openapi.yaml",
+                    "loc": "#/components/schemas/Reward/properties/id"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {},
+                  "type": "int"
+                },
+                {
+                  "name": "state",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [
+                    "pending",
+                    "claimed"
+                  ],
+                  "desc": "Reward lifecycle",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "openapi.yaml",
+                    "loc": "#/components/schemas/Reward/properties/state"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {
+                    "x-state-enums": {
+                      "pending": "Can claim",
+                      "claimed": "Already claimed"
+                    }
+                  },
+                  "type": "string"
+                },
+                {
+                  "name": "note",
+                  "required": false,
+                  "nullable": true,
+                  "enum": [
+                    "ready",
+                    null
+                  ],
+                  "desc": "",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "openapi.yaml",
+                    "loc": "#/components/schemas/Reward/properties/note"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {
+                    "x-null-semantics": "null means no note"
+                  },
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "x-primary-response": {
+          "status": "201",
+          "mediaType": "application/json"
+        }
+      }
+    }
+  ],
+  "openQuestions": [],
+  "extensions": {
+    "x-error-codes": {
+      "E_DUPLICATE": "Reward already submitted"
+    },
+    "x-pagination": {
+      "page": "int",
+      "total": "int"
+    },
+    "x-time-format": "ISO-8601",
+    "x-api-format": "openapi3",
+    "x-api-info": {
+      "title": "Synthetic rewards",
+      "version": "1.0.0"
+    },
+    "x-security": [
+      {
+        "bearerAuth": []
+      }
+    ],
+    "x-security-schemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "x-servers": [],
+    "x-swagger-basePath": ""
+  }
+}

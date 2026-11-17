@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="UTF-8"><title>Synthetic ShowDoc export</title></head>
+<body><main class="showdoc page_content">
+<h1>提交签到</h1>
+<h3>请求 URL</h3><pre>https://api.example.test/activity/sign</pre>
+<h3>请求方式</h3><pre>POST</pre>
+<h3>请求参数 Body</h3>
+<table><thead><tr><th>参数名</th><th>类型</th><th>必填</th><th>说明</th><th>默认值</th><th>枚举</th></tr></thead>
+<tbody>
+<tr><td>sign_date</td><td>string</td><td>是</td><td>签到日期</td><td></td><td></td></tr>
+<tr><td>channel</td><td>string</td><td>否</td><td>来源渠道</td><td>web</td><td>["web","app"]</td></tr>
+</tbody></table>
+<h3>返回字段</h3>
+<table><tr><th>参数名</th><th>类型</th><th>必填</th><th>说明</th><th>默认值</th></tr>
+<tr><td>code</td><td>int</td><td>是</td><td>业务状态码</td><td>0</td></tr>
+<tr><td>data</td><td>object</td><td>是</td><td>奖励数据</td><td></td></tr>
+<tr><td>data.reward_id</td><td>int</td><td>是</td><td>奖励标识</td><td></td></tr>
+<tr><td>data.tags</td><td>array&lt;string&gt;</td><td>否</td><td>奖励标签</td><td></td></tr>
+</table>
+<h3>错误码</h3>
+<table><tr><th>code</th><th>说明</th></tr><tr><td>1001</td><td>重复签到</td></tr></table>
+<h3>空值语义</h3>
+<table><tr><th>字段</th><th>说明</th></tr><tr><td>data</td><td>无奖励时为空对象</td></tr></table>
+</main></body></html>

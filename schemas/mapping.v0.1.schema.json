@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "mappingVersion": {
+      "type": "string",
+      "const": "0.1"
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "namingStyle": {
+      "type": "string",
+      "enum": [
+        "snake_case",
+        "camelCase",
+        "PascalCase",
+        "kebab-case",
+        "preserve"
+      ]
+    },
+    "entries": {
+      "maxItems": 5000,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "mapping": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "frontend": {
+                    "type": "object",
+                    "properties": {
+                      "method": {
+                        "type": "string",
+                        "enum": [
+                          "GET",
+                          "POST",
+                          "PUT",
+                          "PATCH",
+                          "DELETE",
+                          "HEAD",
+                          "OPTIONS"
+                        ]
+                      },
+                      "path": {
+                        "type": "string",
+                        "pattern": "^\\/[^?#\\s]*$"
+                      }
+                    },
+                    "required": [
+                      "method",
+                      "path"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "backend": {
+                    "type": "object",
+                    "properties": {
+                      "method": {
+                        "type": "string",
+                        "enum": [
+                          "GET",
+                          "POST",
+                          "PUT",
+                          "PATCH",
+                          "DELETE",
+                          "HEAD",
+                          "OPTIONS"
+                        ]
+                      },
+                      "path": {
+                        "type": "string",
+                        "pattern": "^\\/[^?#\\s]*$"
+                      }
+                    },
+                    "required": [
+                      "method",
+                      "path"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "endpoint"
+                  }
+                },
+                "required": [
+                  "frontend",
+                  "backend",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "frontend": {
+                    "type": "object",
+                    "properties": {
+                      "method": {
+                        "type": "string",
+                        "enum": [
+                          "GET",
+                          "POST",
+                          "PUT",
+                          "PATCH",
+                          "DELETE",
+                          "HEAD",
+                          "OPTIONS"
+                        ]
+                      },
+                      "path": {
+                        "type": "string",
+                        "pattern": "^\\/[^?#\\s]*$"
+                      }
+                    },
+                    "required": [
+                      "method",
+                      "path"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "backend": {
+                    "type": "object",
+                    "properties": {
+                      "method": {
+                        "type": "string",
+                        "enum": [
+                          "GET",
+                          "POST",
+                          "PUT",
+                          "PATCH",
+                          "DELETE",
+                          "HEAD",
+                          "OPTIONS"
+                        ]
+                      },
+                      "path": {
+                        "type": "string",
+                        "pattern": "^\\/[^?#\\s]*$"
+                      }
+                    },
+                    "required": [
+                      "method",
+                      "path"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "kind": {
+                    "type": "string",
+                    "const": "field"
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "request",
+                      "response"
+                    ]
+                  },
+                  "frontendPath": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "pattern": "^(?:(?:path|query|body|header|cookie):)?[A-Za-z_][A-Za-z0-9_-]*(?:(?:\\[\\]|\\|\\d+)|\\.[A-Za-z_][A-Za-z0-9_-]*)*$"
+                  },
+                  "backendPath": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "pattern": "^(?:(?:path|query|body|header|cookie):)?[A-Za-z_][A-Za-z0-9_-]*(?:(?:\\[\\]|\\|\\d+)|\\.[A-Za-z_][A-Za-z0-9_-]*)*$"
+                  },
+                  "conversion": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string",
+                        "enum": [
+                          "string",
+                          "int",
+                          "number",
+                          "boolean"
+                        ]
+                      },
+                      "to": {
+                        "type": "string",
+                        "enum": [
+                          "string",
+                          "int",
+                          "number",
+                          "boolean"
+                        ]
+                      },
+                      "rationale": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      },
+                      "usage": {
+                        "type": "object",
+                        "properties": {
+                          "screen": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "component": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^(?![A-Za-z]:)(?![/\\\\])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).+$"
+                          },
+                          "loc": {
+                            "type": "string",
+                            "pattern": "^L[1-9]\\d*(?:-[1-9]\\d*)?$"
+                          },
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "submit",
+                              "display",
+                              "filter",
+                              "pagination",
+                              "state",
+                              "auth"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "screen",
+                          "component",
+                          "loc",
+                          "role"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to",
+                      "rationale",
+                      "usage"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "frontend",
+                  "backend",
+                  "kind",
+                  "direction",
+                  "frontendPath",
+                  "backendPath"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "confirmedBy": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "mapping",
+          "confirmedBy",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "mappingVersion",
+    "project",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "$id": "urn:req2spec:mapping:0.1",
+  "title": "Confirmed Mappings v0.1"
+}

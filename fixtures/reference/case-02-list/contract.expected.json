@@ -1,0 +1,197 @@
+{
+  "contractVersion": "0.1",
+  "meta": {
+    "project": "reference-rewards",
+    "side": "frontend",
+    "prdHash": "sha256:672ba22bdf004c5ab123bcf6ec2ab9c2ee0f85be055d48e25b20616676db0bfb",
+    "demoHash": "sha256:a9e4cb6bf703b2a6e94aa3a70957b535c897ef8ecc9a23b3c2ff6ed67d8f2348",
+    "generatedAt": "2026-11-03T11:00:00+08:00"
+  },
+  "conventions": {
+    "namingStyle": "snake_case",
+    "envelope": {
+      "code": "int",
+      "msg": "string",
+      "data": "object"
+    },
+    "pagination": {
+      "page": "int",
+      "total": "int",
+      "list": "array"
+    },
+    "auth": "none",
+    "timeFormat": "yyyy-MM-dd HH:mm:ss"
+  },
+  "endpoints": [
+    {
+      "id": "EP-001",
+      "name": "Get rewards",
+      "scene": "rewards",
+      "method": "GET",
+      "path": "/reference/rewards",
+      "pathConfidence": 0.5,
+      "usage": [
+        {
+          "screen": "rewards",
+          "component": "demo/rewards.vue",
+          "loc": "L8-11",
+          "role": "display"
+        }
+      ],
+      "evidence": [
+        {
+          "type": "prd",
+          "file": "prd.md",
+          "loc": "L6",
+          "quote": "The user selects a page and displays reward IDs and names with the total count."
+        }
+      ],
+      "request": {
+        "fields": [
+          {
+            "name": "page",
+            "type": "int",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "example": 1,
+            "desc": "Current page",
+            "role": "pagination",
+            "usedAt": [
+              "rewards#page"
+            ],
+            "source": "demo-binding",
+            "location": "query",
+            "evidence": {
+              "type": "demo",
+              "file": "demo/rewards.vue",
+              "loc": "L8",
+              "snippet": "v-model=\"page\""
+            },
+            "confidence": 0.75
+          }
+        ]
+      },
+      "response": {
+        "envelope": true,
+        "fields": [
+          {
+            "name": "total",
+            "type": "int",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Total reward count",
+            "role": "pagination",
+            "usedAt": [
+              "rewards#total"
+            ],
+            "source": "demo-mock",
+            "confidence": 0.9,
+            "evidence": {
+              "type": "demo",
+              "file": "demo/rewards.vue",
+              "loc": "L5",
+              "snippet": "total: 1"
+            }
+          },
+          {
+            "name": "list",
+            "type": "array",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Rewards on this page",
+            "role": "display",
+            "usedAt": [
+              "rewards#list"
+            ],
+            "source": "demo-mock",
+            "confidence": 0.9,
+            "evidence": {
+              "type": "demo",
+              "file": "demo/rewards.vue",
+              "loc": "L5",
+              "snippet": "list: [{ id: 1, name: \"Reward\" }]"
+            },
+            "items": {
+              "name": "$item",
+              "type": "object",
+              "required": true,
+              "nullable": false,
+              "enum": [],
+              "desc": "One reward",
+              "role": "display",
+              "usedAt": [
+                "rewards#list"
+              ],
+              "source": "demo-type",
+              "confidence": 0.98,
+              "evidence": {
+                "type": "demo",
+                "file": "demo/rewards.vue",
+                "loc": "L3",
+                "snippet": "interface Reward"
+              },
+              "children": [
+                {
+                  "name": "id",
+                  "type": "int",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "Reward ID used as list key",
+                  "role": "display",
+                  "usedAt": [
+                    "rewards#list"
+                  ],
+                  "source": "demo-mock",
+                  "confidence": 0.9,
+                  "evidence": {
+                    "type": "demo",
+                    "file": "demo/rewards.vue",
+                    "loc": "L5",
+                    "snippet": "id: 1"
+                  }
+                },
+                {
+                  "name": "name",
+                  "type": "string",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "Displayed reward name",
+                  "role": "display",
+                  "usedAt": [
+                    "rewards#list"
+                  ],
+                  "source": "demo-type",
+                  "confidence": 0.98,
+                  "evidence": {
+                    "type": "demo",
+                    "file": "demo/rewards.vue",
+                    "loc": "L3",
+                    "snippet": "name: string"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "states": [
+        "loading",
+        "empty",
+        "error",
+        "success"
+      ],
+      "frontendAssumptions": [],
+      "openQuestions": [
+        "The page size is unspecified; do not invent a page_size field."
+      ]
+    }
+  ],
+  "openQuestions": [
+    "The endpoint path is provisional and has no request-call evidence."
+  ]
+}

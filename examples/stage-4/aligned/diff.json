@@ -1,0 +1,51 @@
+{
+  "diffVersion": "0.1",
+  "project": "synthetic-stage-4",
+  "baseline": {
+    "frontend": "sha256:c68c661f3db60c13030d28f9a229c822b43eb3f99ade0eac1d5845675e677ce7",
+    "backend": "sha256:7339f9b16b48552b77e64628f4ae2fa7938d95e6da266910d70dc1a42e62df60",
+    "mappingRevision": "sha256:711cba5ef863e5ffa7c5c0a8a338ae1c914355196f5d158ba5b081dabb56f123",
+    "frontendGeneratedAt": "2026-11-04T09:00:00+08:00",
+    "backendGeneratedAt": "2026-11-04T09:00:00+08:00"
+  },
+  "summary": {
+    "total": 0,
+    "confirmedP0": 0,
+    "confirmedP1": 0,
+    "confirmedP2": 0,
+    "reviewRequired": 0,
+    "reviewP0": 0,
+    "byType": {
+      "MISSING_IN_BACKEND": 0,
+      "TYPE_MISMATCH": 0,
+      "NESTING_MISMATCH": 0,
+      "REQUIRED_MISMATCH": 0,
+      "ENUM_MISMATCH": 0,
+      "SEMANTIC_GAP": 0,
+      "NAMING_MISMATCH": 0,
+      "EXTRA_IN_BACKEND": 0
+    },
+    "conclusion": "no-confirmed-blockers"
+  },
+  "differences": [],
+  "matches": [
+    {
+      "frontend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "backend": {
+        "method": "POST",
+        "path": "/rewards"
+      },
+      "direction": "response",
+      "frontendPath": "points",
+      "backendPath": "points",
+      "tier": "exact"
+    }
+  ],
+  "semanticCandidates": [],
+  "notices": [
+    "EMBEDDINGS_NOT_PROVIDED: 只执行确定性匹配；语义相似度未运行，不用词形相似度冒充 embedding。"
+  ]
+}

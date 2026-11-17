@@ -1,0 +1,714 @@
+{
+  "contractVersion": "0.1",
+  "meta": {
+    "project": "synthetic-swagger2",
+    "generatedAt": "2026-11-03T12:00:00+08:00",
+    "side": "backend",
+    "apiDocHash": "sha256:1b1c07f08a9501e69ba64c0498b1a23d24f11e835b1cf58b054e0c8e92d11d44"
+  },
+  "conventions": {
+    "namingStyle": "preserve",
+    "envelope": {},
+    "pagination": {},
+    "auth": "[{\"apiKey\":[]}]",
+    "timeFormat": "unspecified",
+    "extensions": {
+      "x-null-semantics": "null means not assigned"
+    }
+  },
+  "endpoints": [
+    {
+      "id": "EP-001",
+      "name": "Create reservation",
+      "scene": "API",
+      "method": "POST",
+      "path": "/v1/reservations",
+      "pathConfidence": 1,
+      "usage": [],
+      "evidence": [
+        {
+          "type": "api-doc",
+          "document": "swagger.json",
+          "loc": "#/paths/~1reservations/post"
+        }
+      ],
+      "request": {
+        "fields": [
+          {
+            "name": "user_id",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "User identifier",
+            "role": "submit",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "swagger.json",
+              "loc": "#/definitions/Reservation/properties/user_id"
+            },
+            "confidence": 1,
+            "location": "body",
+            "parseConfidence": "high",
+            "extensions": {},
+            "type": "int"
+          },
+          {
+            "name": "remark",
+            "required": false,
+            "nullable": true,
+            "enum": [],
+            "desc": "Optional note",
+            "role": "submit",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "swagger.json",
+              "loc": "#/definitions/Reservation/properties/remark"
+            },
+            "confidence": 1,
+            "location": "body",
+            "parseConfidence": "high",
+            "extensions": {
+              "x-nullable": true
+            },
+            "type": "string"
+          },
+          {
+            "name": "slots",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Selected slots",
+            "role": "submit",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "swagger.json",
+              "loc": "#/definitions/Reservation/properties/slots"
+            },
+            "confidence": 1,
+            "location": "body",
+            "parseConfidence": "high",
+            "extensions": {},
+            "type": "array",
+            "items": {
+              "name": "$item",
+              "required": false,
+              "nullable": false,
+              "enum": [],
+              "desc": "",
+              "role": "submit",
+              "usedAt": [],
+              "source": "api-doc",
+              "evidence": {
+                "type": "api-doc",
+                "document": "swagger.json",
+                "loc": "#/definitions/Reservation/properties/slots/items"
+              },
+              "confidence": 1,
+              "parseConfidence": "high",
+              "extensions": {},
+              "type": "object",
+              "children": [
+                {
+                  "name": "date",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "Reservation date",
+                  "role": "submit",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "swagger.json",
+                    "loc": "#/definitions/Reservation/properties/slots/items/properties/date"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {
+                    "x-schema": {
+                      "format": "date"
+                    }
+                  },
+                  "type": "string"
+                },
+                {
+                  "name": "count",
+                  "required": false,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "Reserved count",
+                  "role": "submit",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "swagger.json",
+                    "loc": "#/definitions/Reservation/properties/slots/items/properties/count"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {
+                    "x-schema": {
+                      "minimum": 1
+                    }
+                  },
+                  "type": "int"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "user_id",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "User identifier",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "swagger.json",
+              "loc": "#/definitions/Reservation/properties/user_id"
+            },
+            "confidence": 1,
+            "parseConfidence": "high",
+            "extensions": {},
+            "type": "int"
+          },
+          {
+            "name": "remark",
+            "required": false,
+            "nullable": true,
+            "enum": [],
+            "desc": "Optional note",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "swagger.json",
+              "loc": "#/definitions/Reservation/properties/remark"
+            },
+            "confidence": 1,
+            "parseConfidence": "high",
+            "extensions": {
+              "x-nullable": true
+            },
+            "type": "string"
+          },
+          {
+            "name": "slots",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Selected slots",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "swagger.json",
+              "loc": "#/definitions/Reservation/properties/slots"
+            },
+            "confidence": 1,
+            "parseConfidence": "high",
+            "extensions": {},
+            "type": "array",
+            "items": {
+              "name": "$item",
+              "required": false,
+              "nullable": false,
+              "enum": [],
+              "desc": "",
+              "role": "display",
+              "usedAt": [],
+              "source": "api-doc",
+              "evidence": {
+                "type": "api-doc",
+                "document": "swagger.json",
+                "loc": "#/definitions/Reservation/properties/slots/items"
+              },
+              "confidence": 1,
+              "parseConfidence": "high",
+              "extensions": {},
+              "type": "object",
+              "children": [
+                {
+                  "name": "date",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "Reservation date",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "swagger.json",
+                    "loc": "#/definitions/Reservation/properties/slots/items/properties/date"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {
+                    "x-schema": {
+                      "format": "date"
+                    }
+                  },
+                  "type": "string"
+                },
+                {
+                  "name": "count",
+                  "required": false,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "Reserved count",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "swagger.json",
+                    "loc": "#/definitions/Reservation/properties/slots/items/properties/count"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {
+                    "x-schema": {
+                      "minimum": 1
+                    }
+                  },
+                  "type": "int"
+                }
+              ]
+            }
+          }
+        ],
+        "envelope": false
+      },
+      "states": [],
+      "frontendAssumptions": [],
+      "openQuestions": [
+        "MULTIPLE_RESPONSES: Primary response view is partial; all status/media variants are retained in x-responses (#/paths/~1reservations/post)",
+        "BLANK_DESCRIPTION: Field description is empty (#/definitions/Reservation/properties/slots/items)",
+        "BLANK_DESCRIPTION: Field description is empty (#/definitions/Reservation)",
+        "BLANK_DESCRIPTION: Field description is empty (#/paths/~1reservations/post/responses/default/schema)"
+      ],
+      "parseConfidence": "high",
+      "extensions": {
+        "x-operation-id": "",
+        "x-security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "x-response-selection": "lowest explicit 2xx status, JSON media preferred; all variants in x-responses",
+        "x-swagger-consumes": [],
+        "x-swagger-produces": [],
+        "x-body-required": true,
+        "x-request-bodies": [
+          {
+            "mediaType": "application/json",
+            "root": {
+              "name": "_body",
+              "required": true,
+              "nullable": false,
+              "enum": [],
+              "desc": "",
+              "role": "submit",
+              "usedAt": [],
+              "source": "api-doc",
+              "evidence": {
+                "type": "api-doc",
+                "document": "swagger.json",
+                "loc": "#/definitions/Reservation"
+              },
+              "confidence": 1,
+              "parseConfidence": "high",
+              "extensions": {
+                "x-source-ref": "#/definitions/Reservation"
+              },
+              "type": "object",
+              "children": [
+                {
+                  "name": "user_id",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "User identifier",
+                  "role": "submit",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "swagger.json",
+                    "loc": "#/definitions/Reservation/properties/user_id"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {},
+                  "type": "int"
+                },
+                {
+                  "name": "remark",
+                  "required": false,
+                  "nullable": true,
+                  "enum": [],
+                  "desc": "Optional note",
+                  "role": "submit",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "swagger.json",
+                    "loc": "#/definitions/Reservation/properties/remark"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {
+                    "x-nullable": true
+                  },
+                  "type": "string"
+                },
+                {
+                  "name": "slots",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "Selected slots",
+                  "role": "submit",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "swagger.json",
+                    "loc": "#/definitions/Reservation/properties/slots"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {},
+                  "type": "array",
+                  "items": {
+                    "name": "$item",
+                    "required": false,
+                    "nullable": false,
+                    "enum": [],
+                    "desc": "",
+                    "role": "submit",
+                    "usedAt": [],
+                    "source": "api-doc",
+                    "evidence": {
+                      "type": "api-doc",
+                      "document": "swagger.json",
+                      "loc": "#/definitions/Reservation/properties/slots/items"
+                    },
+                    "confidence": 1,
+                    "parseConfidence": "high",
+                    "extensions": {},
+                    "type": "object",
+                    "children": [
+                      {
+                        "name": "date",
+                        "required": true,
+                        "nullable": false,
+                        "enum": [],
+                        "desc": "Reservation date",
+                        "role": "submit",
+                        "usedAt": [],
+                        "source": "api-doc",
+                        "evidence": {
+                          "type": "api-doc",
+                          "document": "swagger.json",
+                          "loc": "#/definitions/Reservation/properties/slots/items/properties/date"
+                        },
+                        "confidence": 1,
+                        "parseConfidence": "high",
+                        "extensions": {
+                          "x-schema": {
+                            "format": "date"
+                          }
+                        },
+                        "type": "string"
+                      },
+                      {
+                        "name": "count",
+                        "required": false,
+                        "nullable": false,
+                        "enum": [],
+                        "desc": "Reserved count",
+                        "role": "submit",
+                        "usedAt": [],
+                        "source": "api-doc",
+                        "evidence": {
+                          "type": "api-doc",
+                          "document": "swagger.json",
+                          "loc": "#/definitions/Reservation/properties/slots/items/properties/count"
+                        },
+                        "confidence": 1,
+                        "parseConfidence": "high",
+                        "extensions": {
+                          "x-schema": {
+                            "minimum": 1
+                          }
+                        },
+                        "type": "int"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "x-responses": [
+          {
+            "status": "200",
+            "mediaType": "application/json",
+            "description": "Created",
+            "metadata": {
+              "description": "Created"
+            },
+            "root": {
+              "name": "_response",
+              "required": true,
+              "nullable": false,
+              "enum": [],
+              "desc": "",
+              "role": "display",
+              "usedAt": [],
+              "source": "api-doc",
+              "evidence": {
+                "type": "api-doc",
+                "document": "swagger.json",
+                "loc": "#/definitions/Reservation"
+              },
+              "confidence": 1,
+              "parseConfidence": "high",
+              "extensions": {
+                "x-source-ref": "#/definitions/Reservation"
+              },
+              "type": "object",
+              "children": [
+                {
+                  "name": "user_id",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "User identifier",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "swagger.json",
+                    "loc": "#/definitions/Reservation/properties/user_id"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {},
+                  "type": "int"
+                },
+                {
+                  "name": "remark",
+                  "required": false,
+                  "nullable": true,
+                  "enum": [],
+                  "desc": "Optional note",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "swagger.json",
+                    "loc": "#/definitions/Reservation/properties/remark"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {
+                    "x-nullable": true
+                  },
+                  "type": "string"
+                },
+                {
+                  "name": "slots",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "Selected slots",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "swagger.json",
+                    "loc": "#/definitions/Reservation/properties/slots"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {},
+                  "type": "array",
+                  "items": {
+                    "name": "$item",
+                    "required": false,
+                    "nullable": false,
+                    "enum": [],
+                    "desc": "",
+                    "role": "display",
+                    "usedAt": [],
+                    "source": "api-doc",
+                    "evidence": {
+                      "type": "api-doc",
+                      "document": "swagger.json",
+                      "loc": "#/definitions/Reservation/properties/slots/items"
+                    },
+                    "confidence": 1,
+                    "parseConfidence": "high",
+                    "extensions": {},
+                    "type": "object",
+                    "children": [
+                      {
+                        "name": "date",
+                        "required": true,
+                        "nullable": false,
+                        "enum": [],
+                        "desc": "Reservation date",
+                        "role": "display",
+                        "usedAt": [],
+                        "source": "api-doc",
+                        "evidence": {
+                          "type": "api-doc",
+                          "document": "swagger.json",
+                          "loc": "#/definitions/Reservation/properties/slots/items/properties/date"
+                        },
+                        "confidence": 1,
+                        "parseConfidence": "high",
+                        "extensions": {
+                          "x-schema": {
+                            "format": "date"
+                          }
+                        },
+                        "type": "string"
+                      },
+                      {
+                        "name": "count",
+                        "required": false,
+                        "nullable": false,
+                        "enum": [],
+                        "desc": "Reserved count",
+                        "role": "display",
+                        "usedAt": [],
+                        "source": "api-doc",
+                        "evidence": {
+                          "type": "api-doc",
+                          "document": "swagger.json",
+                          "loc": "#/definitions/Reservation/properties/slots/items/properties/count"
+                        },
+                        "confidence": 1,
+                        "parseConfidence": "high",
+                        "extensions": {
+                          "x-schema": {
+                            "minimum": 1
+                          }
+                        },
+                        "type": "int"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "status": "default",
+            "mediaType": "application/json",
+            "description": "Business error",
+            "metadata": {
+              "description": "Business error"
+            },
+            "root": {
+              "name": "_response",
+              "required": true,
+              "nullable": false,
+              "enum": [],
+              "desc": "",
+              "role": "display",
+              "usedAt": [],
+              "source": "api-doc",
+              "evidence": {
+                "type": "api-doc",
+                "document": "swagger.json",
+                "loc": "#/paths/~1reservations/post/responses/default/schema"
+              },
+              "confidence": 1,
+              "parseConfidence": "high",
+              "extensions": {},
+              "type": "object",
+              "children": [
+                {
+                  "name": "error_code",
+                  "required": false,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "Business error code",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "swagger.json",
+                    "loc": "#/paths/~1reservations/post/responses/default/schema/properties/error_code"
+                  },
+                  "confidence": 1,
+                  "parseConfidence": "high",
+                  "extensions": {},
+                  "type": "int"
+                }
+              ]
+            }
+          }
+        ],
+        "x-primary-response": {
+          "status": "200",
+          "mediaType": "application/json"
+        }
+      }
+    }
+  ],
+  "openQuestions": [],
+  "extensions": {
+    "x-null-semantics": "null means not assigned",
+    "x-api-format": "swagger2",
+    "x-api-info": {
+      "title": "Synthetic reservation",
+      "version": "1"
+    },
+    "x-security": [
+      {
+        "apiKey": []
+      }
+    ],
+    "x-security-schemes": {
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Api-Key"
+      }
+    },
+    "x-servers": [],
+    "x-swagger-basePath": "/v1",
+    "x-swagger-host": "",
+    "x-swagger-schemes": [],
+    "x-swagger-consumes": [],
+    "x-swagger-produces": []
+  }
+}

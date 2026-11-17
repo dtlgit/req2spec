@@ -1,0 +1,190 @@
+{
+  "contractVersion": "0.1",
+  "meta": {
+    "project": "synthetic-stage-4",
+    "side": "backend",
+    "generatedAt": "2026-11-04T09:00:00+08:00",
+    "apiDocHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "conventions": {
+    "namingStyle": "preserve",
+    "envelope": {},
+    "pagination": {},
+    "auth": "none",
+    "timeFormat": "unspecified"
+  },
+  "endpoints": [
+    {
+      "id": "EP-001",
+      "name": "Rewards",
+      "scene": "rewards",
+      "method": "POST",
+      "path": "/rewards",
+      "pathConfidence": 1,
+      "usage": [],
+      "evidence": [
+        {
+          "type": "api-doc",
+          "document": "synthetic-stage-4.openapi.json",
+          "loc": "#/paths/~1rewards/post"
+        }
+      ],
+      "request": {
+        "fields": [
+          {
+            "name": "token",
+            "type": "string",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Documented token",
+            "role": "submit",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "synthetic-stage-4.openapi.json",
+              "loc": "#/properties/token"
+            },
+            "confidence": 1,
+            "location": "body"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "points",
+            "type": "string",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Documented points",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "synthetic-stage-4.openapi.json",
+              "loc": "#/properties/points"
+            },
+            "confidence": 1
+          },
+          {
+            "name": "items",
+            "type": "object",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Documented items",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "synthetic-stage-4.openapi.json",
+              "loc": "#/properties/items"
+            },
+            "confidence": 1,
+            "children": [
+              {
+                "name": "id",
+                "type": "int",
+                "required": true,
+                "nullable": false,
+                "enum": [],
+                "desc": "Documented id",
+                "role": "display",
+                "usedAt": [],
+                "source": "api-doc",
+                "evidence": {
+                  "type": "api-doc",
+                  "document": "synthetic-stage-4.openapi.json",
+                  "loc": "#/properties/id"
+                },
+                "confidence": 1
+              }
+            ]
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "required": true,
+            "nullable": false,
+            "enum": [
+              "new"
+            ],
+            "desc": "Documented status",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "synthetic-stage-4.openapi.json",
+              "loc": "#/properties/status"
+            },
+            "confidence": 1
+          },
+          {
+            "name": "note",
+            "type": "string",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Documented note",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "synthetic-stage-4.openapi.json",
+              "loc": "#/properties/note"
+            },
+            "confidence": 1
+          },
+          {
+            "name": "user_id",
+            "type": "string",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Documented userId",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "synthetic-stage-4.openapi.json",
+              "loc": "#/properties/user_id"
+            },
+            "confidence": 1
+          },
+          {
+            "name": "audit_id",
+            "type": "string",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Documented audit_id",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "synthetic-stage-4.openapi.json",
+              "loc": "#/properties/audit_id"
+            },
+            "confidence": 1
+          }
+        ],
+        "envelope": false
+      },
+      "states": [
+        "success"
+      ],
+      "frontendAssumptions": [],
+      "openQuestions": []
+    }
+  ],
+  "openQuestions": []
+}

@@ -1,0 +1,18 @@
+{
+  "name": "@req2spec/workflow-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "dependencies": {
+    "@req2spec/schema": "0.1.0",
+    "@req2spec/analysis-core": "0.1.0",
+    "@req2spec/prd-parser": "0.1.0",
+    "@req2spec/demo-parser": "0.1.0",
+    "@req2spec/contract-builder": "0.1.0",
+    "@req2spec/doc-parser": "0.1.0",
+    "@req2spec/diff-engine": "0.1.0",
+    "diff": "^8.0.2",
+    "zod": "^4.6.7"
+  }
+}

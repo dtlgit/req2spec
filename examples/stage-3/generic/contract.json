@@ -1,0 +1,258 @@
+{
+  "contractVersion": "0.1",
+  "meta": {
+    "project": "synthetic-generic",
+    "generatedAt": "2026-11-03T12:00:00+08:00",
+    "side": "backend",
+    "apiDocHash": "sha256:bf50182c31351c639c25500eb5e3666dd0ed716b9829449fb3669766e2ba7ff7"
+  },
+  "conventions": {
+    "namingStyle": "preserve",
+    "envelope": {},
+    "pagination": {},
+    "auth": "unspecified",
+    "timeFormat": "unspecified"
+  },
+  "endpoints": [
+    {
+      "id": "EP-001",
+      "name": "GET /activities",
+      "scene": "API",
+      "method": "GET",
+      "path": "/activities",
+      "pathConfidence": 1,
+      "usage": [],
+      "evidence": [
+        {
+          "type": "api-doc",
+          "document": "generic.md",
+          "loc": "L1"
+        }
+      ],
+      "request": {
+        "fields": [
+          {
+            "name": "page",
+            "required": false,
+            "nullable": false,
+            "enum": [],
+            "desc": "Page index",
+            "role": "submit",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "generic.md",
+              "loc": "L7"
+            },
+            "confidence": 0.6,
+            "location": "query",
+            "parseConfidence": "low",
+            "extensions": {
+              "x-table-type": "int",
+              "x-table-schema-path": "L7",
+              "x-table-row": [
+                "page",
+                "int",
+                "no",
+                "Page index"
+              ],
+              "x-required-known": true,
+              "x-nullable-known": false
+            },
+            "type": "int"
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "list",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Activities",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "generic.md",
+              "loc": "L13"
+            },
+            "confidence": 0.6,
+            "parseConfidence": "low",
+            "extensions": {
+              "x-table-type": "array",
+              "x-table-schema-path": "L13",
+              "x-table-row": [
+                "list",
+                "array",
+                "yes",
+                "Activities"
+              ],
+              "x-required-known": true,
+              "x-nullable-known": false
+            },
+            "type": "array",
+            "items": {
+              "name": "$item",
+              "required": false,
+              "nullable": false,
+              "enum": [],
+              "desc": "",
+              "role": "display",
+              "usedAt": [],
+              "source": "api-doc",
+              "evidence": {
+                "type": "api-doc",
+                "document": "generic.md",
+                "loc": "L13"
+              },
+              "confidence": 0.4,
+              "parseConfidence": "low",
+              "extensions": {
+                "x-table-schema-path": "L13/items"
+              },
+              "type": "object",
+              "children": [
+                {
+                  "name": "id",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "Activity identifier",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "generic.md",
+                    "loc": "L14"
+                  },
+                  "confidence": 0.6,
+                  "parseConfidence": "low",
+                  "extensions": {
+                    "x-table-type": "integer",
+                    "x-table-schema-path": "L14",
+                    "x-table-row": [
+                      "list[].id",
+                      "integer",
+                      "yes",
+                      "Activity identifier"
+                    ],
+                    "x-required-known": true,
+                    "x-nullable-known": false
+                  },
+                  "type": "int"
+                },
+                {
+                  "name": "title",
+                  "required": true,
+                  "nullable": false,
+                  "enum": [],
+                  "desc": "",
+                  "role": "display",
+                  "usedAt": [],
+                  "source": "api-doc",
+                  "evidence": {
+                    "type": "api-doc",
+                    "document": "generic.md",
+                    "loc": "L15"
+                  },
+                  "confidence": 0.6,
+                  "parseConfidence": "low",
+                  "extensions": {
+                    "x-table-type": "string",
+                    "x-table-schema-path": "L15",
+                    "x-table-row": [
+                      "list[].title",
+                      "string",
+                      "yes",
+                      ""
+                    ],
+                    "x-required-known": true,
+                    "x-nullable-known": false
+                  },
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "name": "total",
+            "required": true,
+            "nullable": false,
+            "enum": [],
+            "desc": "Total matches",
+            "role": "display",
+            "usedAt": [],
+            "source": "api-doc",
+            "evidence": {
+              "type": "api-doc",
+              "document": "generic.md",
+              "loc": "L16"
+            },
+            "confidence": 0.6,
+            "parseConfidence": "low",
+            "extensions": {
+              "x-table-type": "int",
+              "x-table-schema-path": "L16",
+              "x-table-row": [
+                "total",
+                "int",
+                "yes",
+                "Total matches"
+              ],
+              "x-required-known": true,
+              "x-nullable-known": false
+            },
+            "type": "int"
+          }
+        ],
+        "envelope": false
+      },
+      "states": [],
+      "frontendAssumptions": [],
+      "openQuestions": [
+        "MISSING_ITEMS: Array item schema is absent (L13)",
+        "UNKNOWN_TYPE: Schema type is missing or unsupported; no type inferred from examples (L13)",
+        "UNKNOWN_NULLABILITY: Table does not explicitly declare nullability (L7)",
+        "UNKNOWN_NULLABILITY: Table does not explicitly declare nullability (L13)",
+        "UNKNOWN_NULLABILITY: Table does not explicitly declare nullability (L14)",
+        "UNKNOWN_NULLABILITY: Table does not explicitly declare nullability (L15)",
+        "UNKNOWN_NULLABILITY: Table does not explicitly declare nullability (L16)",
+        "LOW_CONFIDENCE_ENDPOINT: Endpoint requires manual source review (L1)",
+        "BLANK_DESCRIPTION: Field description is empty (L13)",
+        "BLANK_DESCRIPTION: Field description is empty (L15)"
+      ],
+      "parseConfidence": "low",
+      "extensions": {
+        "x-pagination": [
+          {
+            "heading": "Pagination",
+            "loc": "L20",
+            "rows": [
+              [
+                "field",
+                "description"
+              ],
+              [
+                "list",
+                "Current page"
+              ],
+              [
+                "total",
+                "Matching count"
+              ]
+            ]
+          }
+        ],
+        "x-parser-tier": "L3"
+      }
+    }
+  ],
+  "openQuestions": [
+    "GENERIC_TABLE_FALLBACK: Generic export parsing is low confidence and requires manual review (L1)"
+  ]
+}

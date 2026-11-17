@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+<body>
+  <form action="/reserve" method="post">
+    <input name="phone" type="tel" required>
+    <select name="platform"><option value="ios">Apple</option><option value="android">Android</option></select>
+  </form>
+  <output id="status"></output>
+  <script>
+    const result = { status: "pending", unused: 123 };
+    document.getElementById("status").textContent = result.status;
+    fetch("/reserve", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: "123", platform: "ios" }) });
+  </script>
+</body>
+</html>

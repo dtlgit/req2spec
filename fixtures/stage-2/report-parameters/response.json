@@ -1,0 +1,126 @@
+{
+  "reportId": "100001",
+  "dataset": "ad",
+  "queryFingerprint": "sha256:4b9f8c9a7f6d4e2c1a8b7d6e5f4c3b2a19081726354433221100aabbccddeeff",
+  "columns": [
+    {
+      "columnKey": "dimension:ad-date",
+      "fieldId": "ad-date",
+      "kind": "dimension",
+      "name": "日期",
+      "role": "dimension",
+      "dataType": "date",
+      "granularity": "day",
+      "displayUnit": null,
+      "decimalPlaces": 0,
+      "fixed": "left",
+      "hasClickEvent": false
+    },
+    {
+      "columnKey": "metric:ad-cost",
+      "fieldId": "ad-cost",
+      "kind": "metric",
+      "name": "消耗",
+      "role": "metric",
+      "dataType": "decimal",
+      "granularity": null,
+      "displayUnit": "元",
+      "decimalPlaces": 2,
+      "fixed": "none",
+      "hasClickEvent": false
+    },
+    {
+      "columnKey": "metric:ad-register-ltv-n:7",
+      "fieldId": "ad-register-ltv-n",
+      "kind": "cohortMetric",
+      "name": "注册LTV7",
+      "role": "metric",
+      "dataType": "decimal",
+      "granularity": null,
+      "displayUnit": "元",
+      "decimalPlaces": 2,
+      "cohortDay": 7,
+      "cohortPopulation": "reg",
+      "fixed": "none",
+      "hasClickEvent": false
+    }
+  ],
+  "rows": [
+    {
+      "dimension:ad-date": "2026-11-01",
+      "metric:ad-cost": "12345.67",
+      "metric:ad-register-ltv-n:7": "8.21"
+    }
+  ],
+  "summary": {
+    "label": "合计（共 1 条）",
+    "rowCount": 1,
+    "values": {
+      "dimension:ad-date": "--",
+      "metric:ad-cost": "12345.67",
+      "metric:ad-register-ltv-n:7": "8.21"
+    }
+  },
+  "page": 1,
+  "pageSize": 20,
+  "total": 1,
+  "totalPages": 1,
+  "sort": [
+    {
+      "columnKey": "metric:ad-cost",
+      "direction": "desc"
+    }
+  ],
+  "applied": {
+    "dateRange": {
+      "start": "2026-11-01",
+      "end": "2026-11-01"
+    },
+    "filters": [
+      {
+        "fieldId": "ad-product",
+        "operator": "in",
+        "values": [],
+        "exclude": false,
+        "source": "request"
+      }
+    ],
+    "dimensions": [
+      {
+        "fieldId": "ad-date",
+        "granularity": "day"
+      }
+    ],
+    "metrics": [
+      {
+        "fieldId": "ad-cost"
+      },
+      {
+        "fieldId": "ad-register-ltv-n",
+        "cohortDays": [7]
+      }
+    ],
+    "calculation": {
+      "population": "reg",
+      "excludeLiveNatural": false,
+      "excludeAgencyChannel": true,
+      "rebateBasis": "after",
+      "grantBasis": "after",
+      "rdShareBasis": "after",
+      "wechatShareBasis": "before",
+      "iaaBasis": "exclude"
+    }
+  },
+  "permissions": {
+    "canView": true,
+    "canEditPreset": true,
+    "canExport": true,
+    "hasVisibleDimension": true,
+    "hasVisibleMetric": true
+  },
+  "state": {
+    "key": "ready",
+    "message": ""
+  },
+  "generatedAt": "2026-11-05T15:30:00+08:00"
+}

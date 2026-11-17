@@ -1,0 +1,108 @@
+{
+  "auditVersion": "0.1",
+  "format": "markdown",
+  "tier": "L3",
+  "document": "generic.md",
+  "apiDocHash": "sha256:bf50182c31351c639c25500eb5e3666dd0ed716b9829449fb3669766e2ba7ff7",
+  "summary": {
+    "endpoints": 1,
+    "fields": 6,
+    "lowConfidenceEndpoints": 1,
+    "blankDescriptions": 2,
+    "warnings": 11,
+    "errors": 0
+  },
+  "issues": [
+    {
+      "code": "BLANK_DESCRIPTION",
+      "severity": "warning",
+      "message": "Field description is empty",
+      "document": "generic.md",
+      "loc": "L13",
+      "endpointId": "EP-001",
+      "fieldPath": "response.list[]"
+    },
+    {
+      "code": "BLANK_DESCRIPTION",
+      "severity": "warning",
+      "message": "Field description is empty",
+      "document": "generic.md",
+      "loc": "L15",
+      "endpointId": "EP-001",
+      "fieldPath": "response.list[].title"
+    },
+    {
+      "code": "GENERIC_TABLE_FALLBACK",
+      "severity": "warning",
+      "message": "Generic export parsing is low confidence and requires manual review",
+      "document": "generic.md",
+      "loc": "L1"
+    },
+    {
+      "code": "LOW_CONFIDENCE_ENDPOINT",
+      "severity": "warning",
+      "message": "Endpoint requires manual source review",
+      "document": "generic.md",
+      "loc": "L1",
+      "endpointId": "EP-001"
+    },
+    {
+      "code": "MISSING_ITEMS",
+      "severity": "warning",
+      "message": "Array item schema is absent",
+      "document": "generic.md",
+      "loc": "L13",
+      "endpointId": "EP-001",
+      "fieldPath": "response.list"
+    },
+    {
+      "code": "UNKNOWN_NULLABILITY",
+      "severity": "warning",
+      "message": "Table does not explicitly declare nullability",
+      "document": "generic.md",
+      "loc": "L13",
+      "endpointId": "EP-001"
+    },
+    {
+      "code": "UNKNOWN_NULLABILITY",
+      "severity": "warning",
+      "message": "Table does not explicitly declare nullability",
+      "document": "generic.md",
+      "loc": "L14",
+      "endpointId": "EP-001"
+    },
+    {
+      "code": "UNKNOWN_NULLABILITY",
+      "severity": "warning",
+      "message": "Table does not explicitly declare nullability",
+      "document": "generic.md",
+      "loc": "L15",
+      "endpointId": "EP-001"
+    },
+    {
+      "code": "UNKNOWN_NULLABILITY",
+      "severity": "warning",
+      "message": "Table does not explicitly declare nullability",
+      "document": "generic.md",
+      "loc": "L16",
+      "endpointId": "EP-001"
+    },
+    {
+      "code": "UNKNOWN_NULLABILITY",
+      "severity": "warning",
+      "message": "Table does not explicitly declare nullability",
+      "document": "generic.md",
+      "loc": "L7",
+      "endpointId": "EP-001"
+    },
+    {
+      "code": "UNKNOWN_TYPE",
+      "severity": "warning",
+      "message": "Schema type is missing or unsupported; no type inferred from examples",
+      "document": "generic.md",
+      "loc": "L13",
+      "endpointId": "EP-001",
+      "fieldPath": "response.list"
+    }
+  ]
+}
