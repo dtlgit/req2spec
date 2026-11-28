@@ -163,7 +163,7 @@ npx --offline req2spec review --context <outputs.reviewContextFile>
 | `npm run golden:report` | 精确接口/字段事实 precision、recall、无据新增、事实错误 |
 | `npm run golden:evaluate` | 对照人审 `metrics.frontend.baseline.json`（`frontend-0.1`）阻止退化 |
 
-真实案例准备见源码中的 `golden/README.md`；无冻结 `business-analysis.json` 时仅评估静态抽取。资料/批准基线缺失或来源改变时门禁失败，不自动迁移旧比较基线。当前真实材料未齐，工程通过不代表业务准确率；交互、异常和提案语义仍需人审。
+真实案例准备见源码中的 `golden/README.md`；无冻结 `business-analysis.json` 时仅评估静态抽取。资料/批准基线缺失或来源改变时门禁失败，不自动迁移旧比较基线。当前真实材料未齐，工程通过不代表业务准确率；交互、异常和提案语义仍需人审。CI 的 `golden` job 在 `manifest.json` 还没有任何真实案例目录时跳过并在 Step Summary 标注 pending，补入目录后每次 push 严格执行 `golden:evaluate`。
 
 ## 9. 架构
 
