@@ -14,7 +14,8 @@ describe("project documentation ownership", () => {
     // Anti-bloat thresholds, not targets: AGENT.md carries the rules that used to live in skills/references,
     // so its budget is larger; both caps only stop the two carriers from absorbing further reference material.
     const limits = new Map([
-      ["AGENT.md", 13_000],
+      // Query-first/source-gap gates add blocking rules to the single spec carrier, not reference material.
+      ["AGENT.md", 14_500],
       ["README.md", 6_000],
     ]);
     for (const [name, limit] of limits) {

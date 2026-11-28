@@ -35,8 +35,9 @@ export const observationSchema = z.strictObject({
 });
 export type Observation = z.infer<typeof observationSchema>;
 
+// Body formats are deliberately limited to these four media types; `none` means a query-only request.
 export const requestFormatSchema = z.strictObject({
-  encoding: z.enum(["json", "urlencoded", "multipart", "text", "unknown", "none"]),
+  encoding: z.enum(["json", "urlencoded", "multipart", "xml", "unknown", "none"]),
   contentType: text.optional(),
   evidence: evidenceSchema,
 });
@@ -167,6 +168,27 @@ export const businessFieldSchema = observationSchema.extend({
 });
 export type BusinessField = z.infer<typeof businessFieldSchema>;
 
+// A settings/caliber panel whose options come from the server needs one request-free query.
+// The shape is declared here so the builder can keep it out of the report-query request contract.
+export const optionQuerySchema = z.strictObject({
+  name: text,
+  method: z.enum(HTTP_METHODS).default("GET"),
+  path: z.string().regex(/^\/[^?#\s]*$/),
+  resourceType: text.default("caliber"),
+  responseContainer: z.string().regex(/^[A-Za-z_][A-Za-z0-9_-]*$/).default("list"),
+  envelope: z.boolean().default(true),
+  groups: z.array(z.strictObject({
+    label: text,
+    scopeCode: text,
+    hasMore: z.boolean().default(false),
+    options: z.array(z.strictObject({
+      label: text,
+      value: text,
+    })).min(1).max(64),
+  })).min(1).max(64),
+}).describe("Request-free option query for a configuration panel. Group and option labels must match the current uiModel or the requirement's quoted evidence; values and scope codes are explicit design proposals, never inferred from the screenshot.");
+export type OptionQuery = z.infer<typeof optionQuerySchema>;
+
 export const businessAnalysisSchema = z.strictObject({
   prdHash: hash, demoHash: hash.optional(),
   requirements: z.array(z.strictObject({
@@ -178,10 +200,12 @@ export const businessAnalysisSchema = z.strictObject({
       page: text, trigger: text, outcome: text,
       preconditions: z.array(text).default([]), failures: z.array(text).default([]),
     }).optional().describe("Evidence-bound frontend purpose and interaction, not a claimed Demo event or confirmed call chain. Include only source-supported behavior."),
+    optionQuery: optionQuerySchema.optional().describe("Use for a settings/caliber panel that renders server-provided options. It models one GET with no request parameters and a response list of {query_name, resource_type, options[], has_more}. Do not add request fields or report-query parameters to this requirement; the apply action's report query is a separate requirement and needs result-area evidence."),
     dataNeeds: z.array(z.strictObject({
       id: text, label: text, direction: z.enum(["request", "response"]),
       fieldPaths: z.array(observationSchema.shape.path).default([]),
       evidence: evidenceSchema,
+      sourceGap: text.optional().describe("Set only when the source does not show this data, for example only a filter panel was captured and the result area is absent. Empty fieldPaths with sourceGap records an explicit source gap instead of forcing invented fields; strict publication remains blocked until the gap is resolved."),
     })).max(1000).optional().describe("Evidence-bound UI data obligations mapped to full field paths, with $item for array items. For dynamic tables cover headers, unique column keys, formatting and row/summary/sort correspondence, not just rows. Empty fieldPaths explicitly records a missing design. Audited against the final contract; this is not a recall guarantee."),
     fields: z.array(businessFieldSchema).default([]).describe("Full nested request/response fields and examples. Existing names need literal evidence; new English technical names need design.sourceLabel/reason and remain proposals. Include objects, $item and every child field; examples alone do not model nested parameters for backend alignment. Check dynamic headers/column identity, row/summary/sort keys, units/precision, paging, applied settings, permissions and states where supported. No invented usage."),
   })).max(1000),

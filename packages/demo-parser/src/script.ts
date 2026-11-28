@@ -303,12 +303,13 @@ function requestFormat(body: Node | undefined, config: Node | undefined, call: N
     const receiver = staticExpression(expression.getExpression());
     if (expression.getName() === "toString" && receiver && Node.isNewExpression(receiver)
       && receiver.getExpression().getText() === "URLSearchParams") encoding = "urlencoded";
-  } else if (literal(value) !== undefined) encoding = "text";
+  } else if (literal(value) !== undefined) encoding = "unknown";
   if (encoding === "unknown" && contentType) {
     const media = contentType.split(";")[0]!.trim().toLowerCase();
     encoding = media === "application/json" || media.endsWith("+json") ? "json"
       : media === "application/x-www-form-urlencoded" ? "urlencoded"
-        : media === "multipart/form-data" ? "multipart" : media.startsWith("text/") ? "text" : "unknown";
+        : media === "multipart/form-data" ? "multipart"
+          : media === "text/xml" ? "xml" : "unknown";
   }
   return { encoding, ...(contentType ? { contentType } : {}), evidence: header?.evidence ?? evidence(body ?? call, context) };
 }

@@ -209,9 +209,9 @@ export async function analyzeDemoSnapshot({ files, hash, inventory = [] }: Pick<
       result.requests.push({ key: `${form.method} ${form.action}`, name: `HTML form ${form.action}`,
         method: form.method as "GET" | "POST", path: form.action, file, screen, inputScopes: [form.scope], responseScopes: [],
         requestFormat: { encoding: form.method === "GET" ? "none" : form.enctype === "multipart/form-data" ? "multipart"
-          : form.enctype === "text/plain" ? "text" : "urlencoded",
-          ...(form.method === "POST" ? { contentType: ["multipart/form-data", "text/plain"].includes(form.enctype)
-            ? form.enctype : "application/x-www-form-urlencoded" } : {}),
+          : form.enctype === "text/plain" ? "unknown" : "urlencoded",
+          ...(form.method === "POST" ? { contentType: form.enctype === "multipart/form-data" ? form.enctype
+            : form.enctype === "text/plain" ? "text/plain" : "application/x-www-form-urlencoded" } : {}),
           evidence: { type: "demo", file, loc: lineLoc(form.line), snippet: files.get(file)!.split(/\r?\n/)[form.line - 1]!.trim() } },
         evidence: { type: "demo", file, loc: lineLoc(form.line), snippet: files.get(file)!.split(/\r?\n/)[form.line - 1]!.trim() } });
     }

@@ -2,7 +2,7 @@
 
 ## 文档说明
 
-> 依据：{需求材料；有实现证据时一并注明}。建议和待确认项不代表已发布接口，示例仅表达字段结构。
+> 依据：{需求材料；有实现证据时一并注明}。方法、路径、字段名与示例均为候选，需后端确认；同一说明只写一次。
 > 核查：{仅在提供 coverage 时简要列出待归属、候选、不支持文件与来源问题数量，完整记录见分析文件 coverage.json。}
 > 分析质量：{draft / needs-review / checks-passed；阻塞及警告数量，完整记录见 analysis-quality.json。检查通过不代表业务准确率或人工批准。}
 
@@ -44,7 +44,7 @@
 
 **接口路径**：{path}（占位提案，待后端确认）
 
-**请求格式**：URL 查询参数（query）；请求体格式未明确。POST 等有请求体的接口按来源注明 JSON / application/json、表单 / application/x-www-form-urlencoded、multipart/form-data 或文本；无依据或存在不同声明时明确待确认。
+**请求格式**：URL 查询参数（query）；请求体格式未明确。有请求体时只允许 `application/json`、`application/x-www-form-urlencoded`、`multipart/form-data`、`text/xml` 四种；无依据或存在不同声明时明确待确认。
 
 **业务依据**
 
@@ -57,6 +57,8 @@
 - {Demo路径:行号} · 菜单1产品选择框
 
 **请求参数**
+
+{设置/口径/选项面板的选项查询写“**请求参数**：无”，不生成请求示例；不要把报表重查的选择值写进该请求。}
 
 | 参数 | 类型 | 必填 | 说明 | 约束 / 状态 | 来源 / 使用位置 |
 |---|---|---|---|---|---|
@@ -84,6 +86,8 @@ GET /{path}?account_id=A001
 
 **响应参数**
 
+{选项查询响应按 `data.list[]` 展示：`query_name`、`resource_type`、`options[].value|label`、`options[].meta.scope_code`、`has_more`；外层统一 `{ code, message, data }`。分组与选项文案来自需求，取值与 scope_code 是候选设计，只在表下声明一次，不逐字段写“待确认”。}
+
 | 参数 | 类型 | 必返 | 说明 | 约束 / 状态 | 来源 / 使用位置 |
 |---|---|---|---|---|---|
 | products[].product_id | string | 是 | 产品ID | {可空、枚举等有证据的约束} | {来源；Demo使用位置} |
@@ -102,7 +106,7 @@ GET /{path}?account_id=A001
 }
 ```
 
-示例仅使用有依据的字段；未知类型用 null 占位并注明。无已识别参数不等于接口无参数。未知响应包裹不补造 code、msg 或 data。
+示例仅使用有依据的字段；未知类型用 null 占位并注明。无已识别参数不等于接口无参数。统一结构：响应为 `{ code, message, data }`，业务字段在 `data`；请求体与 `data` 同构。RESTful：路径用资源名，动作由 HTTP 方法表达。
 
 **需求说明**
 

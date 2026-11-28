@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { type BusinessAnalysis } from "../packages/analysis-core/src/index.js";
 import { parsePrd } from "../packages/prd-parser/src/index.js";
-import { buildAnalysisQuality, buildContract, buildCoverage } from "../packages/contract-builder/src/index.js";
+import { buildAnalysisQuality, buildContract, buildCoverage, buildFieldAudit, renderContractMd } from "../packages/contract-builder/src/index.js";
 import { runWorkflow } from "../packages/workflow-core/src/index.js";
 import { toolRegistry } from "../packages/mcp-server/src/tools/registry.js";
 
@@ -40,6 +40,25 @@ function input() {
 function audit(value = input()) {
   const contract = buildContract(value), { coverage } = buildCoverage({ ...value, contract });
   return { contract, coverage, quality: buildAnalysisQuality({ ...value, contract, coverage }) };
+}
+
+const visualText = `[IMAGE sha256:${"a".repeat(64)} 区域 12,10,80,16]
+原文：数据范围
+不确定：无
+
+[IMAGE sha256:${"a".repeat(64)} 区域 12,44,120,20]
+原文：☑剔除代投渠道
+不确定：无
+
+[IMAGE sha256:${"a".repeat(64)} 区域 340,376,130,34]
+原文：取消　应用
+不确定：无`;
+
+function visualInput() {
+  const prd = parsePrd(visualText, "截图转写.md");
+  const [scope, buttons] = prd.sections;
+  // Consecutive image regions merge into one section, so the checkbox label shares the first section quote.
+  return { project: "数据分析", prd, scope: scope!, checkbox: scope!, buttons: buttons! };
 }
 
 describe("independent analysis quality checks", () => {
@@ -162,5 +181,92 @@ describe("independent analysis quality checks", () => {
       }
       await rm(resolved, { recursive: true, force: true });
     }
+  });
+});
+
+describe("query-first and source-gap gates", () => {
+  it("blocks a write endpoint derived only from an apply button", () => {
+    const value = visualInput();
+    const businessAnalysis: BusinessAnalysis = { prdHash: value.prd.hash, requirements: [{
+      id: "save", name: "保存数据口径", operation: "update", disposition: "api", reason: "点击应用保存",
+      targets: value.prd.sections.map(section => section.id), evidence: value.prd.sections.map(section => section.evidence),
+      frontend: { page: "数据口径弹窗", trigger: "点击应用", outcome: "保存口径", preconditions: [], failures: [] },
+      dataNeeds: [{ id: "submit", label: "提交口径", direction: "request",
+        fieldPaths: [["dataScope"], ["dataScope", "excludeAgencyChannel"]], evidence: value.scope.evidence }],
+      fields: [
+        { scope: "business:save", path: ["dataScope"], type: "object", required: null, nullable: false, enum: [],
+          desc: "数据范围分组", role: "submit", source: "prd", evidence: value.scope.evidence, confidence: 0.6,
+          usage: [], direction: "request", design: { sourceLabel: "数据范围", reason: "分组标题" } },
+        { scope: "business:save", path: ["dataScope", "excludeAgencyChannel"], type: "boolean", required: null, nullable: false,
+          enum: [], desc: "剔除代投渠道", role: "submit", source: "prd", evidence: value.checkbox.evidence, confidence: 0.6,
+          usage: [], direction: "request", design: { sourceLabel: "剔除代投渠道", reason: "复选框文案" } },
+      ],
+    }] };
+    const build = { project: value.project, prd: value.prd, businessAnalysis };
+    const contract = buildContract(build), { coverage } = buildCoverage({ ...build, contract });
+    const quality = buildAnalysisQuality({ ...build, contract, coverage });
+    expect(contract.endpoints).toHaveLength(1);
+    expect(contract.endpoints[0]!.method).toBe("PATCH");
+    expect(quality.issues).toContainEqual(expect.objectContaining({
+      code: "WRITE_WITHOUT_PERSISTENCE_EVIDENCE", severity: "blocking", endpointId: contract.endpoints[0]!.id,
+    }));
+  });
+
+  it("blocks a query that claims saved-config echo without source evidence", () => {
+    const value = visualInput();
+    const businessAnalysis: BusinessAnalysis = { prdHash: value.prd.hash, requirements: [{
+      id: "echo", name: "打开弹窗时回显已保存口径", operation: "read", disposition: "api", reason: "回显配置",
+      targets: value.prd.sections.map(section => section.id), evidence: value.prd.sections.map(section => section.evidence),
+      frontend: { page: "数据口径弹窗", trigger: "打开弹窗", outcome: "回显口径", preconditions: [], failures: [] },
+      dataNeeds: [{ id: "show", label: "回显口径", direction: "response",
+        fieldPaths: [["dataScope"], ["dataScope", "excludeAgencyChannel"]], evidence: value.scope.evidence }],
+      fields: [
+        { scope: "business:echo", path: ["dataScope"], type: "object", required: null, nullable: false, enum: [],
+          desc: "数据范围分组", role: "display", source: "prd", evidence: value.scope.evidence, confidence: 0.6,
+          usage: [], direction: "response", design: { sourceLabel: "数据范围", reason: "分组标题" } },
+        { scope: "business:echo", path: ["dataScope", "excludeAgencyChannel"], type: "boolean", required: null, nullable: false,
+          enum: [], desc: "剔除代投渠道", role: "display", source: "prd", evidence: value.checkbox.evidence, confidence: 0.6,
+          usage: [], direction: "response", design: { sourceLabel: "剔除代投渠道", reason: "复选框文案" } },
+      ],
+    }] };
+    const build = { project: value.project, prd: value.prd, businessAnalysis };
+    const contract = buildContract(build), { coverage } = buildCoverage({ ...build, contract });
+    const quality = buildAnalysisQuality({ ...build, contract, coverage });
+    expect(quality.issues).toContainEqual(expect.objectContaining({
+      code: "QUERY_CONTRACT_NOT_MODELED", severity: "blocking", endpointId: contract.endpoints[0]!.id,
+    }));
+  });
+
+  it("records an unobserved query response as a source gap instead of inventing fields", () => {
+    const value = visualInput();
+    const businessAnalysis: BusinessAnalysis = { prdHash: value.prd.hash, requirements: [{
+      id: "query", name: "查询数据口径报表", operation: "read", disposition: "api", reason: "按口径查询报表",
+      targets: value.prd.sections.map(section => section.id), evidence: value.prd.sections.map(section => section.evidence),
+      frontend: { page: "数据口径弹窗", trigger: "点击应用", outcome: "按新口径展示报表数据", preconditions: [], failures: [] },
+      dataNeeds: [
+        { id: "filters", label: "口径筛选", direction: "request",
+          fieldPaths: [["dataScope"], ["dataScope", "excludeAgencyChannel"]], evidence: value.scope.evidence },
+        { id: "result", label: "报表结果", direction: "response", fieldPaths: [],
+          sourceGap: "截图只展示口径筛选项，未展示报表结果区", evidence: value.buttons.evidence },
+      ],
+      fields: [
+        { scope: "business:query", path: ["dataScope"], type: "object", required: null, nullable: false, enum: [],
+          desc: "数据范围分组", role: "filter", source: "prd", evidence: value.scope.evidence, confidence: 0.6,
+          usage: [], direction: "request", design: { sourceLabel: "数据范围", reason: "分组标题" } },
+        { scope: "business:query", path: ["dataScope", "excludeAgencyChannel"], type: "boolean", required: null, nullable: false,
+          enum: [], desc: "剔除代投渠道", role: "filter", source: "prd", evidence: value.checkbox.evidence, confidence: 0.6,
+          usage: [], direction: "request", design: { sourceLabel: "剔除代投渠道", reason: "复选框文案" } },
+      ],
+    }] };
+    const build = { project: value.project, prd: value.prd, businessAnalysis };
+    const contract = buildContract(build), { coverage } = buildCoverage({ ...build, contract });
+    const quality = buildAnalysisQuality({ ...build, contract, coverage });
+    expect(buildFieldAudit(contract).summary).toMatchObject({ dataNeeds: 2, modeled: 1, sourceGap: 1 });
+    expect(quality.issues).toContainEqual(expect.objectContaining({ code: "SOURCE_GAP_UNRESOLVED", severity: "blocking" }));
+    expect(quality.issues.map(issue => issue.code)).not.toContain("QUERY_CONTRACT_NOT_MODELED");
+    expect(quality.status).toBe("needs-review");
+    const markdown = renderContractMd({ contract, coverage, quality });
+    expect(markdown).toContain("| 未获取 |");
+    expect(markdown).toContain("来源缺口：截图只展示口径筛选项");
   });
 });

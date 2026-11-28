@@ -243,9 +243,9 @@ request({ url: "/create-product", method: "POST", params: filters, data: JSON.st
     expect(markdown).not.toContain("application/json（待后端确认）");
   });
   it.each([
-    ["", "表单键值编码，Content-Type: application/x-www-form-urlencoded"],
+    ["", "表单请求体，Content-Type: application/x-www-form-urlencoded"],
     ['enctype="multipart/form-data"', "multipart 表单（文件及普通字段），Content-Type: multipart/form-data"],
-    ['enctype="text/plain"', "文本请求体，Content-Type: text/plain"],
+    ['enctype="text/plain"', "请求体格式不在支持范围（仅 JSON、表单、multipart、text/xml），Content-Type: text/plain"],
   ])("reads native HTML form encoding %s", async (attribute, expected) => {
     const demo = await inlineDemo(`<form action="/create-product" method="POST" ${attribute}>
 <input name="name" required></form>`, "menu.html");
@@ -257,10 +257,10 @@ request({ url: "/create-product", method: "POST", params: filters, data: JSON.st
   });
   it.each([
     ['JSON.stringify({ name: "A" })', "JSON 请求体"],
-    ['new URLSearchParams({ name: "A" })', "表单键值编码"],
-    ['new URLSearchParams({ name: "A" }).toString()', "表单键值编码"],
+    ['new URLSearchParams({ name: "A" })', "表单请求体"],
+    ['new URLSearchParams({ name: "A" }).toString()', "表单请求体"],
     ['new FormData()', "multipart 表单（文件及普通字段）"],
-    ['"plain body"', "文本请求体"],
+    ['"plain body"', "请求体编码待确认"],
   ])("recognizes explicit serializer %s without inventing a Content-Type", async (body, expected) => {
     const demo = await inlineDemo(`<script setup>
 const data = ${body};

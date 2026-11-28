@@ -2059,7 +2059,8 @@
                   "modeled",
                   "missing",
                   "ambiguous",
-                  "incomplete"
+                  "incomplete",
+                  "source-gap"
                 ]
               },
               "reason": {
@@ -2262,6 +2263,11 @@
               "minimum": 0,
               "maximum": 9007199254740991
             },
+            "sourceGap": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
             "structureIssues": {
               "type": "integer",
               "minimum": 0,
@@ -2287,6 +2293,7 @@
             "missing",
             "ambiguous",
             "incomplete",
+            "sourceGap",
             "structureIssues",
             "undeclaredRequirements",
             "conclusion"
@@ -2341,6 +2348,11 @@
                   "FIELD_NOT_MODELED",
                   "FIELD_FACT_UNCONFIRMED",
                   "SOURCE_LIMITATION",
+                  "WRITE_WITHOUT_PERSISTENCE_EVIDENCE",
+                  "QUERY_CONTRACT_NOT_MODELED",
+                  "OPTION_QUERY_NOT_MODELED",
+                  "SOURCE_GAP_UNRESOLVED",
+                  "RESTFUL_STYLE_DRIFT",
                   "NAMING_CONVENTION_DRIFT",
                   "EVIDENCE_RANGE_LOOSE",
                   "IMAGE_TRANSCRIPT_UNVERIFIED",

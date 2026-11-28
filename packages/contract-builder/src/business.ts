@@ -66,6 +66,7 @@ export function validateBusinessAnalysis(input: BusinessAnalysis | undefined, pr
     ...(demo?.requests ?? []).map(item => item.key), ...(demo?.interactions ?? []).map(item => item.id)]);
   const ids = new Set<string>();
   const dispositions = new Map<string, string>();
+  const optionPaths = new Set<string>();
   // Collect instead of throwing on the first problem: one round trip should expose every fixable issue.
   const problems: string[] = [];
   const report = (id: string, message: string, detail?: string) =>
@@ -75,6 +76,47 @@ export function validateBusinessAnalysis(input: BusinessAnalysis | undefined, pr
     ids.add(requirement.id);
     if (requirement.disposition === "api" && !requirement.operation) {
       report(requirement.id, "API business requirements require an evidenced operation; otherwise use pending");
+    }
+    if (requirement.optionQuery) {
+      const option = requirement.optionQuery;
+      const quotes = requirement.evidence.map(evidence => evidence.type === "prd" ? evidence.quote
+        : evidence.type === "demo" ? evidence.snippet ?? ""
+        : evidence.type === "image" ? evidence.quote : "").join("\n");
+      if (requirement.disposition !== "api" || requirement.operation !== "read") {
+        report(requirement.id, "optionQuery models a request-free read; mark the requirement api/read");
+      }
+      if (requirement.fields.length) {
+        report(requirement.id, "optionQuery already generates the response fields; remove fields to avoid a second, conflicting shape");
+      }
+      if ((requirement.dataNeeds ?? []).some(need => need.direction === "request")) {
+        report(requirement.id, "optionQuery has no request parameters; move report-query request parameters to a separate requirement");
+      }
+      if ((requirement.dataNeeds ?? []).some(need => Boolean(need.sourceGap?.trim()))) {
+        report(requirement.id, "optionQuery describes the option panel; move report-result source gaps to a separate requirement");
+      }
+      if (optionPaths.has(option.path)) {
+        report(requirement.id, `optionQuery path "${option.path}" is declared by more than one requirement`);
+      }
+      optionPaths.add(option.path);
+      for (const group of option.groups) {
+        const uiGroup = prd.uiModel?.groups.find(item => item.label.trim() === group.label.trim());
+        if (!uiGroup && !quotes.includes(group.label)) {
+          report(requirement.id, `optionQuery group "${group.label}" does not occur in the current uiModel or quoted evidence`);
+        }
+        for (const optionValue of group.options) {
+          const knownOption = uiGroup?.options.some(item => item.label.trim() === optionValue.label.trim())
+            || quotes.includes(optionValue.label);
+          if (!knownOption) {
+            report(requirement.id, `optionQuery option "${optionValue.label}" under "${group.label}" does not occur in the current uiModel or quoted evidence`);
+          }
+        }
+      }
+      // A panel option query must return every visible choice group, not an arbitrary subset.
+      for (const uiGroup of prd.uiModel?.groups.filter(item => item.control !== "text" && item.options.length) ?? []) {
+        if (!option.groups.some(group => group.label.trim() === uiGroup.label.trim())) {
+          report(requirement.id, `optionQuery is missing uiModel group "${uiGroup.label}"; a panel query must return every visible option group`);
+        }
+      }
     }
     if (requirement.disposition !== "api" && (requirement.fields.length || requirement.dataNeeds?.length)) {
       report(requirement.id, "Non-API requirements cannot inject contract fields",

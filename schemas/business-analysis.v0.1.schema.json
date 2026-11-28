@@ -259,6 +259,109 @@
             ],
             "additionalProperties": false
           },
+          "optionQuery": {
+            "description": "Use for a settings/caliber panel that renders server-provided options. It models one GET with no request parameters and a response list of {query_name, resource_type, options[], has_more}. Do not add request fields or report-query parameters to this requirement; the apply action's report query is a separate requirement and needs result-area evidence.",
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "default": "GET",
+                "type": "string",
+                "enum": [
+                  "GET",
+                  "POST",
+                  "PUT",
+                  "PATCH",
+                  "DELETE",
+                  "HEAD",
+                  "OPTIONS"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^\\/[^?#\\s]*$"
+              },
+              "resourceType": {
+                "default": "caliber",
+                "type": "string",
+                "minLength": 1
+              },
+              "responseContainer": {
+                "default": "list",
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+              },
+              "envelope": {
+                "default": true,
+                "type": "boolean"
+              },
+              "groups": {
+                "minItems": 1,
+                "maxItems": 64,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "scopeCode": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "hasMore": {
+                      "default": false,
+                      "type": "boolean"
+                    },
+                    "options": {
+                      "minItems": 1,
+                      "maxItems": 64,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "value": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "scopeCode",
+                    "hasMore",
+                    "options"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "name",
+              "method",
+              "path",
+              "resourceType",
+              "responseContainer",
+              "envelope",
+              "groups"
+            ],
+            "additionalProperties": false
+          },
           "dataNeeds": {
             "description": "Evidence-bound UI data obligations mapped to full field paths, with $item for array items. For dynamic tables cover headers, unique column keys, formatting and row/summary/sort correspondence, not just rows. Empty fieldPaths explicitly records a missing design. Audited against the final contract; this is not a recall guarantee.",
             "maxItems": 1000,
@@ -445,6 +548,11 @@
                       "additionalProperties": false
                     }
                   ]
+                },
+                "sourceGap": {
+                  "description": "Set only when the source does not show this data, for example only a filter panel was captured and the result area is absent. Empty fieldPaths with sourceGap records an explicit source gap instead of forcing invented fields; strict publication remains blocked until the gap is resolved.",
+                  "type": "string",
+                  "minLength": 1
                 }
               },
               "required": [

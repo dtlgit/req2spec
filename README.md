@@ -58,7 +58,7 @@ node node_modules/req2spec/release/cli.mjs --offline --transport http --port 300
 | `outputDirectory` | 功能目录的父根，建议绝对路径 |
 
 - 不要求 Demo、字段表或接口路径；缺什么只记来源限制，不反复声明。图片只登记，由 Agent 转写后与文本同等分析。
-- `prd.uiModel` 抽取控件组：`label`、`control`、`options[].selected`、`optionCount`、`container/page` 与逐行证据；它是渲染依据，不是接口结论。
+- `prd.uiModel` 抽取控件组：`label`、`control`、`options[].selected`、`optionCount`、`container/page` 与逐行证据；它是渲染依据，不是接口结论。选项由服务端下发时用 `businessAnalysis.requirements[].optionQuery` 声明选项查询，请求为无，响应为 `list[]` 分组选项；选择值属于另一个报表查询。
 - 每份文本最多 2 MiB；Office 原文件 16 MiB、解压 32 MiB。Office 仅本地，不执行宏/OCR；旧 `.doc/.xls`、PDF 先导出文本。
 - 图片只作证据：工具只登记 PNG/JPEG/WebP（单张 8 MiB、合计 24 MiB、最多 8 张）并返回 `imageRef`，不识别内容。先提交图片与文本取得 `imageRef`，再在同一 `ingest_prd` 提交图片与 `transcript`（`imageRef` 等于 `hash`）。转写属二手来源，覆盖最高 `candidate`，见 [AGENT.md](./AGENT.md#统一输入与证据等级)。
 - Demo 最多 500 文件/16 MiB，不接受符号链接。支持 Vue3 SFC、JS/TS 类型/mock、路由/常见请求、静态 HTML 表单/绑定；不承诺 Vue2、React/TSX、bundle、运行时求值或任意动态调用图，限制保留未知项。
@@ -69,7 +69,7 @@ node node_modules/req2spec/release/cli.mjs --offline --transport http --port 300
 
 让 Agent 按 AGENT.md 阅读、补充 `businessAnalysis` 并解决阻塞，再以 `qualityMode: "strict"` 发布；工具不隐式调用模型，直接运行只得到静态候选。
 
-先读 `read_analysis` 的 `digest`：一次给出来源、`uiModel`、章节、场景、需求、字段与阻塞；再按 `focus` 取逐字证据。`shape=collection` 的面板按一个查询回显加一个保存建模，按返回值渲染，不逐控件造接口。
+先读 `read_analysis` 的 `digest`：一次给出来源、`uiModel`、章节、场景、需求、字段与阻塞；再按 `focus` 取逐字证据。`shape=collection` 的设置/口径面板按一个无请求参数的选项查询建模（`optionQuery`，响应统一 `{code,message,data}`，业务在 `data.list`）；有结果区的筛选面板才把选择组作为报表查询参数。
 
 最小 `run_pipeline` 输入（默认保存未验证草稿）：
 

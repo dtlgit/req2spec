@@ -232,6 +232,20 @@ function closeDialog() { visible.value = false; }
     }
   });
 
+  it("applies an explicitly declared unified response structure to every endpoint", async () => {
+    const prd = parsePrd('## 查询账户\n### 响应参数\n```json\n{"account_id":"A001"}\n```');
+    const contract = buildContract({ project: "账户", prd,
+      conventions: { namingStyle: "snake_case", envelope: { code: "int", message: "string", data: "object" },
+        pagination: {}, auth: "待确认", timeFormat: "待确认" } });
+    const endpoint = contract.endpoints[0]!;
+    expect(endpoint.response.envelope).toBe(true);
+    expect(endpoint.response.fields.map(field => field.name)).toEqual(["code", "message", "data"]);
+    const markdown = renderContractMd({ contract });
+    expect(markdown).toContain("统一结构：响应为 { code, message, data }");
+    const examples = [...markdown.matchAll(/```json\n([\s\S]*?)\n```/g)].map(match => JSON.parse(match[1]!));
+    expect(examples).toContainEqual({ code: 0, message: "success", data: { account_id: "A001" } });
+  });
+
   it("renders the same structure and content for repeated identical source inputs", async () => {
     const prd = parsePrd("## 查询账户\n### 响应参数\n```json\n{\"rows\":[{\"accountId\":\"A001\"}],\"total\":1}\n```");
     const demo = await sources();

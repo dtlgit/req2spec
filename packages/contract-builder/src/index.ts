@@ -3,7 +3,7 @@ import { z } from "zod";
 import { contractSchema, contractStructureSchema, type Contract, type Field } from "@req2spec/schema";
 import {
   AnalysisError, businessAnalysisSchema, demoAnalysisSchema, inferOperation, interactionSchema, operationLabels, prdAnalysisSchema, requestFormatSchema, unique,
-  type BusinessField, type Observation, type Operation, type PrdAnalysis, type RequestFormat, type RequestHint,
+  type BusinessAnalysis, type BusinessField, type Observation, type Operation, type PrdAnalysis, type RequestFormat, type RequestHint,
 } from "@req2spec/analysis-core";
 import { businessScope, validateBusinessAnalysis } from "./business.js";
 import { apiInventorySchema, buildCoverage, coverageSchema } from "./coverage.js";
@@ -15,7 +15,7 @@ export { buildAnalysisQuality, analysisQualitySchema } from "./quality.js";
 export { buildImageAudit, validateImageEvidence } from "./image-evidence.js";
 
 // Bump when contract building or markdown rendering changes, so cached documents cannot be reused.
-export const CONTRACT_BUILDER_VERSION = "builder-2";
+export const CONTRACT_BUILDER_VERSION = "builder-4";
 export const buildInputSchema = z.strictObject({
   project: z.string().trim().min(1),
   prd: prdAnalysisSchema,
@@ -26,7 +26,7 @@ export const buildInputSchema = z.strictObject({
 });
 export type BuildInput = z.infer<typeof buildInputSchema>;
 const defaults: Contract["conventions"] = {
-  namingStyle: "snake_case", envelope: { code: "int", msg: "string", data: "object" },
+  namingStyle: "snake_case", envelope: {},
   pagination: { page: "int", page_size: "int", total: "int", list: "array" },
   auth: "待确认", timeFormat: "待确认",
 };
@@ -44,6 +44,26 @@ export function normalizeName(name: string, style: Contract["conventions"]["nami
 const canonical = (path: string[]) => path.map(name => normalizeName(name, "snake_case")).join(".");
 const uniqueObjects = <T>(values: T[]) => [...new Map(values.map(value => [JSON.stringify(value), value])).values()];
 
+// One envelope shape for every endpoint that opts into the unified convention.
+function wrapResponseFields(fields: Field[], declaration: Record<string, string>, evidence: Observation["evidence"]): Field[] {
+  const dataKey = "data" in declaration ? "data" : Object.keys(declaration).find(key => declaration[key] === "object") ?? "data";
+  const envelope = (name: string, type: Field["type"], children?: Field[]): Field => ({
+    name, type, required: true, nullable: false, enum: [], desc: name === dataKey ? "业务数据" : `统一响应字段 ${name}`,
+    ...(type === "object" ? { children: children ?? [] } : {}),
+    ...(type === "int" || type === "number" ? { example: 0 } : type === "boolean" ? { example: true }
+      : type === "string" ? { example: name === "code" ? "0" : "success" } : {}),
+    role: "display", usedAt: [], source: "convention", evidence, confidence: 0.65,
+    extensions: { "x-unified-envelope": true },
+  } as Field);
+  return [
+    ...Object.entries(declaration).filter(([name]) => name !== dataKey)
+      .map(([name, type]) => envelope(name, type as Field["type"])),
+    envelope(dataKey, "object", fields),
+  ];
+}
+
+type OptionQuery = NonNullable<NonNullable<BusinessAnalysis["requirements"][number]["optionQuery"]>>;
+type Need = NonNullable<PrdAnalysis["needs"]>[number] & { optionQuery?: OptionQuery; optionRequirementId?: string };
 interface Group {
   hint: RequestHint;
   proposed: boolean;
@@ -51,7 +71,7 @@ interface Group {
   assumptions: string[];
   questions: string[];
   formats: RequestFormat[];
-  need?: NonNullable<PrdAnalysis["needs"]>[number];
+  need?: Need;
   sourceKeys: string[];
   prdOnly?: boolean;
 }
@@ -69,10 +89,23 @@ export function buildContract(input: BuildInput): Contract {
   const unresolvedRequired = new Map<Group, Set<string>>();
   const interactionIds = new Set([...(demo.interactions ?? []).map(item => item.id),
     ...prd.sections.map(item => item.id), ...(prd.frontendScenarios ?? []).map(item => item.id)]);
-  const needs = [...(prd.needs ?? []), ...(business?.requirements ?? []).filter(item => item.disposition === "api"
+  const optionQueries = new Map<string, { query: OptionQuery; requirementId: string }>();
+  for (const requirement of business?.requirements ?? []) {
+    if (!requirement.optionQuery) continue;
+    optionQueries.set(`business:${requirement.id}`, { query: requirement.optionQuery, requirementId: requirement.id });
+    const scope = businessScope(requirement, prd, parsed.demo);
+    if (scope !== `business:${requirement.id}`) {
+      optionQueries.set(scope, { query: requirement.optionQuery, requirementId: requirement.id });
+    }
+  }
+  const needs: Need[] = [...(prd.needs ?? []).map(need => {
+    const found = optionQueries.get(need.key);
+    return found ? { ...need, optionQuery: found.query, optionRequirementId: found.requirementId } : need;
+  }), ...(business?.requirements ?? []).filter(item => item.disposition === "api"
     && businessScope(item, prd, parsed.demo) === `business:${item.id}` &&
     (!item.targets.length || item.targets.every(key => interactionIds.has(key))))
     .map(item => ({ key: `business:${item.id}`, name: item.name, operation: item.operation!, evidence: item.evidence[0]!,
+      ...(item.optionQuery ? { optionQuery: item.optionQuery, optionRequirementId: item.id } : {}),
       ...(item.frontend ? { context: { page: item.frontend.page, label: item.name }, trigger: item.frontend.trigger } : {}) }))];
   const prdFields: BusinessField[] = [...prd.fields, ...(business?.requirements ?? []).filter(item => item.disposition === "api")
     .flatMap(item => item.fields.map(field => ({ ...field, scope: businessScope(item, prd, parsed.demo) })))];
@@ -139,18 +172,20 @@ export function buildContract(input: BuildInput): Contract {
     }
     const stem = file.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9/_-]/g, "_");
     // A semantic API boundary spans components; ambiguous explicit calls remain separate.
-    const route = need && sharedNeed ? `/__proposal/prd/${encodeURIComponent(need.key)}`
-      : `/__proposal/${stem}/${operation ?? "submit"}/${encodeURIComponent(scope)}`;
-    const method = operation === "read" ? "GET" : operation === "delete" ? "DELETE" : operation === "update" ? "PATCH" : "POST";
+    const route = need?.optionQuery?.path ?? (need && sharedNeed ? `/__proposal/prd/${encodeURIComponent(need.key)}`
+      : `/__proposal/${stem}/${operation ?? "submit"}/${encodeURIComponent(scope)}`);
+    const method = need?.optionQuery?.method ?? (operation === "read" ? "GET" : operation === "delete" ? "DELETE" : operation === "update" ? "PATCH" : "POST");
     const label = original.context?.label ?? original.context?.container;
-    const name = need?.name ?? (operation === "read" && direction === "response" && original.context?.control === "选择框"
+    const name = need?.optionQuery?.name ?? need?.name ?? (operation === "read" && direction === "response" && original.context?.control === "选择框"
       ? `查询${label ?? original.scope}筛选项`
       : `${operation ? operationLabels[operation] : "提交"}${label ?? original.usage[0]!.screen}${operation === "read" ? "数据" : ""}（业务名称待确认）`);
     const target = group({ key: `${method} ${route}`, name, method, path: route, file,
       screen: original.usage[0]!.screen, inputScopes: [], responseScopes: [], evidence: need?.evidence ?? original.evidence,
       ...(operation ? { operation } : {}) }, true);
     if (need) target.need = need;
-    target.assumptions.push(`按${need ? ` PRD 业务需求“${need.name}”` : "前端控件用途"}整理接口；路径 ${route} 仅为占位提案，需后端确认。`);
+    target.assumptions.push(need?.optionQuery
+      ? `按业务需求“${need.name}”整理无请求参数的选项查询；路径与字段名为候选，需后端确认。`
+      : `按${need ? ` PRD 业务需求“${need.name}”` : "前端控件用途"}整理接口；路径 ${route} 仅为占位提案，需后端确认。`);
     return target;
   }
   function group(hint: RequestHint, proposed = false) {
@@ -276,6 +311,50 @@ export function buildContract(input: BuildInput): Contract {
     if (targets.length === 1) targets[0]!.sourceKeys.push(`business:${requirement.id}`, ...requirement.targets);
     else if (targets.length > 1) questions.push(`业务补充“${requirement.name}”关联多个接口，字段未自动归属。`);
   }
+  // A configuration panel renders options supplied by the server: one request-free query,
+  // not the report query that consumes the selected values.
+  function optionObservations(query: OptionQuery, need: Need, usage: Observation["usage"]): Observation[] {
+    const first = query.groups[0]!;
+    const context = { page: need.context?.page ?? need.context?.container ?? need.name, label: first.label,
+      ...(need.context?.container ? { container: need.context.container } : {}) };
+    const base = { scope: need.key, required: true, nullable: false, enum: [] as Observation["enum"],
+      role: "display" as const, source: "convention" as const, evidence: need.evidence, confidence: 0.65, usage,
+      direction: "response" as const, context };
+    const root = query.responseContainer;
+    const firstOption = first.options[0]!;
+    const optionExample = { value: firstOption.value, label: firstOption.label, meta: { scope_code: first.scopeCode } };
+    const listExample = query.groups.map(group => ({
+      query_name: group.label, resource_type: query.resourceType,
+      options: group.options.map(option => ({ value: option.value, label: option.label, meta: { scope_code: group.scopeCode } })),
+      has_more: group.hasMore,
+    }));
+    const prefix = query.envelope ? ["data"] : [];
+    const at = (...segments: string[]) => [...prefix, ...segments];
+    const business: Observation[] = [
+      { ...base, path: at(root), type: "array", desc: "选项分组列表", example: listExample.slice(0, 1) },
+      { ...base, path: at(root, "$item"), type: "object", desc: "单个选项分组", example: listExample[0]! },
+      { ...base, path: at(root, "$item", "query_name"), type: "string", desc: "分组名称", example: first.label },
+      { ...base, path: at(root, "$item", "resource_type"), type: "string", desc: "资源类型", example: query.resourceType },
+      { ...base, path: at(root, "$item", "options"), type: "array", desc: "分组下的可选项", example: first.options.map(option =>
+        ({ value: option.value, label: option.label, meta: { scope_code: first.scopeCode } })) },
+      { ...base, path: at(root, "$item", "options", "$item"), type: "object", desc: "单个选项", example: optionExample },
+      { ...base, path: at(root, "$item", "options", "$item", "value"), type: "string", desc: "选项值", example: firstOption.value },
+      { ...base, path: at(root, "$item", "options", "$item", "label"), type: "string", desc: "选项显示名", example: firstOption.label },
+      { ...base, path: at(root, "$item", "options", "$item", "meta"), type: "object", desc: "选项元数据", example: optionExample.meta },
+      { ...base, path: at(root, "$item", "options", "$item", "meta", "scope_code"), type: "string", desc: "口径编码", example: first.scopeCode },
+      { ...base, path: at(root, "$item", "has_more"), type: "boolean", desc: "是否还有更多选项", example: first.hasMore },
+    ];
+    if (!query.envelope) return business;
+    // The unified structure is one convention for every endpoint: code/message/data, with the same business shape under data.
+    const envelopeContext = { ...context, boundary: "unified-envelope", label: "统一响应结构" };
+    return [
+      { ...base, context: envelopeContext, path: ["code"], type: "int", desc: "响应码，0 表示成功", example: 0 },
+      { ...base, context: envelopeContext, path: ["message"], type: "string", desc: "响应消息", example: "success" },
+      { ...base, context: envelopeContext, path: ["data"], type: "object", desc: "业务数据" },
+      ...business,
+    ];
+  }
+  const optionQueryTargets = new Set<string>();
   // PRD-required parameters can be needed before a demo has implemented the call.
   // Their usage is an interface location, never claimed to be an existing field access.
   for (const need of needs) {
@@ -284,12 +363,21 @@ export function buildContract(input: BuildInput): Contract {
       questions.push(`PRD 需求“${need.name}”关联多个接口，接口边界需确认。`);
       continue;
     }
-    const method = need.operation === "read" ? "GET" : need.operation === "delete" ? "DELETE" : need.operation === "update" ? "PATCH" : "POST";
-    const target = targets[0] ?? group({ key: `${method} /__proposal/prd/${encodeURIComponent(need.key)}`,
-      name: need.name, method, path: `/__proposal/prd/${encodeURIComponent(need.key)}`, file: need.evidence.type === "demo" ? need.evidence.file : prd.document,
+    const method = need.optionQuery?.method ?? (need.operation === "read" ? "GET" : need.operation === "delete" ? "DELETE" : need.operation === "update" ? "PATCH" : "POST");
+    const route = need.optionQuery?.path ?? `/__proposal/prd/${encodeURIComponent(need.key)}`;
+    const target = targets[0] ?? group({ key: `${method} ${route}`,
+      name: need.optionQuery?.name ?? need.name, method, path: route, file: need.evidence.type === "demo" ? need.evidence.file : prd.document,
       screen: need.name, inputScopes: [], responseScopes: [], evidence: need.evidence, operation: need.operation }, true);
     target.need = need;
     target.sourceKeys.push(need.key);
+    if (need.optionQuery && !optionQueryTargets.has(need.key)) {
+      optionQueryTargets.add(need.key);
+      const usage = uniqueObjects(target.observations.flatMap(field => field.usage));
+      for (const field of optionObservations(need.optionQuery, need, usage)) {
+        observe(target, field, [`option-query:${need.optionRequirementId ?? need.key}`]);
+      }
+      target.sourceKeys.push(`option-query:${need.optionRequirementId ?? need.key}`);
+    }
     for (const requirement of business?.requirements ?? []) {
       if (requirement.disposition === "api" && businessScope(requirement, prd, parsed.demo) === need.key) {
         target.sourceKeys.push(`business:${requirement.id}`, ...requirement.targets);
@@ -299,7 +387,7 @@ export function buildContract(input: BuildInput): Contract {
     if (supplement) target.sourceKeys.push(...supplement.targets);
     if (!targets.length) {
       target.prdOnly = need.evidence.type === "prd";
-      target.questions.push(target.prdOnly ? parsed.demo ? "PRD 要求，Demo 未实现或未明确关联；接口边界及使用位置待确认。"
+      if (!need.optionQuery) target.questions.push(target.prdOnly ? parsed.demo ? "PRD 要求，Demo 未实现或未明确关联；接口边界及使用位置待确认。"
         : "需求依据形成的候选接口；接口路径与实现待后端确认。"
         : "业务补充识别的候选接口；请求边界及实现待确认。");
     }
@@ -408,7 +496,9 @@ export function buildContract(input: BuildInput): Contract {
           ...(observation.context ? { "x-ui-context": Object.fromEntries(
             Object.entries(observation.context).filter((entry): entry is [string, string] => typeof entry[1] === "string")) } : {}),
           ...(observation.usageInferred ? { "x-usage-inferred": true } : {}),
-          ...(uiGroup ? { "x-ui-group": uiGroup.label } : {}),
+          ...(uiGroup && !lineage.some(key => key.startsWith("option-query:")) ? { "x-ui-group": uiGroup.label } : {}),
+          ...(lineage.some(key => key.startsWith("option-query:")) ? { "x-option-query": true } : {}),
+          ...(observation.context?.boundary === "unified-envelope" ? { "x-unified-envelope": true } : {}),
           ...(observation.required === null ? { "x-required-unknown": true } : {}),
           ...(observation.source === "demo-mock" ? { "x-required-from-example": true } : {}) },
       };
@@ -418,8 +508,10 @@ export function buildContract(input: BuildInput): Contract {
         unresolvedRequired.set(target, pending);
       }
       if (type === "unknown") target.questions.push(`${fieldPath.join(".")} 类型无法静态确定，需补充 TS/PRD 定义。`);
-      const children = [...tree.children].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
-        .map(([childKey, child]) => convert(childKey, child, fieldPath, false)).filter((field): field is Field => Boolean(field));
+      const entries = [...tree.children];
+      // The option-dictionary shape is a known reading order (name, type, options, pagination), not an alphabetical one.
+      const ordered = target.need?.optionQuery ? entries : entries.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+      const children = ordered.map(([childKey, child]) => convert(childKey, child, fieldPath, false)).filter((field): field is Field => Boolean(field));
       if (type === "object") return { ...base, type, children };
       if (type === "array") {
         const item = children.find(field => field.name === "$item");
@@ -430,7 +522,8 @@ export function buildContract(input: BuildInput): Contract {
       }
       return { ...base, type };
     }
-    return [...roots].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+    const rootsInOrder = [...roots];
+    return (target.need?.optionQuery ? rootsInOrder : rootsInOrder.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
       .map(([key, tree]) => convert(key, tree, [], true)).filter((field): field is Field => Boolean(field));
   }
   const endpoints: Contract["endpoints"] = [...groups.values()].sort((a, b) => a.hint.key < b.hint.key ? -1 : a.hint.key > b.hint.key ? 1 : 0)
@@ -441,7 +534,13 @@ export function buildContract(input: BuildInput): Contract {
         return false;
       });
       const request = rootFields(fieldsFor(target.observations.filter(field => field.direction === "request"), target, "request"), "request");
-      const response = rootFields(fieldsFor(target.observations.filter(field => field.direction === "response"), target, "response"), "response");
+      const businessResponse = rootFields(fieldsFor(target.observations.filter(field => field.direction === "response"), target, "response"), "response");
+      const optionEnvelope = target.need?.optionQuery?.envelope === true;
+      const declaredEnvelope = Object.keys(conventions.envelope).length > 0;
+      const hasEnvelope = businessResponse.length > 0 && (optionEnvelope || declaredEnvelope);
+      const response = hasEnvelope && !optionEnvelope
+        ? wrapResponseFields(businessResponse, conventions.envelope, target.need?.evidence ?? target.hint.evidence)
+        : businessResponse;
       const pendingRequired = [...(unresolvedRequired.get(target) ?? [])];
       if (pendingRequired.length) target.questions.push(`${pendingRequired.slice(0, 8).join("、")}${pendingRequired.length > 8
         ? ` 等 ${pendingRequired.length} 个参数` : ""}的必填/必返性未声明，暂按保守值记录，需后端确认。`);
@@ -464,7 +563,7 @@ export function buildContract(input: BuildInput): Contract {
         const label = containerPurpose ? context.container! : context?.label ?? context?.container;
         const control = containerPurpose ? context.containerControl : context?.control;
         const detail = label ? `${label}${control && !label.endsWith(control) ? control : ""}` : roleLabels[field.role];
-        const page = context?.page ?? field.usage[0]!.screen;
+        const page = context?.page ?? field.usage[0]?.screen ?? "需求页面";
         return label === page && !control ? page : `${page} · ${detail}`;
       }));
       const linkedInteractions = (demo.interactions ?? []).filter(item => target.sourceKeys.includes(item.id));
@@ -485,13 +584,13 @@ export function buildContract(input: BuildInput): Contract {
         ? unique(frontendScenarios.map(item => `${item.frontend!.page} · ${item.frontend!.trigger}`)).join("；")
         : purpose;
       return {
-        id: `EP-${String(index + 1).padStart(3, "0")}`, name: target.need?.name
+        id: `EP-${String(index + 1).padStart(3, "0")}`, name: target.need?.optionQuery?.name ?? target.need?.name
           ?? prd.endpoints.find(endpoint => endpoint.key === target.hint.key)?.name ?? target.hint.name,
         scene: unique(usage.map(item => item.screen)).join(" / ") || target.hint.screen, method: target.hint.method, path: target.hint.path,
         pathConfidence: target.proposed ? 0.3 : 0.95, usage,
         evidence: uniqueObjects([target.hint.evidence, ...(target.need ? [target.need.evidence] : []),
           ...linkedInteractions.flatMap(item => [item.evidence, ...(item.requestEvidence ?? [])]), ...target.observations.map(field => field.evidence)]),
-        request: { fields: request }, response: { fields: response, envelope: false }, states: [],
+        request: { fields: request }, response: { fields: response, envelope: hasEnvelope }, states: [],
         frontendAssumptions: unique(target.assumptions),
         openQuestions: unique(target.questions),
         extensions: { "x-proposed": target.proposed, "x-frontend-status": "pending-review", "x-operation": operation ?? "other",
@@ -499,6 +598,9 @@ export function buildContract(input: BuildInput): Contract {
           ...(target.prdOnly ? { "x-prd-only": true } : {}),
           "x-requirement-status": target.prdOnly ? "prd-only" : target.proposed ? "candidate" : "source-declared",
           ...(target.formats.length ? { "x-request-formats": z.json().parse(target.formats) } : {}),
+          ...(target.need?.optionQuery ? { "x-option-query": z.json().parse(target.need.optionQuery) } : {}),
+          ...(optionEnvelope ? { "x-envelope": { code: "int", message: "string", data: "object" } }
+            : declaredEnvelope && hasEnvelope ? { "x-envelope": z.json().parse(conventions.envelope) } : {}),
           ...(frontendScenarios.length ? { "x-frontend-scenarios": z.json().parse(frontendScenarios) } : {}),
           "x-prd-sections": z.json().parse(prd.sections.filter(section => target.sourceKeys.includes(section.id)
             || (target.need ? section.needKey === target.need.key : section.endpointKey === target.hint.key))),
@@ -561,10 +663,18 @@ export function buildContract(input: BuildInput): Contract {
         mapped.set(label, entry);
       }
     }
+    // An option query returns the same group shape for every group, so each declared group is accounted for.
+    const optionEndpoint = contract.endpoints.find(endpoint => endpoint.extensions?.["x-option-query"]);
+    const option = optionEndpoint && z.json().safeParse(optionEndpoint.extensions?.["x-option-query"]);
+    const optionGroupLabels = new Set(option && option.success && option.data && typeof option.data === "object" && !Array.isArray(option.data)
+      && Array.isArray((option.data as { groups?: unknown }).groups)
+      ? ((option.data as { groups: { label?: unknown }[] }).groups.map(item => item.label).filter((label): label is string => typeof label === "string")) : []);
+    const optionPaths = optionEndpoint ? flatten(optionEndpoint.response.fields).map(({ path: fieldPath }) => `${optionEndpoint.id}:${fieldPath}`) : [];
     const groups = prd.uiModel.groups.map(group => {
       const entry = mapped.get(group.label) ?? { request: [], response: [] };
-      return { ...group, requestFields: entry.request, responseFields: entry.response,
-        mapped: Boolean(entry.request.length || entry.response.length) };
+      const isOptionGroup = optionGroupLabels.has(group.label);
+      return { ...group, requestFields: entry.request, responseFields: isOptionGroup ? optionPaths : entry.response,
+        mapped: isOptionGroup || Boolean(entry.request.length || entry.response.length) };
     });
     contract.extensions!["x-ui-model"] = z.json().parse({ ...prd.uiModel, groups });
     const missing = groups.filter(group => group.control !== "text" && !group.mapped);
@@ -732,8 +842,8 @@ export function renderContractMd(input: z.infer<typeof renderInputSchema>): stri
   }
   function formatFor(endpoint: Contract["endpoints"][number]) {
     const labels: Record<RequestFormat["encoding"], string> = {
-      json: "JSON 请求体", urlencoded: "表单键值编码", multipart: "multipart 表单（文件及普通字段）",
-      text: "文本请求体", unknown: "请求体编码待确认", none: requirementsOnly ? "需求未声明请求体" : "Demo 未声明请求体",
+      json: "JSON 请求体", urlencoded: "表单请求体", multipart: "multipart 表单（文件及普通字段）", xml: "XML 请求体",
+      unknown: "请求体编码待确认", none: requirementsOnly ? "无请求体" : "Demo 未声明请求体",
     };
     const locations = unique(endpoint.request.fields.map(field => field.location ?? "body"));
     const locationsText: string[] = locations.filter(location => location !== "body").map(location =>
@@ -744,10 +854,12 @@ export function renderContractMd(input: z.infer<typeof renderInputSchema>): stri
     const variants = unique(formats.map(format => `${format.encoding}:${format.contentType?.toLowerCase() ?? ""}`));
     let encoding: RequestFormat["encoding"] = variants.length === 1 ? formats[0]!.encoding : "unknown";
     const inconsistent = formats.some(format => {
-      if (!format.contentType || !["json", "urlencoded", "multipart"].includes(format.encoding)) return false;
+      if (!format.contentType || !["json", "urlencoded", "multipart", "xml"].includes(format.encoding)) return false;
       const media = format.contentType.split(";")[0]!.trim().toLowerCase();
       return format.encoding === "json" ? media !== "application/json" && !media.endsWith("+json")
-        : format.encoding === "urlencoded" ? media !== "application/x-www-form-urlencoded" : media !== "multipart/form-data";
+        : format.encoding === "urlencoded" ? media !== "application/x-www-form-urlencoded"
+        : format.encoding === "xml" ? media !== "text/xml"
+        : media !== "multipart/form-data";
     });
     if (inconsistent) encoding = "unknown";
     let bodyText: string;
@@ -756,7 +868,9 @@ export function renderContractMd(input: z.infer<typeof renderInputSchema>): stri
         const evidence = format.evidence;
         const source = evidence.type === "api-doc" ? escape(`${evidence.document}:${evidence.loc}`)
           : sourceLink(evidence.file ?? "prd.md", evidence.loc, evidence.type);
-        return `${labels[format.encoding]}${format.contentType ? `，Content-Type: ${escape(format.contentType)}`
+        const label = format.encoding === "unknown" && format.contentType
+          ? "请求体格式不在支持范围（仅 JSON、表单、multipart、text/xml）" : labels[format.encoding];
+        return `${label}${format.contentType ? `，Content-Type: ${escape(format.contentType)}`
           : format.encoding !== "none" ? "，Content-Type 未明确" : ""}${format.encoding === "multipart"
           ? "，文件为二进制 part，boundary 需与实际报文一致" : ""}（${source}）`;
       }).join("；");
@@ -775,22 +889,29 @@ export function renderContractMd(input: z.infer<typeof renderInputSchema>): stri
     return { text: [...locationsText, bodyText].join("；"), encoding };
   }
   const featureName = feature ?? (contract.meta.project.endsWith("功能") ? contract.meta.project : `${contract.meta.project}功能`);
+  const storedBusiness = businessAnalysisSchema.safeParse(contract.extensions?.["x-business-analysis"]);
+  // Requirement prose often carries capture caveats; keep the business purpose, not the screenshot disclaimers.
+  const cleanPurpose = (value: string) => value.replace(/^来源未标注页面\s*·\s*/u, "")
+    .replace(/（[^）]*(?:截图|来源|未出现|待补充|待确认)[^）]*）/gu, "").replace(/\s*·\s*$/, "").trim();
+  // These absences are stated once by the evidence line; counting them again as "source issues" is noise.
+  const genericSourceIssue = /未提供可明确识别的字段表|未给出接口路径|界面控件已识别，但来源未标注页面或区域/;
+  const hasUnifiedEnvelope = contract.endpoints.some(endpoint => endpoint.response.envelope);
   const lines = [`# ${escape(featureName)}前端接口需求说明书 v0.1`, "", "## 文档说明", "",
-    requirementsOnly ? "> 依据：需求材料（未取得实现证据）。建议和待确认项不代表已发布接口，示例仅表达字段结构。"
-      : "> 依据：需求材料与实现证据。建议和待确认项不代表已发布接口，示例仅表达字段结构。",
-    ...(requirementsOnly && coverage?.sourceIssues.some(issue => /未提供可明确识别的字段表|未给出接口路径/.test(issue))
-      ? ["> 来源说明：需求未给出字段表与接口路径，已按界面控件与业务语义形成候选结构，待后端确认。"] : []),
-    ...(coverage ? [`> 核查：待归属 ${coverage.summary.pending} 项，待判断 ${coverage.summary.candidate} 项，已归属 ${coverage.summary.attributed} 项，不支持文件 ${coverage.inventory.filter(item => item.status === "unsupported").length} 个，来源问题 ${coverage.sourceIssues.length} 项；详见分析文件 coverage.json。`] : []),
-    ...(quality ? [`> 分析质量：${quality.status === "checks-passed" ? "可验证检查已通过" : "待补充或复核"}，阻塞 ${quality.summary.blocking} 项，提示 ${quality.summary.warnings} 项；详见分析文件 analysis-quality.json。检查通过不代表真实业务准确率已验证。`] : []),
+    requirementsOnly ? "> 依据：需求材料（未取得实现证据）。方法、路径、字段名与示例均为候选，需后端确认。"
+      : "> 依据：需求材料与实现证据。方法、路径、字段名与示例均为候选，需后端确认。",
+    ...(contract.endpoints.length ? ["> 约定：RESTful（资源名 + HTTP 方法）；请求体仅 application/json、application/x-www-form-urlencoded、multipart/form-data、text/xml。"] : []),
+    ...(hasUnifiedEnvelope ? ["> 统一结构：响应为 { code, message, data }，业务字段位于 data。"] : []),
+    ...(coverage ? [`> 核查：待归属 ${coverage.summary.pending} 项，待判断 ${coverage.summary.candidate} 项，已归属 ${coverage.summary.attributed} 项，不支持文件 ${coverage.inventory.filter(item => item.status === "unsupported").length} 个，来源问题 ${coverage.sourceIssues.filter(issue => !genericSourceIssue.test(issue)).length} 项；详见分析文件 coverage.json。`] : []),
+    ...(quality ? [`> 分析质量：${quality.status === "checks-passed" ? "可验证检查已通过" : "待补充或复核"}（阻塞 ${quality.summary.blocking}，提示 ${quality.summary.warnings}）；详见分析文件 analysis-quality.json。`] : []),
     "", "## 接口需求总览", "", "| 编号 | 操作 | 接口需求 | 请求方式 | 作用 / 触发位置 | 需求状态 |",
     "|---|---|---|---|---|---|"];
   const operations = [...Object.keys(operationLabels), "other"] as (Operation | "other")[];
   const labelFor = (operation: Operation | "other") => operation === "other" ? "操作待确认" : operationLabels[operation];
-  const purposeFor = (endpoint: Contract["endpoints"][number]) => String(endpoint.extensions?.["x-purpose"] ?? endpoint.scene);
+  const purposeFor = (endpoint: Contract["endpoints"][number]) => cleanPurpose(String(endpoint.extensions?.["x-purpose"] ?? endpoint.scene));
   const summaryFor = (endpoint: Contract["endpoints"][number]) =>
-    String(endpoint.extensions?.["x-purpose-summary"] ?? purposeFor(endpoint));
+    cleanPurpose(String(endpoint.extensions?.["x-purpose-summary"] ?? purposeFor(endpoint)));
   for (const operation of operations) for (const endpoint of contract.endpoints.filter(item => endpointOperation(item) === operation)) {
-    lines.push(`| ${[endpoint.id, labelFor(operation), endpoint.name, `${endpoint.method}${endpoint.extensions?.["x-proposed"] ? "（建议）" : ""}`, summaryFor(endpoint),
+    lines.push(`| ${[endpoint.id, labelFor(operation), endpoint.name, `${endpoint.method}${endpoint.extensions?.["x-proposed"] && endpoint.extensions?.["x-option-query"] === undefined ? "（建议）" : ""}`, summaryFor(endpoint),
       endpoint.extensions?.["x-prd-only"] ? requirementsOnly ? "需求依据" : "PRD 要求，Demo 未实现或未关联"
         : endpoint.extensions?.["x-proposed"] ? "候选接口，边界待确认" : "源码声明，发布状态待确认"].map(escape).join(" | ")} |`);
   }
@@ -800,11 +921,11 @@ export function renderContractMd(input: z.infer<typeof renderInputSchema>): stri
   }
   if (!contract.endpoints.length && !pending.length) lines.push(`| - | - | 尚未识别接口需求 | - | ${requirementsOnly ? "需补充需求信息" : "需补充 PRD / Demo"} | 待确认 |`);
   lines.push("");
-  lines.push("## 前端交互与接口映射", "",
-    "事件关联不等于调用链确认；使用位置不代表已确认的触发事件。", "",
-    "| 页面 / 控件 | 交互 / 使用场景 | 接口需求 | 关联状态 | 来源位置 |", "|---|---|---|---|---|");
   const parsedInteractions = z.array(interactionSchema).safeParse(contract.extensions?.["x-frontend-interactions"] ?? []);
   const interactions = parsedInteractions.success ? parsedInteractions.data : [];
+  lines.push("## 前端交互与接口映射", "",
+    ...(interactions.length ? ["事件关联不等于调用链确认；使用位置不代表已确认的触发事件。", ""] : []),
+    "| 页面 / 控件 | 交互 / 使用场景 | 接口需求 | 关联状态 | 来源位置 |", "|---|---|---|---|---|");
   const business = businessAnalysisSchema.safeParse(contract.extensions?.["x-business-analysis"]);
   const excluded = new Set(business.success ? business.data.requirements.filter(item => item.disposition === "frontend-only")
     .flatMap(item => item.targets) : []);
@@ -817,11 +938,12 @@ export function renderContractMd(input: z.infer<typeof renderInputSchema>): stri
     const endpoints = contract.endpoints.filter(endpoint => Array.isArray(endpoint.extensions?.["x-source-keys"])
       && endpoint.extensions["x-source-keys"].includes(`business:${requirement.id}`));
     const frontend = requirement.frontend!;
-    endpoints.forEach(item => { renderedEndpoint.add(item.id); renderedPage.add(pageKey(item.id, frontend.page)); });
-    mappingRow(frontend.page, `${frontend.trigger} → ${frontend.outcome}`, endpoints.map(item => `${item.id} ${item.name}`).join("；")
+    const page = cleanPurpose(frontend.page);
+    endpoints.forEach(item => { renderedEndpoint.add(item.id); renderedPage.add(pageKey(item.id, page)); });
+    mappingRow(page, `${cleanPurpose(frontend.trigger)} → ${cleanPurpose(frontend.outcome)}`, endpoints.map(item => `${item.id} ${item.name}`).join("；")
       || (requirement.disposition === "frontend-only" ? "不需要接口（当前判断）" : requirement.name),
     requirement.disposition === "frontend-only" ? "需求依据，纯前端效果待核对"
-      : endpoints.length ? "需求推导，代码调用未验证" : "待确认是否需要接口",
+      : endpoints.length ? requirementsOnly ? "需求依据，实现未提供" : "需求推导，代码调用未验证" : "待确认是否需要接口",
     unique(requirement.evidence.filter(item => item.type === "prd").map(item => sourceLink(item.file ?? "prd.md", item.loc, "prd"))).join("；"));
   }
   const mappedPending = new Set<string>();
@@ -884,14 +1006,15 @@ export function renderContractMd(input: z.infer<typeof renderInputSchema>): stri
     lines.push(`## ${labelFor(operation)}接口`, "");
     for (const endpoint of endpoints) {
       const format = formatFor(endpoint);
+      const optionQuery = endpoint.extensions?.["x-option-query"] !== undefined;
       const sourceLabel = endpoint.extensions?.["x-prd-only"]
         ? requirementsOnly ? "需求材料声明，发布状态待确认" : "PRD 声明，发布状态待确认"
         : "Demo 源码声明，发布状态待确认";
       lines.push(`### ${endpoint.id} ${escape(endpoint.name)}`, "",
         `**作用**：${escape(purposeFor(endpoint))}`, "",
-        `**请求方式**：${endpoint.method}${endpoint.extensions?.["x-proposed"] ? "（建议，待后端确认）" : `（${sourceLabel}）`}`, "",
-        `**接口路径**：${endpoint.extensions?.["x-proposed"] ? "待后端确认" : `${escape(endpoint.path)}（${sourceLabel}）`}`, "",
-        `**请求格式**：${format.text}`, "");
+        `**请求方式**：${endpoint.method}${optionQuery ? "" : endpoint.extensions?.["x-proposed"] ? "（建议，待后端确认）" : `（${sourceLabel}）`}`, "",
+        `**接口路径**：${optionQuery ? escape(endpoint.path) : endpoint.extensions?.["x-proposed"] ? "待后端确认" : `${escape(endpoint.path)}（${sourceLabel}）`}`, "",
+        `**请求格式**：${optionQuery && !endpoint.request.fields.length ? "无请求参数。" : format.text}`, "");
       const parsedSections = prdAnalysisSchema.shape.sections.safeParse(endpoint.extensions?.["x-prd-sections"] ?? []);
       const sections = parsedSections.success ? parsedSections.data : [];
       const categoryLabels: Record<PrdAnalysis["sections"][number]["category"], string> = {
@@ -917,10 +1040,23 @@ export function renderContractMd(input: z.infer<typeof renderInputSchema>): stri
       }
       lines.push("**使用位置**", "",
         ...(endpoint.usage.length ? unique(endpoint.usage.map(usage => `- ${sourceLink(usage.component, usage.loc, "demo")} · ${escape(usage.screen)}`))
-          : [requirementsOnly ? "未取得实现证据，仅记录需求来源。" : "尚未关联 Demo 使用位置，仅有 PRD 依据。"]), "");
+          : [requirementsOnly ? optionQuery ? "需求来源（无实现证据）。" : "未取得实现证据，仅记录需求来源。" : "尚未关联 Demo 使用位置，仅有 PRD 依据。"]), "");
       for (const direction of ["request", "response"] as const) {
         const fields = endpoint[direction].fields;
         const rows = flatten(fields);
+        if (direction === "request" && optionQuery && !rows.length) {
+          lines.push("**请求参数**：无", "");
+          continue;
+        }
+        const sourceGap = (() => {
+          if (!storedBusiness.success) return undefined;
+          const keys = endpoint.extensions?.["x-source-keys"];
+          if (!Array.isArray(keys)) return undefined;
+          return storedBusiness.data.requirements
+            .filter(requirement => keys.includes(`business:${requirement.id}`))
+            .flatMap(requirement => requirement.dataNeeds ?? [])
+            .find(need => need.direction === direction && need.sourceGap)?.sourceGap;
+        })();
         const shared = String(endpoint.extensions?.["x-shared-with"] ?? "");
         const [sharedId = "", sharedDirection] = shared.split(":") as [string, "request" | "response" | undefined];
         const peer = sharedId && sharedDirection !== direction ? contract.endpoints.find(item => item.id === sharedId) : undefined;
@@ -971,8 +1107,9 @@ export function renderContractMd(input: z.infer<typeof renderInputSchema>): stri
         lines.push(direction === "request" ? "**请求参数**" : "**响应参数**", "",
           ...(allEstimated ? ["本表字段均由需求依据推导，非源码观测；技术名为建议，待后端确认。", ""] : []),
           `| ${columns.join(" | ")} |`, `|${columns.map(() => "---").join("|")}|`);
-        if (!rows.length) lines.push(`| ${["未声明", "-", "待确认", "需求未声明参数，不代表接口无参数",
-          ...(showConstraints ? ["-"] : []), ...(showSource ? ["-"] : [])].join(" | ")} |`);
+        if (!rows.length) lines.push(`| ${[sourceGap ? "未获取" : "未声明", "-", "待确认",
+          sourceGap ? `来源缺口：${sourceGap}` : "需求未声明参数，不代表接口无参数",
+          ...(showConstraints ? ["-"] : []), ...(showSource ? ["-"] : [])].map(escape).join(" | ")} |`);
         for (const cell of cells) {
           const values = [cell.path, cell.field.type, requiredText(cell.field), cell.field.desc,
             ...(showConstraints ? [cell.constraints || "-"] : [])].map(escape);
@@ -1005,21 +1142,23 @@ export function renderContractMd(input: z.infer<typeof renderInputSchema>): stri
           } else lines.push("**响应结构示例**", "", ...sampleBlock(fields));
         }
       }
-      const frontendRules = businessAnalysisSchema.safeParse(contract.extensions?.["x-business-analysis"]);
-      const rules = frontendRules.success ? frontendRules.data.requirements.filter(item =>
+      const rules = !optionQuery && storedBusiness.success ? storedBusiness.data.requirements.filter(item =>
         item.frontend && (endpoint.extensions?.["x-source-keys"] as string[] | undefined)?.includes(`business:${item.id}`))
-        .flatMap(item => [...item.frontend!.preconditions.map(rule => `前置条件（需求解读，待核对）：${rule}`),
-          ...item.frontend!.failures.map(rule => `异常场景（需求解读，待核对）：${rule}`)]) : [];
+        .flatMap(item => [...item.frontend!.preconditions.map(rule => `前置条件：${rule}`),
+          ...item.frontend!.failures.map(rule => `异常场景：${rule}`)]) : [];
+      const noise = /必填性|必返性|类型无法静态确定|缺少明确 PRD 业务说明|数组项结构未知|需求依据形成的候选接口|PRD 要求，Demo 未实现|业务补充识别的候选接口|来源缺口|界面控件已识别|未提供可明确识别的字段表|未给出接口路径|尚未对应到请求或响应字段/;
       const notes = endpoint.openQuestions.filter(question =>
-        !/必填性|类型无法静态确定|缺少明确 PRD 业务说明|数组项结构未知/.test(question));
-      const associations = endpoint.frontendAssumptions.filter(item => item.startsWith("将 ") && item.includes("暂归入唯一请求"));
+        !/必填性|类型无法静态确定|缺少明确 PRD 业务说明|数组项结构未知/.test(question) && !(optionQuery && noise.test(question)));
+      const associations = optionQuery ? [] : endpoint.frontendAssumptions.filter(item => item.startsWith("将 ") && item.includes("暂归入唯一请求"));
       if (notes.length || associations.length || rules.length) lines.push("**需求说明**", "",
         ...unique([...notes, ...associations, ...rules]).map(item => `- ${escape(item)}`), "");
     }
   }
   // Source-level absences are stated once in 文档说明; repeating them as gaps buries real, actionable gaps.
-  const generic = /未提供可明确识别的字段表|未给出接口路径|未提供 Demo/;
-  const gaps = unique(contract.openQuestions.filter(question => !generic.test(question)));
+  const generic = new RegExp(`(?:${genericSourceIssue.source})|未提供 Demo`);
+  const optionQueryPresent = contract.endpoints.some(endpoint => endpoint.extensions?.["x-option-query"] !== undefined);
+  const gaps = unique(contract.openQuestions.filter(question => !generic.test(question)
+    && !(optionQueryPresent && /界面控件组.*尚未对应|必填\/必返性未声明/.test(question))));
   if (gaps.length) lines.push("## 需求缺口", "",
     ...gaps.slice(0, 8).map(question => `- ${escape(question)}`),
     ...(gaps.length > 8 ? [`- 另 ${gaps.length - 8} 项见完整分析契约及覆盖核查记录。`] : []), "");

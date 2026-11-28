@@ -306,7 +306,7 @@ export function parsePrd(text: string, file = "prd.md"): PrdAnalysis {
         const media = contentType.toLowerCase();
         endpoint.requestFormat = { encoding: media === "application/json" || media.endsWith("+json") ? "json"
           : media === "application/x-www-form-urlencoded" ? "urlencoded" : media === "multipart/form-data" ? "multipart"
-            : media.startsWith("text/") ? "text" : "unknown", contentType, evidence };
+            : media === "text/xml" ? "xml" : "unknown", contentType, evidence };
       }
     }
     const sectionText = toString(node);
@@ -378,8 +378,13 @@ export function parsePrd(text: string, file = "prd.md"): PrdAnalysis {
   tree.children.forEach(visit);
   if (unstructured) result.sections = mergeRegionGroups(result.sections);
   const uiModel = extractUiModel(text, file, result.sections);
-  if (uiModel.groups.length) result.uiModel = uiModel;
-  for (const generated of uiNeeds(text, file, uiModel.groups.length ? uiModel : undefined)) {
+  if (uiModel.groups.length) {
+    result.uiModel = uiModel;
+    if (!uiModel.containers.length && !uiModel.groups.some(group => group.page)) {
+      result.unknowns.push("界面控件已识别，但来源未标注页面或区域；接口的 page/container 待确认，不能按项目名或文件名猜测。");
+    }
+  }
+  for (const generated of uiNeeds(text, file, uiModel.groups.length ? uiModel : undefined, result.sections)) {
     const covered = result.needs!.some(need => need.operation === generated.operation
       && (need.name.includes(generated.context?.container ?? "\u0000") || need.context?.container === generated.context?.container));
     if (!covered) result.needs!.push(generated);

@@ -158,6 +158,8 @@ export const contractSchema = contractStructureSchema.superRefine((contract, ctx
     const frontend = contract.meta.side === "frontend";
     if (frontend && field.usedAt.length === 0 &&
       !(field.source === "prd" && field.evidence.type === "prd" && field.extensions?.["x-prd-only"] === true) &&
+      !(field.extensions?.["x-option-query"] === true && field.evidence.type === "prd") &&
+      !(field.extensions?.["x-unified-envelope"] === true) &&
       !(field.extensions?.["x-business-supplement"] === true && field.extensions?.["x-usage-inferred"] === true &&
         field.confidence <= 0.65 && field.evidence.type === "demo" && Boolean(field.evidence.snippet?.trim()))) {
       fail([...at, "usedAt"], "Frontend fields require actual usage or an explicit evidence-backed requirement");

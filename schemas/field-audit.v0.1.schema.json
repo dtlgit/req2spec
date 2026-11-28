@@ -50,7 +50,8 @@
               "modeled",
               "missing",
               "ambiguous",
-              "incomplete"
+              "incomplete",
+              "source-gap"
             ]
           },
           "reason": {
@@ -253,6 +254,11 @@
           "minimum": 0,
           "maximum": 9007199254740991
         },
+        "sourceGap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
         "structureIssues": {
           "type": "integer",
           "minimum": 0,
@@ -278,6 +284,7 @@
         "missing",
         "ambiguous",
         "incomplete",
+        "sourceGap",
         "structureIssues",
         "undeclaredRequirements",
         "conclusion"

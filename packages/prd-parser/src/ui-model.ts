@@ -3,6 +3,13 @@ import { lineLoc, type PrdAnalysis, type UiGroup, type UiModel } from "@req2spec
 const labelLimit = 24;
 const groupLine = /^\s*(?:[-*+]\s+)?(?<label>[^：:|（(]{2,24})[：:]\s*(?<rest>\S.*)$/u;
 const headingLine = /^(#{1,6})\s+(.+)$/u;
+// The documented image-transcript form is one semantic unit per paragraph:
+// [IMAGE ...] then 原文：<visible text>. Parse that form even though it is not a Markdown list.
+const transcriptLine = /^\s*(?:\[IMAGE[^\]]*\]\s*)?原文：\s*(.*)$/u;
+const radioMark = /[◉○◎●]/u;
+const radioOption = /([◉○◎●])\s*([^◉○◎●]+)/gu;
+const checkboxOption = /([☐☑☒])\s*([^☐☑☒]+)/gu;
+const buttonRow = /^(?:取消|应用|保存|提交|确定|关闭|重置|查询|筛选|搜索)(?:[\s　]+(?:取消|应用|保存|提交|确定|关闭|重置|查询|筛选|搜索))*$/u;
 
 function cleanLabel(value: string) {
   return value.replace(/^\d+[.、)]\s*/u, "").replace(/[，,。；;：:\s]+$/u, "").trim();
@@ -52,6 +59,15 @@ function ranges(sections: PrdAnalysis["sections"]) {
   });
 }
 
+// Section quotes omit blank lines but keep the original loc span. Use the same normalized line
+// numbering as the quote so evidence from a control or button line remains verifiable.
+function normalizedLineLoc(lines: string[], sections: PrdAnalysis["sections"], lineNumber: number) {
+  const range = ranges(sections).find(item => lineNumber >= item.start && lineNumber <= item.end);
+  if (!range) return lineLoc(lineNumber);
+  const before = lines.slice(range.start - 1, lineNumber).filter(item => item.trim().length > 0).length;
+  return lineLoc(range.start + Math.max(0, before - 1));
+}
+
 /**
  * Reads control groups (checkbox/radio/select/input) from any requirement text, including an image transcript.
  * It records what the screen shows and currently selects; it never claims an API boundary or a backend field.
@@ -64,6 +80,40 @@ export function extractUiModel(text: string, file: string, sections: PrdAnalysis
   let page: string | undefined;
   let container: string | undefined;
   let depth = 0;
+  let pending: { label: string; evidence: UiGroup["evidence"]; lineNumber: number } | undefined;
+  const evidenceAt = (lineNumber: number, raw: string): UiGroup["evidence"] => ({
+    type: "prd", file, loc: normalizedLineLoc(lines, sections, lineNumber), quote: raw.trim(),
+  });
+  const addGroup = (input: {
+    label: string; control: UiGroup["control"]; multiple: boolean; options: UiGroup["options"];
+    evidence: UiGroup["evidence"]; lineNumber: number;
+  }) => {
+    const existing = groups.find(item => item.label === input.label);
+    if (existing) {
+      for (const option of input.options) {
+        const current = existing.options.find(item => item.label === option.label);
+        if (current) { if (option.selected !== null) current.selected = option.selected; }
+        else if (existing.options.length < 24) existing.options.push(option);
+      }
+      if (existing.options.length) existing.optionCount = existing.options.length;
+      return;
+    }
+    if (groups.length >= 64) return;
+    const sectionId = sectionRanges.find(item => input.lineNumber >= item.start && input.lineNumber <= item.end)?.id;
+    groups.push({
+      id: `ui-group:${input.lineNumber}`, label: input.label, control: input.control, multiple: input.multiple,
+      options: input.options.slice(0, 24),
+      ...(container ? { container } : {}), ...(page ? { page } : {}), ...(sectionId ? { sectionId } : {}),
+      optionCount: input.options.length, evidence: input.evidence,
+    });
+  };
+  const readOptions = (content: string, pattern: RegExp) => [...content.matchAll(pattern)]
+    .map(match => ({
+      label: match[2]!.replace(/[\s　]+$/u, "").trim(),
+      selected: /[☑☒◉◎●]/u.test(match[1]!),
+    }))
+    .filter(option => option.label.length > 0 && option.label.length <= labelLimit)
+    .slice(0, 24);
   for (const [index, line] of lines.entries()) {
     const heading = headingLine.exec(line);
     if (heading) {
@@ -74,6 +124,34 @@ export function extractUiModel(text: string, file: string, sections: PrdAnalysis
         container = name;
         if (!containers.includes(name) && containers.length < 24) containers.push(name);
       }
+      pending = undefined;
+      continue;
+    }
+    // Image transcripts put the visible text after 原文：. Checkboxes and radios are symbols, not prose.
+    const transcript = transcriptLine.exec(line);
+    if (transcript) {
+      const content = transcript[1]!.trim();
+      if (radioMark.test(content)) {
+        const first = content.search(radioMark);
+        const label = cleanLabel(content.slice(0, first));
+        const options = readOptions(content.slice(first), radioOption);
+        if (label && label.length <= labelLimit && options.length) {
+          addGroup({ label, control: "radio", multiple: false, options, evidence: evidenceAt(index + 1, line), lineNumber: index + 1 });
+        }
+        pending = undefined;
+        continue;
+      }
+      const options = readOptions(content, checkboxOption);
+      if (options.length) {
+        if (!pending) pending = { label: options[0]!.label, evidence: evidenceAt(index + 1, line), lineNumber: index + 1 };
+        addGroup({ label: pending.label, control: "checkbox", multiple: true, options, evidence: pending.evidence, lineNumber: pending.lineNumber });
+        continue;
+      }
+      if (content && content.length <= labelLimit && !buttonRow.test(content) && !/[。！？!?]/u.test(content)) {
+        pending = { label: cleanLabel(content), evidence: evidenceAt(index + 1, line), lineNumber: index + 1 };
+        continue;
+      }
+      pending = undefined;
       continue;
     }
     const match = groupLine.exec(line);
@@ -96,6 +174,7 @@ export function extractUiModel(text: string, file: string, sections: PrdAnalysis
     const existing = groups.find(item => item.label === label);
     if (existing) {
       if (options.length > existing.options.length) existing.options = options;
+      pending = undefined;
       continue;
     }
     if (groups.length >= 64) break;
@@ -109,47 +188,57 @@ export function extractUiModel(text: string, file: string, sections: PrdAnalysis
       ...(page ? { page } : {}),
       ...(sectionId ? { sectionId } : {}),
       ...(declaredCount(rest) ? { optionCount: declaredCount(rest)! } : {}),
-      evidence: { type: "prd", file, loc: lineLoc(lineNumber), quote: line.trim() },
+      evidence: { type: "prd", file, loc: normalizedLineLoc(lines, sections, lineNumber), quote: line.trim() },
     });
+    pending = undefined;
   }
   const choices = groups.filter(item => item.control === "radio" || item.control === "checkbox");
   const shape: UiModel["shape"] = choices.length >= 2 ? "collection" : groups.length ? "form" : "unknown";
-  const reason = shape === "collection"
+  const contextNote = groups.length && !containers.length && !page
+    ? "；来源未标注页面或区域，接口归属需人工确认" : "";
+  const reason = (shape === "collection"
     ? `识别到 ${choices.length} 个同构选择组（${choices.map(item => item.label).slice(0, 8).join("、")}），可按一组数据渲染，不必逐控件建模`
-    : shape === "form" ? `识别到 ${groups.length} 个输入控件，按表单结构渲染` : "未识别到可复用的控件组";
+    : shape === "form" ? `识别到 ${groups.length} 个输入控件，按表单结构渲染` : "未识别到可复用的控件组") + contextNote;
   return { version: "0.1", shape, containers, groups, reason };
 }
 
 /**
- * A homogeneous panel that shows current selections needs one read to render and, when the source names a
- * save/apply control, one submit to persist. Both are requirement-derived candidates, never published APIs.
+ * A homogeneous panel that shows current selections needs one query by default. "应用/确定/查询/筛选"
+ * only re-runs that query; a write requirement needs explicit persistence evidence (保存/提交/再次打开仍生效),
+ * so a filter panel never turns into a save endpoint just because it has an apply button.
  */
-export function uiNeeds(text: string, file: string, model: UiModel | undefined) {
+export function uiNeeds(text: string, file: string, model: UiModel | undefined, sections: PrdAnalysis["sections"] = []) {
   if (!model || model.shape !== "collection" || !model.groups.length) return [];
   const lines = text.split(/\r?\n/u);
   const container = model.containers.at(-1) ?? model.groups[0]!.page ?? "配置面板";
   const page = model.groups[0]!.page;
   const needs: NonNullable<PrdAnalysis["needs"]> = [];
   const anchor = model.groups.find(group => group.options.some(option => option.selected !== null)) ?? model.groups[0]!;
+  const actionLine = lines.find(line => /应用|查询|筛选|搜索/u.test(line) && !/保存|提交|持久化/u.test(line));
+  const action = actionLine ? (/应用/u.test(actionLine) ? "应用" : /查询/u.test(actionLine) ? "查询"
+    : /筛选/u.test(actionLine) ? "筛选" : "搜索") : undefined;
   if (model.groups.some(group => group.options.some(option => option.selected !== null))) {
     needs.push({
       key: `need:ui:read:${anchor.id}`,
-      name: `读取${container}`,
+      name: `查询${container}`,
       operation: "read",
       evidence: anchor.evidence,
       context: { container, ...(page ? { page } : {}) },
+      ...(action ? { trigger: `点击${action}` } : {}),
     });
   }
-  const button = /(?:点击|单击|按下)[^\n。；]{0,16}?(保存|应用|确定|提交|确认)[^\n。；]{0,6}?按钮/u.exec(text);
-  if (button) {
-    const index = lines.findIndex(line => line.includes(button[0]));
+  // Apply/confirm alone is not persistence evidence; only an explicit save/submit statement adds a write need.
+  const persistence = /保存|提交|持久化|写入|存储|再次打开.{0,8}(?:仍|还).{0,8}生效/u.test(text);
+  const saveButton = /(?:点击|单击|按下)[^\n。；]{0,24}?(保存|提交|持久化|应用|确定)[^\n。；]{0,12}?按钮/u.exec(text);
+  if (persistence && saveButton) {
+    const index = lines.findIndex(line => line.includes(saveButton[0]));
     if (index >= 0) needs.push({
       key: `need:ui:submit:${index + 1}`,
       name: `保存${container}`,
       operation: "update",
-      evidence: { type: "prd", file, loc: lineLoc(index + 1), quote: lines[index]!.trim() },
+      evidence: { type: "prd", file, loc: normalizedLineLoc(lines, sections, index + 1), quote: lines[index]!.trim() },
       context: { container, ...(page ? { page } : {}) },
-      trigger: `点击${button[1]}按钮`,
+      trigger: `点击${saveButton[1]}按钮`,
     });
   }
   return needs;
