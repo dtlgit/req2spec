@@ -1,48 +1,113 @@
 # Agent 规范
 
-本文件与 [README.md](./README.md) 是唯一规范载体：本文件管分析与输出，README 管安装、用法与架构。不另设设计文档或阶段文档；`skills/` 是可选手册，只引用不复制本规范。
+本文件与 [README.md](./README.md) 是唯一规范载体：本文件管分析与输出，README 管安装/用法/架构；不另设设计文档，`skills/` 只引用不复制。
 
 ## 目标
 
-统一需求 -> 前端交互 -> 数据需求 -> 完整请求/响应契约 -> **一份前端接口需求说明书**，供后端对齐。需求是主依据，Demo 可选且不限制接口范围；不接收后端文档，不提供差异比较或命名映射。工具只做静态分析，不隐式调用模型。图片只作第一环证据，不得跳过前端交互或数据需求直达契约。
+统一需求 -> 前端交互 -> 数据需求 -> 完整请求/响应契约 -> **一份前端接口需求说明书**，供后端对齐。需求是唯一主依据：文本、表格、口述、图片转写、Demo 可单用或混用。Demo 只作实现证据且不限制接口范围；不接收后端文档，不做差异比较或命名映射。工具只做静态分析，不隐式调用模型；不得跳过前端交互或数据需求直达契约。
+
+## 铁律
+
+三条准则即三条铁律，冲突时按 **准确 > 质量 > 效率** 取舍。
+
+1. **准确**：需求是唯一主依据，Demo 可选且不缩小接口范围；每句断言可回溯，`quote` 逐字、`loc` 用采集位置、不以标题充当引文；方法、路径、字段、事件、调用链、响应包裹无依据只标建议或待确认；示例与 mock 不证明必填，二手来源最高 `candidate`。
+2. **质量**：`checks-passed` 只表示可机检项通过，不是准确率也不是批准；阻塞未清零不发布，不替人审批，不为过门禁删需求、删接口、造证据或把 blocking 改 warning。
+3. **效率**：记录粒度不随输入粒度放大。同一事实只记一次，已归属即关闭，可推导的不另存；不重复免责声明与同构字段表；复杂度预算见 `tests/complexity-budget.test.ts`。准则不得跳过前端交互、数据需求或证据核查。
 
 ## 项目架构
 
 | 模块 | 职责 |
 |---|---|
-| `contract-schema` / `analysis-core` | 契约、语义校验、输入、hash、证据与分析模型 |
-| `prd-parser` / `demo-parser` | 原文、位置、章节、场景、字段、请求、事件与文件清单 |
+| `contract-schema` / `analysis-core` | 契约、语义校验、输入、hash 与证据 |
+| `prd-parser` / `demo-parser` | 章节、场景、字段、请求、事件与清单 |
 | `contract-builder` | 契约、`apiInventory`、`coverage`、`fieldAudit`、`quality`、渲染 |
 | `workflow-core` | 流水线、缓存、审核、发布、通知 |
 | `mcp-server` | stdio/HTTP、CLI；compact 9 个引用工具，full 8 个对象工具 |
 
-`doc-parser`、`diff-engine` 仅保留内部历史能力及共享工具。结构、模板、回归和验收材料分别在 `schemas/`、`templates/`、`fixtures/`、`golden/`。
+`doc-parser`、`diff-engine` 只保留内部能力与共享工具；结构、模板、回归材料分置于 `schemas/`、`templates/`、`fixtures/`、`golden/`。
 
 ## 增量优化规则
 
-1. 先读源码、模板和测试，只修改需求相关模块，保留已验证的接口、英文参数、嵌套结构、业务约束与原路径更新能力。
-2. 精简元数据、重复说明和空章节，不删接口、字段或异常。格式改动同步本文件、模板、渲染器和测试；`skills/` 只引用不复制规范；用法改动同步 README。
-3. 原子工具与流水线共用解析、构建和渲染；`render_contract_md` 不落盘。业务补充进入契约，不只改 Markdown。
-4. 使用 `contractSchema.parse()` 校验语义，不能以 JSON Schema 代替。相同来源及补充应产生确定结果，`traceId` 不参与业务一致性。
-5. 解析、构建、渲染或发布行为变化时更新 `packages/workflow-core/src/store.ts` 缓存版本；纯文档修改不刷新业务缓存。
-6. 不自动重写业务产物、历史快照或批准标注。交付运行 `npm run verify`、`npm run release:check`，说明验证范围及未完成验收。
+1. 先读源码、模板和测试，只改相关模块，保留已验证接口、英文参数、嵌套结构与业务约束。
+2. 精简重复说明与空章节，不删接口、字段或异常；格式改动同步本文件、模板、渲染器与测试，用法改动同步 README。
+3. 原子工具与流水线共用解析、构建、渲染；`render_contract_md` 不落盘；业务补充进契约，不只改 Markdown。
+4. 用 `contractSchema.parse()` 校验语义，不以 JSON Schema 代替；相同来源须产生确定结果，`traceId` 不参与一致性。
+5. 解析、构建或渲染行为变化时 bump 对应版本常量（`REQUIREMENT_PARSER_VERSION`、`IMAGE_PARSER_VERSION`、`DEMO_PARSER_VERSION`、`CONTRACT_BUILDER_VERSION`）；缓存键由其派生，纯文档改动不动版本。
+6. 不自动重写产物、快照或批准标注；交付运行 `npm run verify`、`npm run release:check` 并说明范围。
+
+## 统一输入与证据等级
+
+- 输入不限组合：文本、Markdown、DOCX/XLSX、转写、Demo 可单独或混用。缺少 Demo、字段表或路径只记来源限制，在文档说明声明一次。
+- 工具不读图：不做 OCR、不调用视觉模型。`ingest_prd` 只登记 PNG/JPEG/WebP（单张 ≤ 8 MiB、合计 ≤ 24 MiB、最多 8 张），返回 `imageRef` 与像素尺寸。
+- 两阶段提交：先提交图片与文本取得 `imageRef`；再在同一次 `ingest_prd` 提交图片和 `transcript`，绑定 `{ imageRef, hash }` 且相等；分开提交被拒绝。
+- 转写属二手来源，只作用于第一环。`evidence.type="image"` 含 `file`、`loc`（转写行号）、`imageRef`、`quote` 与可选 `region`，`quote` 须逐字来自转写；覆盖最高 `candidate`，`IMAGE_TRANSCRIPT_UNVERIFIED`/`IMAGE_REGION_MISSING` 为警告、`IMAGE_SOURCE_UNREADABLE` 为阻塞；换图即换复合 hash，旧 `prdHash` 失效须重建分析。
+
+### 证据硬规则
+
+1. `loc` 是归一化文本行号，不是原文件行号；DOCX/XLSX 引用前先核对 `sourceDocuments[].locations` 的映射。
+2. `quote` 逐字复制，保留标点与换行结构；不合并两段、不省略中间内容、不把多行压成一行。
+3. `file` 用采集返回的相对名，不带盘符、不带 `..`；省略时按本次来源匹配，多来源必须写明。
+4. 一条 evidence 只证一件事；跨章节结论拆成多条，引文行数远小于 `loc` 跨度时计入 `EVIDENCE_RANGE_LOOSE`。
+5. `prdHash` 必须等于本次 `ingest_prd` 的 hash，提供 Demo 时同时给 `demoHash`；来源变更后重新 ingest，不改旧 hash 蒙混。
+
+| 来源 | 最高覆盖状态 | 说明 |
+|---|---|---|
+| PRD 正文明确声明 | `source-declared` | 一手 |
+| Demo 显式请求 | `candidate` | 实现证据，不升级 |
+| 图片转写 | `candidate` | 转写不可自动核验 |
+| 静态推断字段（非源码观测） | `candidate` | 需人审 |
 
 ## 图片输入
 
-- 工具不读图：不做 OCR、不调用视觉模型、不据图像内容推断字段。`ingest_prd` 只登记 PNG/JPEG/WebP（单张 ≤ 8 MiB、合计 ≤ 24 MiB、最多 8 张），返回 `imageRef`、格式与像素尺寸，不返回识别文本。
-- 两阶段提交：先提交图片与文本需求取得 `imageRef`；再在同一次 `ingest_prd` 中同时提交图片和 `transcript`，绑定 `{ imageRef, hash }` 且两者相等。转写不得脱离同批登记的图片，分开提交会被拒绝。
-- 转写只作用于第一环"统一需求"，作为 `image-transcript` 来源参与章节、场景、需求与字段抽取；不得由转写直接产出接口或字段结论。
-- 证据用 `evidence.type="image"`，含 `file`、`loc`（转写文本行号）、`imageRef`、`quote` 与可选 `region`（像素坐标，左上原点）。`quote` 必须逐字来自转写；校验通过只证明转写里有这句话，不证明图像上写的就是这句。
-- 二手来源：图片来源的覆盖状态最高 `candidate`，不得 `source-declared`。`IMAGE_TRANSCRIPT_UNVERIFIED`、`IMAGE_REGION_MISSING` 为警告，`IMAGE_SOURCE_UNREADABLE` 为阻塞；警告不表示已核对。
-- 换图会改变复合 hash，旧 `prdHash` 立即失效；重新采集后重建 `businessAnalysis`，不得沿用旧分析。
+登记与两阶段提交流程见上节；工具只校验 hash、引文自洽与区域范围，识别由具备多模态能力的 Agent 完成。以下是转写本身的规范：
+
+- 转写作为独立来源（`format="image-transcript"`），与文本同构抽取章节、场景、需求与字段；证据 `type="image"` 含 `file`、`loc`（转写行号）、`imageRef`、`quote` 与可选 `region={x,y,w,h}`。
+- 转写格式：每个语义单元一段，`[IMAGE <imageRef> 区域 x,y,w,h]` + `原文：`逐字 + `不确定：`（难辨标 `[?]`）；同组控件合并，`region` 取并集；不合并无关区域、不猜字；口语化标注保留原话，判定留给 `businessAnalysis`。
+- 必写内容：原型/截图写页面、区域、控件文案与可见状态；状态图写状态与迁移条件；表头图写逐列显示名、顺序、单位、精度与是否汇总，不猜唯一键；时序图写参与者与步骤顺序，不把箭头当调用链。
+- 不可读（未登记、短边 < 320px、源文件缺失）为 `IMAGE_SOURCE_UNREADABLE` 阻塞：重新登记或补文字需求，不凭文件名推测内容。
+
+## 界面建模
+
+- `prd.uiModel` 从任意来源抽取控件组：`label`、`control`、`options[].selected`、`optionCount`、`container`、`page` 与逐行证据；它描述渲染，不是接口结论。
+- `shape="collection"` 表示同构选择组 ≥2：一个面板只对应一个查询回显接口和一个整体保存接口，禁止按控件逐个造接口；查询接口返回全部分组当前值供渲染。
+- 字段按组建模：组 → 对象或 `items[]` 条目，读写枚举取值一致。构建器把每个组映射到请求/响应字段，未覆盖的组汇总为一条缺口；不要逐条刷屏。
+
+## 需求归属与前端交互
+
+接口由“用户在哪个页面、做了什么、看到什么”推出，不从名词里抽取。判定顺序：用户动作产生需要服务端持久化或读取的数据 → `api`；只在本页展示且已随其他接口返回、或纯本地交互（展开、切页签、关闭弹窗、格式化）→ `frontend-only`；需要服务端但无字段/方法/路径依据 → `api` 加明确待确认项；看不懂 → `pending`（阻塞，回原文再判，不猜）。`pending` 不是垃圾桶，必须写清缺什么依据、需要谁确认。
+
+每个 `api` 需求必须回答四件事，缺一件即 `INTERACTION_NOT_MODELED`：
+
+| 要素 | 回答什么 | 反例 |
+|---|---|---|
+| `page` | 页面 / 弹窗 / 入口 | “系统”“后台” |
+| `trigger` | 触发动作：点击、进页、change、定时、滚动 | “使用该接口” |
+| `outcome` | 成功后用户看得见什么 | “返回成功”（技术结果不是可见结果） |
+| `failures` | 失败时看到什么、能否重试 | 有据却省略 |
+
+前置条件写 `preconditions`：登录态、权限角色、已选项、数据状态，有据才写。按操作查漏项：`read` + 对象数组 → 三态（loading/empty/error）、分页键与 total、筛选重置；`read` + 路径参数 → 不存在时的表现、返回后列表刷新；小枚举无筛选 → 缓存与选中回填；`create`/`update` → 提交后去向、重复提交防护；`delete` → 二次确认、删除后列表与选中项处理；`export` → 同步或异步及轮询下载；`upload` → 进度、大小与类型限制、失败重试；`auth` → 失败锁定、跳转、token 失效重放；定时/轮询 → 停止条件、页面隐藏时是否继续。设置/偏好类弹窗（口径、单位、显示列等）另查：生效范围、首次无配置的默认值、恢复默认、能否全不选、取消是否回滚，以及该配置对下游报表的影响（随查询下发还是服务端生效）。
+
+副作用必须写清：`refresh`、`invalidate`、`navigate`、`close`、`reset-form`、`keep-query`、`clear-selection`、`poll`、`retry`。写操作后没有任何副作用即用户看不到变化，属阻塞项。三个高频错误：把 Demo 的 `onSuccess: fetchList()` 写成“该接口用于刷新列表”（因果倒置，只能写“页面在新增成功后重新查询列表”）；把折叠、格式化、本地校验造成接口；把仅 import 或条件渲染的组件当触发事件（那是使用位置，须有事件绑定才算触发证据）。
 
 ## 分析与证据
 
-1. `ingest_prd` 后，用 `read_analysis` 无筛选从 `sources` offset 0 读至 `nextOffset=null`；再核对 `sections`、`scenarios`、`needs`。有 Demo 时读取相关 `sourceRecords`、事件与文件清单。分页用 `limit=12000`，后续按接口 ID 聚焦；字面 `query` 不能证明完整阅读。
-2. 按页面/入口归纳触发、前置条件、结果及有据异常，覆盖查询、写入、文件、权限和状态。逐章节/场景显式归属 `api`、`frontend-only`、`pending`；保留 PRD 独有需求，不为纯前端效果造接口。
-3. 补充 `businessAnalysis`：绑定当前 `prdHash`，有 Demo 才带 `demoHash`；每项有唯一 `id`、`name`、`disposition`、`reason`、`evidence`，通过 `targets` 关联章节/场景 ID、需求 key、请求或事件。接口补充 `frontend` 的 `page/trigger/outcome`，有据才写 `preconditions/failures`。
+1. 先读 `read_analysis` 的 `digest`：一次取得来源、`uiModel`、章节、场景、需求、字段与待确认项；再按 `focus` 读 `sources`/`sections` 取逐字引文，全文从 offset 0 用 `limit=12000` 读到 `nextOffset=null`，不带 `query`。有 Demo 再读 `sourceRecords` 与事件。验证建模用 `build_contract`/`render_contract_md`（不落盘），不要用 `run_pipeline` 当探针：每次成功运行都会新建一整套产物目录，失败的运行不会留下目录。
+2. 按页面/入口归纳触发、前置条件、结果与异常，覆盖查询、写入、文件、权限和状态；逐章节/场景显式归属 `api`、`frontend-only`、`pending`，保留 PRD 独有需求，不为纯前端造接口。
+3. 补充 `businessAnalysis`：绑定 `prdHash`，有 Demo 才带 `demoHash`；每项含唯一 `id`、`name`、`disposition`、`reason`、`evidence`，用 `targets` 关联章节/场景 ID、需求 key、请求或事件；接口项补 `frontend` 的 `page/trigger/outcome`，有据才写 `preconditions/failures`。
 4. 证据须来自本次采集，文件、行范围和摘录一致；拒绝过期 hash、虚构引用/使用位置、未知目标和歧义归属。事件或使用位置不代表调用链确认。
-5. 同一明确需求的跨组件候选可合并；不同显式请求和歧义项分别保留。来源名沿用原技术名；新英文名用 `fields[].design={sourceLabel,reason}`，`sourceLabel` 须在引用中，新 JSON key 优先 `camelCase`，明确标为建议。
+5. 同一需求的跨组件候选可合并，不同显式请求与歧义项分别保留。来源名沿用原技术名；新英文名用 `fields[].design={sourceLabel,reason}`，`sourceLabel` 须在引用中，新 key 优先 `camelCase` 并标为建议。
+
+### 业务补充的硬约束
+
+`businessAnalysis` 是严格结构：多一个键或少一个必填标量都会被整体拒绝，新版本报错会给出 `路径: 原因` 并一次列出多条。提交前对齐这五条，可避免整包重发：
+
+1. `targets` 只能引用 `ingest_prd`/`ingest_demo` 返回过的 ID（section/scenario id、need key、来源已声明的 `METHOD /path`、Demo request/interaction id）；自己设计的路径不是 target。
+2. 引用 section/scenario 时，该行引文必须出现在同一条需求的 `evidence` 里，目标与引文同行对齐。
+3. 带 `fields` 的需求只能有一个 API target，字段方向由它判定；同时引用多个接口会被拒绝。
+4. 字段名要么字面出现在自己的 `evidence.quote` 里，要么给 `design.sourceLabel`（`sourceLabel` 也必须在引文里）。统一响应封装（`code/message/data`）不建模，交给后端约定；`source:"convention"` 绑定不到 PRD 证据时删掉整组字段。
+5. 证据涉及读取或提交时不能标 `frontend-only`（会被判为压制显式接口）；判不准用 `pending`。
+
+`read_analysis` 只能读当前分析类型的视图：PRD 分析没有 `inventory`/`quality`/`coverage`，这些来自 `run_pipeline` 的结果；越界调用会返回可读视图清单。
 
 ### 字段核查
 
@@ -51,21 +116,47 @@
 - 保留类型、必填/必返、可空、枚举、分页、排序、汇总、权限、状态和错误规则。`example` 保留完整对象及异构数组；不由示例/mock 推断必填性。未知类型用 `unknown`，JSON 用 `null` 占位；语义补充置信度不超过 0.65。
 - 原文要求服务端配置表头时，核对 `column/columns` 原名、唯一列键、指标/多日变体、顺序、显示名、单位/精度，以及行、汇总、排序键对应关系；空数据/空值/缺失指标规则无依据则待确认。不能给每个列表自动注入表头。
 - `field-audit` 的 `missing/ambiguous/incomplete` 分别表示缺设计/唯一接口、归属歧义、结构不完整；`modeled` 只说明已声明数据需求有对应字段。`checklist`、`undeclaredRequirements` 暴露未声明清单，不猜缺少哪些业务字段，也不为消除提示造字段。
+- `type` 只有 `string`/`int`/`number`/`boolean`/`unknown`/`object`/`array`/`union`。日期、时间、金额、文件统一 `string`，格式与精度写进 `desc`；`object` 必须有 `children`，`array.items.name` 必须是 `$item`，`union.variants[].name` 必须是 `$variant` 且至少 2 个；`unknown` 是阻塞项，不是安全出口。
+- `path` 只写结构：数组用 `$item`、联合用 `$variant`、动态字典键保留一层 `$item` 并在 `desc` 说明键含义；HTTP 位置写 `location`，不写进 `path`。
+- 四个事实分开写：`type` 看显式声明/Demo 类型/示例值（示例只给候选类型）、`required` 只认显式声明、`nullable` 要显式允许 null、`enum` 要显式列出（`0/1` 布尔语义需有据，不自行映射）。必填性无据时写保守值并记录，不用猜测消除 `FIELD_FACT_UNCONFIRMED`。
+- 双向核对：每个 `dataNeeds.fieldPaths` 能在 `fields` 找到，每个业务字段能回溯到某条数据需求；找不到归属通常是需求漏列。
+- 反例：示例出现 `total` 就写 `required: true`；把 `data.list` 拍平成 `list`；统一加 `{code,msg,data}`；请求参数只写 `{}`（未识别参数不等于无参数）；数组建模成 `object`；枚举只写 `0/1` 不写语义。
 
 ### 质量与准确性
 
-- 发布前读 `quality`、`inventory`、`field-audit`、`endpoints`、`coverage`，回原文解决问题。`apiInventory` 保留名称、作用、操作、方法/路径、依据、位置和 `source-declared/prd-only/candidate/pending` 状态；`/__proposal/` 不展示为真实地址。
-- `coverage` 核对已抽取项去向及文件支持情况，保留 `sourceIssues`；`known-items-accounted` 不表示完整理解。`quality` 独立检查语义补充、章节/场景核对、交互、待归属、漏字段、未知类型及不支持文件。
-- `qualityMode: "draft"` 默认保存未验证草稿；`strict` 有阻塞则不发布、不覆盖旧文档。未知必填/必返和解析限制保留警告。`draft/needs-review/checks-passed` 是检查状态，`accuracyClaim: "not-measured"` 不变。
-- 不以随意关联章节、错判纯前端或漏列数据需求绕过门禁。结构、引用、置信度、工程测试及人工确认均不能证明业务准确率；审核绑定项目、作用域、baseline/revision，排他写入，须真人明确提供 `confirmed: true`、`confirmedBy`、`reason`。确认不提高置信度、不消除阻塞，Agent 不替人审批。
-- 调优用经授权真实标注，产品/前端/后端核对交互、接口、字段和证据，记录审核人、时间、来源 hash；按项目分离调优集与独立验收集。覆盖 CRUD、权限/状态/异常、嵌套/动态报表、多来源冲突。
-- 冻结来源、标注、提示词、模型/采样配置，多次运行比较静态抽取与 Agent 补充。跟踪接口/字段 precision、recall、事实错误、无据输出、未决项保留和关键漏项；交互、异常、提案语义等价仍需独立人工核对。由团队批准门槛，将失败案例加入回归，均值提升不抵消关键退化。
+- 发布前读 `quality`、`inventory`、`field-audit`、`endpoints`、`coverage` 并回原文解决。`apiInventory` 保留名称、作用、操作、方法/路径、依据、位置与 `source-declared/prd-only/candidate/pending`；`/__proposal/` 不是真实地址。`coverage` 核对去向与文件支持，`known-items-accounted` 不代表完整理解；`attributed` 为已归属接口、等级仍候选，不逐项核对，`candidate` 为未判定项；`quality` 独立检查语义补充、章节/场景核对、交互、待归属、漏字段、未知类型与不支持文件。
+- `qualityMode: "draft"` 保存未验证草稿；`strict` 有阻塞则不发布、不覆盖旧文档；未知必填/必返与解析限制保留警告。`draft/needs-review/checks-passed` 是检查状态，`accuracyClaim: "not-measured"` 不变。
+- 不以随意关联章节、错判纯前端或漏列数据需求绕过门禁；结构、引用、置信度、工程测试和人工确认都不证明业务准确率。审核绑定项目、作用域与 baseline/revision，排他写入，须真人提供 `confirmed: true`、`confirmedBy`、`reason`；确认不提高置信度、不消除阻塞，Agent 不替人审批。
+- 审核队列只收决策点：候选接口、解析歧义、未归属、命名冲突。需求推导的低置信字段折叠为接口级 `LOW_CONFIDENCE_FIELDS×n`；Demo 观测字段保留字段项以支持 `correct`。
+- 调优用经授权真实标注（审核人、时间、来源 hash），按项目分离调优集与独立验收集，覆盖 CRUD、权限/状态/异常、嵌套/动态报表与多来源冲突。冻结来源、标注、提示词与模型/采样配置，多次运行比较静态抽取与 Agent 补充，跟踪接口/字段 precision、recall、事实错误、无据输出、未决项与关键漏项；均值提升不抵消关键退化。
+
+## 质量码
+
+`quality.issues[].code` 是修复入口，改完必须重新构建，不手改分析 JSON。`status` 判定：无可用 `businessAnalysis` → `draft`；存在 blocking → `needs-review`；无 blocking → `checks-passed`。
+
+- `SEMANTIC_ANALYSIS_MISSING`（blocking）：缺少可用的 `businessAnalysis.requirements`。逐章节、逐场景产出 requirement 并绑定当前 `prdHash`，不用零散字段或 Demo 请求凑数。
+- `SOURCE_NOT_REVIEWED`（blocking）：某章节未被任何 requirement 的 `targets` 命中，或引文未覆盖整节。补 requirement 与 `targets`；半覆盖不算核对。
+- `SCENARIO_NOT_REVIEWED`（blocking）：`frontendScenarios` 或 `needs` 推导出的场景未被核对。逐场景给 `disposition` 与理由，不合并成一条。
+- `INTERACTION_NOT_MODELED`（blocking）：接口关联 requirement 缺 `frontend`。补 `page/trigger/outcome`，有据再补 `preconditions/failures`。
+- `API_NOT_MODELED`（blocking）：`coverage` 仍有 `pending` 项，或契约完全没有接口。逐条判为 api / frontend-only 并写理由；纯前端需求也不得发布空文档。
+- `FIELD_NOT_MODELED`（blocking）：字段 `type` 为 `unknown`，或 `field-audit` 出现 `missing/ambiguous/incomplete`。回原文补类型与结构，无法确定时保留 `unknown` 并在需求说明写缺什么依据。
+- `FIELD_FACT_UNCONFIRMED`（warning）：`required === null` 或标记 `x-required-unknown`/`x-required-from-example`。同一接口的未确认必填/必返聚合成一条并列出字段，不逐字段刷屏；查显式校验规则或需求声明，仍无据保持未确认，不用示例“确认”。
+- `NAMING_CONVENTION_DRIFT`（warning）：契约声明的 `namingStyle` 与实际字段名不一致（如声明 `snake_case` 却输出 `camelCase`）。统一命名或改约定，不用警告长期掩盖。
+- `SOURCE_LIMITATION`（warning；`unsupported` 文件为 blocking）：来源存在解析限制。warning 在文档说明保留，blocking 项在 `需求缺口` 逐文件列出，不猜其内容。
+- `EVIDENCE_RANGE_LOOSE`（warning）：`evidence.loc` 行范围远大于引文（≥10 行且超过引文行数 4 倍）。收窄到真正包含该句的行。
+- `IMAGE_TRANSCRIPT_UNVERIFIED`（warning）：存在图片证据。不可消除，转写忠实性只能人审，不通过改写 quote 或删证据“消除”。
+- `IMAGE_REGION_MISSING`（warning）：图片证据缺 `region` 或区域越界。补像素坐标（左上原点，`x+w`、`y+h` 不超登记尺寸），无法定位则移除该证据。
+- `IMAGE_SOURCE_UNREADABLE`（blocking）：图片未登记、短边 < 320px 或源文件不可用。重新登记或补文字需求，不用占位图或凭记忆重写。
+
+修复顺序：先 `SEMANTIC_ANALYSIS_MISSING`，再 `SOURCE_NOT_REVIEWED`/`SCENARIO_NOT_REVIEWED`，再 `API_NOT_MODELED`，再 `INTERACTION_NOT_MODELED`，最后 `FIELD_NOT_MODELED`/`FIELD_FACT_UNCONFIRMED`；`SOURCE_LIMITATION` 无法消除时如实记录。任何一步都不允许删需求、删接口、把 blocking 改成 warning 或伪造 evidence。
 
 ## 输出格式规范
 
 直接使用[模板](./templates/frontend-confirmation.v0.1.md)及渲染结果，结构冻结，不另写简版、重排、改编号或增全局约定/审核记录/附录。技术 key 英文，业务说明中文；精简重复文字，不压缩契约。
 
-固定顺序：`文档说明`（来源、建议边界、问题数、质量状态）-> `接口需求总览` -> `前端交互与接口映射` -> 按新增/删除/修改/查询及实际业务动作分组的接口详情 -> 有实际缺口才输出 `需求缺口`。不显示空组/空表。
+固定顺序：`文档说明`（输入类型与证据等级、建议边界、问题数、质量状态）-> `接口需求总览` -> `前端交互与接口映射` -> 按新增/删除/修改/查询及实际业务动作分组的接口详情 -> 有实际缺口才输出 `需求缺口`。不显示空组/空表。
+
+`需求状态` 仅四种：`需求依据`（无实现证据）、`PRD 要求，Demo 未实现或未关联`、`候选接口，边界待确认`、`源码声明，发布状态待确认`。同因只留一条；来源级缺失在文档说明声明一次，不进入 `需求缺口`，也不逐字段免责。
 
 表头：
 
@@ -73,21 +164,25 @@
 - 映射：`页面 / 控件 | 交互 / 使用场景 | 接口需求 | 关联状态 | 来源位置`
 - 请求：`参数 | 类型 | 必填 | 说明 | 约束 / 状态 | 来源 / 使用位置`
 - 响应：`参数 | 类型 | 必返 | 说明 | 约束 / 状态 | 来源 / 使用位置`
+- 列裁剪：`约束 / 状态` 全空、`来源 / 使用位置` 全同值时该列不渲染，来源在表下写一次“全部字段来源：…”。
+- 同构复用：请求体与响应 `data` 完全同构且 ≥3 项时只定义一次，后出现的接口写“与 EP-xxx 的请求/响应字段同构（n 项）”，只列差异。
 
 逐接口：**作用 -> 请求方式 -> 接口路径 -> 请求格式 -> 业务依据 -> 使用位置 -> 请求参数 -> 请求示例 -> 响应参数 -> 响应结构示例 -> 需求说明（真实未决项）。**
 
-- 映射区分真实事件、仅使用位置、候选、调用链待核对与纯前端效果。无 Demo 明确未提供，有 Demo 仍保留未关联的 PRD 独有项。
-- 方法/路径无依据则标建议/待确认；未识别参数不等于无参数，未知响应包裹不注入 `code/msg/data`。
-- 请求格式区分 query、JSON、urlencoded、multipart、文本；Content-Type 只据显式声明、`JSON.stringify/FormData/URLSearchParams`、原生表单或已声明接口的需求说明，冲突/建议须标注。
-- 请求/响应各用标准 fenced `json`，保留英文 key、完整层级和真实结构值。简单 GET 可补 URL 编码，复杂数组序列化待确认，上传不伪造二进制。
+- 映射区分真实事件、仅使用位置、候选、调用链待核对与纯前端效果。未关联实现时写 `需求页面` 与 `需求依据，实现未关联`，不逐行声明缺少 Demo；有 Demo 仍保留未关联需求。
+- 同一页面与同一接口只出现一行：需求推导行已说明的页面不再补“使用位置”，按 `页面 / 控件` 去重。`使用位置` 只写 Demo 组件，需求文档不是控件；没有实现证据时写“未取得实现证据，仅记录需求来源”。
+- 业务依据只展示业务原文：去掉 `[IMAGE …]` 包装与 `不确定：` 行，引文仍按原始 `loc` 追溯；无标题来源按区域首行命名，不并成“PRD”。
+- 方法/路径无依据则标建议/待确认；未识别参数不等于无参数，参数表为空只写一行“未声明…不代表接口无参数”；未知响应包裹不注入 `code/msg/data`。
+- 请求格式区分 query、JSON、urlencoded、multipart、文本；Content-Type 只据显式声明、`JSON.stringify/FormData/URLSearchParams`、原生表单或已声明需求，冲突/建议须标注。
+- 请求/响应各用标准 fenced `json`，保留英文 key、层级与真实值。GET 单标量参数不补 URL 示例；复杂数组序列化待确认，上传不伪造二进制。
 - 来源/位置在接口内说明；hash、审计明细、缓存、历史和审核信息留在“分析文件”。
 
 ## 发布与安全
 
-- 唯一主文档在 `<root>/<project>-<feature>/<feature>前端接口需求说明书.md`，标题/文件名不加“功能”二字；分析 JSON、`latest.json`、`state/`、不可变 `runs/` 集中在“分析文件”，不建“最终产物”目录。`project` 或 `feature` 含连字符时目录名追加 12 位摘要消歧，实际路径一律用返回值，不手工拼接。
+- 先建 `<root>/<project>-<feature>/`（含连字符加 12 位摘要），主文档放根，标题/文件名不加“功能”二字。`分析文件/` 根只留 `frontend.contract.json`、`api-inventory.json`、`coverage.json`、`field-audit.json`、`analysis-quality.json`、`latest.json`；评审/运行在 `state/`，补丁与快照在 `runs/`。每次发布按 manifest 删掉不再产出的旧生成文件，保留可复用分析文件、用户文件与历史。
 - 先读旧文档，更新用 `publication.updateTarget` 或 `existingFeatureDirectory`，绑定原项目/功能，不另建副本；错误或旧两级目录直接拒绝，不自动迁移。
-- 输入根用 `outputs.outputRootDirectory`；`outputs.outputDirectory/projectDirectory/finalDirectory` 是 `featureDirectory` 兼容别名。使用返回路径，不手工拼接。省略 `feature` 时新运行用 `project`，已有目录从 manifest 恢复。
-- 发布 `created/updated/unchanged`；相同内容不重写主文档、不新增历史。只清理 manifest 追踪的当前旧比较文件，报告 `removedLegacyFiles`，不动用户文件/历史。重生成不合并手工润色；业务补充进契约，纯文字改原 `document1File`。
-- 输入支持和限额见 README。不得执行 Demo/宏；不得在工具侧 OCR 图片，图片只能按“图片输入”由 Agent 转写并绑定；不得把可读 TS 误报为 React 支持。未知表达式、运行时调用图、动态 DOM/路由、复杂数据流与 alias 保留未知项。
+- 输入根用 `outputs.outputRootDirectory`；`outputDirectory/projectDirectory/finalDirectory` 是 `featureDirectory` 兼容别名，路径一律用返回值。省略 `feature` 时新运行用 `project`，已有目录从 manifest 恢复。
+- 发布 `created/updated/unchanged`；相同内容不重写主文档、不新增历史；只清理 manifest 追踪的旧比较文件并报告 `removedLegacyFiles`，不动用户文件与历史。重生成不合并手工润色；业务补充进契约，纯文字改原 `document1File`。
+- 输入支持和限额见 README。不得执行 Demo/宏；工具侧不 OCR，图片只能按“统一输入与证据等级”由 Agent 转写并绑定；不得把可读 TS 误报为 React 支持。未知表达式、运行时调用图、动态 DOM/路由、复杂数据流与 alias 保留未知项。
 - 默认离线，`--offline/MCP_OFFLINE=1` 在 DNS 前禁 URL 和通知。联网仅处理显式公共 HTTP(S) 输入，逐跳校验并固定 DNS，不追外部 `$ref`。
-- stdio stdout 仅 MCP，日志 stderr；HTTP 回环、无会话/SSE/OAuth，保留 Host 校验、拒绝浏览器 Origin、body 上限 32 MiB。源材料、分析和状态同级保护。
+- stdio stdout 仅 MCP，日志 stderr；HTTP 回环、无会话/SSE/OAuth，保留 Host 校验、拒绝浏览器 Origin、body ≤ 32 MiB。源材料、分析与状态同级保护。

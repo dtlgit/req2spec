@@ -11,10 +11,11 @@ async function document(name: string) {
 
 describe("project documentation ownership", () => {
   it("keeps the central documents concise", async () => {
-    // Anti-bloat thresholds, not targets: they only stop the two carriers from absorbing reference material.
+    // Anti-bloat thresholds, not targets: AGENT.md carries the rules that used to live in skills/references,
+    // so its budget is larger; both caps only stop the two carriers from absorbing further reference material.
     const limits = new Map([
-      ["AGENT.md", 6_300],
-      ["README.md", 5_800],
+      ["AGENT.md", 13_000],
+      ["README.md", 6_000],
     ]);
     for (const [name, limit] of limits) {
       const markdown = await document(name);
@@ -48,6 +49,10 @@ describe("project documentation ownership", () => {
     for (const markdown of [agent, readme]) {
       expect(markdown).not.toMatch(/\]\([^)]*docs\/(?:field-quality|accuracy-tuning|framework-support)\.md/);
     }
+    const skill = await document("skills/interface-contract-analysis/SKILL.md");
+    expect(skill).toContain("AGENT.md");
+    expect(skill).toContain("README.md");
+    expect(skill).not.toMatch(/references\//);
   });
 
   it("removes superseded pages instead of keeping copies of the central documents", async () => {
@@ -68,7 +73,8 @@ describe("project documentation ownership", () => {
       const links = [...markdown.matchAll(/\]\(([^)]+)\)/g)]
         .map(([, target]) => new URL(target!, base))
         .filter(target => target.protocol === "file:");
-      expect(links.length).toBeGreaterThan(0);
+      // SKILL.md is copied into projects, so it names the packaged AGENT.md in prose instead of linking.
+      if (!name.endsWith("SKILL.md")) expect(links.length).toBeGreaterThan(0);
       for (const target of links) {
         await expect(access(fileURLToPath(target))).resolves.toBeUndefined();
         if (target.hash) {

@@ -48,7 +48,7 @@ try {
   if (!run.includes("outputDirectory")) throw new Error("Installed offline pipeline failed");
   const outputs = JSON.parse(run);
   const latest = JSON.parse(await readFile(outputs.latestFile, "utf8"));
-  const result = JSON.parse(await readFile(path.join(outputs.analysisDirectory, latest.runDirectory, "分析文件", "run.json"), "utf8"));
+  const result = JSON.parse(await readFile(path.join(outputs.analysisDirectory, latest.runDirectory, "分析文件", "state", "run.json"), "utf8"));
   if (outputs.featureDirectory !== path.join(directory, "req2spec-output", projectFeatureFolder("synthetic-installed-smoke", "签到")) ||
     outputs.projectDirectory !== outputs.featureDirectory ||
     outputs.finalDirectory !== outputs.featureDirectory ||
@@ -58,6 +58,14 @@ try {
   const quality = JSON.parse(await readFile(outputs.qualityFile, "utf8"));
   if (quality.status !== "draft" || quality.summary.accuracyClaim !== "not-measured") throw new Error("Installed quality audit missing");
   if ((await readdir(outputs.featureDirectory)).includes("最终产物")) throw new Error("Installed pipeline created a legacy final folder");
+  const analysisEntries = await readdir(outputs.analysisDirectory);
+  for (const name of ["frontend.contract.json", "api-inventory.json", "coverage.json", "field-audit.json",
+    "analysis-quality.json", "latest.json", "state", "runs"]) {
+    if (!analysisEntries.includes(name)) throw new Error(`Installed analysis layout is missing ${name}`);
+  }
+  if (analysisEntries.some(name => ["document1.diff", "run.json", "review-context.json", "review-queue.json"].includes(name))) {
+    throw new Error("Installed analysis root kept transient or state files");
+  }
   if (await readFile(outputs.document1File, "utf8") !== await readFile(path.join(outputs.runDirectory, path.basename(outputs.document1File)), "utf8")) {
     throw new Error("Installed final document differs from its committed snapshot");
   }
@@ -75,7 +83,7 @@ try {
   const requirementsRun = JSON.parse(npm(["exec", "--offline", "--", "req2spec", "run",
     "--config", "requirements-config.json", "--offline"]));
   const requirementsReport = await readFile(requirementsRun.document1File, "utf8");
-  if (!requirementsReport.includes("查询订单列表") || !requirementsReport.includes("未提供 Demo") ||
+  if (!requirementsReport.includes("查询订单列表") || !requirementsReport.includes("依据：需求材料（未取得实现证据）") ||
     !requirementsReport.includes("needs.docx:段落")) throw new Error("Installed DOCX / requirements-only pipeline failed");
   const client = new Client({ name: "release-smoke", version: "0.1.0" });
   const transport = new StdioClientTransport({ command: process.execPath,

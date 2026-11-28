@@ -1,4 +1,5 @@
 import path from "node:path";
+import { access, readdir, rm } from "node:fs/promises";
 import { z } from "zod";
 import { AnalysisError, businessAnalysisSchema, demoAnalysisSchema, offlineMode, prdAnalysisSchema, readDemoFiles, withOffline } from "@req2spec/analysis-core";
 import { contractSchema, contractStructureSchema } from "@req2spec/schema";
@@ -35,6 +36,11 @@ export const pipelineResultSchema = z.strictObject({
   project: z.string(), feature: z.string(), frontend: contractStructureSchema,
   document1: z.string(), review: reviewQueueSchema, reviewContext: reviewContextSchema.omit({ backend: true, diff: true }),
   cache: z.strictObject({ hits: z.array(z.string()), misses: z.array(z.string()) }),
+  timings: z.strictObject({
+    parse: z.number().nonnegative().describe("Milliseconds reading and analyzing requirements plus Demo"),
+    build: z.number().nonnegative().describe("Milliseconds building the contract"),
+    render: z.number().nonnegative().describe("Milliseconds rendering the Markdown document"),
+  }).describe("Per-stage milliseconds for uncached work; a cached stage is near zero, so a slow run shows where the time went"),
   durationMs: z.number().nonnegative(), withinFiveMinutes: z.boolean(), offline: z.boolean(),
   outputs: outputPathsSchema.optional(),
   publication: publicationSchema.optional(),
@@ -66,11 +72,43 @@ export async function resolvePipelineInput(input: unknown) {
   }
   return parsed;
 }
+async function exists(directory: string) {
+  try { await access(directory); return true; } catch { return false; }
+}
+
+// A rejected run leaves nothing but its own parse cache, so the folder and its parent must go too.
+async function discardUnpublishedRun(directory: string) {
+  const entries = await readdir(directory, { recursive: true }).catch(() => undefined);
+  if (!entries) return;
+  const prefix = path.join(ANALYSIS_DIRECTORY, "state").toLowerCase();
+  const foreign = entries.some(entry => {
+    const name = entry.toLowerCase();
+    return !prefix.startsWith(name) && !name.startsWith(prefix);
+  });
+  if (foreign) return;
+  await rm(directory, { recursive: true, force: true }).catch(() => {});
+}
+
 export async function runPipeline(input: unknown): Promise<PipelineResult> {
   const parsed = await resolvePipelineInput(input);
   const feature = parsed.feature ?? parsed.project;
   const layout = outputLayout(parsed.project, parsed.outputDirectory, parsed.stateDirectory, feature);
   const { stateDirectory } = layout;
+  const freshFeature = !(await exists(layout.featureDirectory));
+  const freshRoot = !(await exists(layout.outputRootDirectory));
+  try {
+    return await runStages();
+  } catch (error) {
+    if (freshFeature) {
+      await discardUnpublishedRun(layout.featureDirectory);
+      if (freshRoot && (await exists(layout.outputRootDirectory))
+        && (await readdir(layout.outputRootDirectory).catch(() => ["keep"])).length === 0) {
+        await rm(layout.outputRootDirectory, { recursive: true, force: true }).catch(() => {});
+      }
+    }
+    throw error;
+  }
+  async function runStages(): Promise<PipelineResult> {
   return withOffline(parsed.offline, async () => {
     const start = performance.now();
     const cache = new ContentCache(stateDirectory);
@@ -82,10 +120,12 @@ export async function runPipeline(input: unknown): Promise<PipelineResult> {
       const demoSource = await readDemoFiles(parsed.demo.path, [path.resolve(parsed.outputDirectory), layout.outputDirectory, stateDirectory]);
       demo = await cache.get("demo", { hash: demoSource.hash, inventory: demoSource.inventory }, demoAnalysisSchema, () => analyzeDemoSnapshot(demoSource));
     }
+    const parsedAt = performance.now();
     const buildInput = { project: parsed.project, prd, demo, generatedAt: parsed.generatedAt,
       ...(parsed.conventions ? { conventions: parsed.conventions } : {}),
       ...(parsed.businessAnalysis ? { businessAnalysis: parsed.businessAnalysis } : {}) };
     const frontend = await cache.get("frontend", buildInput, contractSchema, () => buildContract(buildInput));
+    const builtAt = performance.now();
     const reviewContext = { frontend, stateDirectory };
     const reviewed = await applyReviews(reviewContext);
     const { coverage, apiInventory } = buildCoverage({ contract: reviewed.frontend, prd, demo, businessAnalysis: parsed.businessAnalysis });
@@ -96,14 +136,17 @@ export async function runPipeline(input: unknown): Promise<PipelineResult> {
       ...(prdSource.documents.length === 1 && prdSource.documents[0]!.inputPath ? { prdFile: prdSource.documents[0]!.inputPath } : {}),
       requirementFiles: Object.fromEntries(prdSource.documents.flatMap(document => document.inputPath ? [[document.fileName, document.inputPath]] : [])),
     };
+    const renderStart = performance.now();
     const document1 = await cache.get("document1", { contract: reviewed.frontend, sourcePaths, feature, coverage, apiInventory, quality }, z.string(),
       () => renderContractMd({ contract: reviewed.frontend, sourcePaths, feature, coverage, apiInventory, quality }));
     const durationMs = Math.round(performance.now() - start);
     return pipelineResultSchema.parse({
       project: parsed.project, feature, frontend: reviewed.frontend, document1,
       review: reviewed.queue, reviewContext, cache: { hits: cache.hits, misses: cache.misses },
+      timings: { parse: Math.round(parsedAt - start), build: Math.round(builtAt - parsedAt), render: Math.round(performance.now() - renderStart) },
       coverage, apiInventory, fieldAudit, quality,
       durationMs, withinFiveMinutes: durationMs <= 300_000, offline: offlineMode(),
     });
   });
+  }
 }

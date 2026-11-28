@@ -97,6 +97,34 @@ describe("independent analysis quality checks", () => {
       code: "FIELD_NOT_MODELED", subject: `${contract.endpoints[0]!.id}:response:success.success:type`, severity: "blocking",
     }));
   });
+  it("warns when a citation claims a range far wider than its own quote", () => {
+    const value = input(), requirement = value.businessAnalysis.requirements[0]!;
+    requirement.evidence = [...requirement.evidence, { type: "prd", file: "prd.md", loc: "L1-L14", quote: "页面异常时保留重试入口。" }];
+    const { quality } = audit(value);
+    expect(quality.issues).toContainEqual(expect.objectContaining({
+      code: "EVIDENCE_RANGE_LOOSE", severity: "warning", subject: "business:query:L1-L14",
+    }));
+    expect(quality.status).toBe("checks-passed");
+  });
+  it("reports unconfirmed requiredness once per endpoint and flags naming drift against conventions", () => {
+    const value = input(), requirement = value.businessAnalysis.requirements[0]!;
+    const evidence = requirement.dataNeeds![0]!.evidence;
+    const design = (sourceLabel: string) => ({ sourceLabel, reason: "界面控件对应的建议英文名" });
+    requirement.fields = [
+      { scope: "business:query", path: ["filterOptions"], type: "object", required: null, nullable: false, enum: [],
+        desc: "筛选选项", role: "submit", source: "prd", evidence, confidence: 0.6, usage: [], direction: "request",
+        design: design("点击查询按钮") },
+      { scope: "business:query", path: ["filterOptions", "accountId"], type: "string", required: null, nullable: false, enum: [],
+        desc: "账户标识", role: "submit", source: "prd", evidence, confidence: 0.6, usage: [], direction: "request",
+        design: design("点击查询按钮") },
+    ];
+    const { quality } = audit(value);
+    const codes = quality.issues.map(issue => issue.code);
+    expect(quality.issues.filter(issue => issue.code === "FIELD_FACT_UNCONFIRMED")).toHaveLength(1);
+    expect(quality.issues.find(issue => issue.code === "FIELD_FACT_UNCONFIRMED")!.subject).toMatch(/:required$/);
+    expect(codes).toContain("NAMING_CONVENTION_DRIFT");
+    expect(quality.issues.find(issue => issue.code === "NAMING_CONVENTION_DRIFT")!.message).toContain("filterOptions");
+  });
   it("continues to reject stale hashes, forged quotes and unknown targets before audit", () => {
     for (const kind of ["hash", "quote", "target"] as const) {
       const value = input();

@@ -6,7 +6,7 @@ import { AnalysisError, requireNetwork, withOffline } from "@req2spec/analysis-c
 import { checkBudget, digest, stable } from "@req2spec/diff-engine";
 import { atomicWrite, locked, missing, projectFile, readState, safeDirectory } from "./store.js";
 import { pipelineInputSchema, resolvePipelineInput, runPipeline, type PipelineResult } from "./pipeline.js";
-import { ANALYSIS_DIRECTORY, featureFolder, outputLayout, outputManifestSchema } from "./layout.js";
+import { ANALYSIS_DIRECTORY, ANALYSIS_FILES, STATE_FILES, featureFolder, outputLayout, outputManifestSchema } from "./layout.js";
 
 export const workflowInputSchema = z.strictObject({
   pipeline: pipelineInputSchema,
@@ -38,7 +38,8 @@ async function removeGeneratedFile(file: string) {
     const stat = await lstat(file);
     if (!stat.isFile() || stat.isSymbolicLink()) throw new AnalysisError("UNSUPPORTED_INPUT", "Output target must be a regular non-symlink file");
     await unlink(file);
-  } catch (error) { if (!missing(error)) throw error; }
+    return true;
+  } catch (error) { if (!missing(error)) throw error; return false; }
 }
 async function documentStatus(file: string, text: string): Promise<"created" | "updated" | "unchanged"> {
   await safeDirectory(path.dirname(file));
@@ -70,24 +71,23 @@ export async function writeOutputs(result: PipelineResult, outputDirectory: stri
     const current = { project: result.project, feature: result.feature, document1: result.document1 };
     const document1Changed = previous?.document1 !== result.document1;
     const document1File = path.join(layout.featureDirectory, document1Name);
-    const removedLegacyFiles = [document2Name,
-      ...["backend.contract.json", "diff.json", "api-audit.md"].map(name => `${ANALYSIS_DIRECTORY}/${name}`)]
-      .filter(relative => latest?.files.includes(relative))
-      .map(relative => path.join(layout.featureDirectory, relative));
     const publication: NonNullable<PipelineResult["publication"]> = {
       document1: { file: document1File, status: await documentStatus(document1File, result.document1) },
-      ...(removedLegacyFiles.length ? { removedLegacyFiles } : {}),
       updateTarget: { project: result.project, feature: result.feature, outputDirectory: layout.outputRootDirectory,
         existingFeatureDirectory: layout.featureDirectory, stateDirectory: layout.stateDirectory },
     };
-    const document1Diff = createTwoFilesPatch(`${document1Name}.previous`, document1Name, previous?.document1 ?? "", result.document1, "", "", { context: 3 });
+    // A first publication has no previous document: a full-file add is not a reviewable change.
+    const document1Diff = previous === undefined ? "# 首次发布，无历史版本可比较\n"
+      : createTwoFilesPatch(`${document1Name}.previous`, document1Name, previous.document1, result.document1, "", "", { context: 3 });
+    // Reusable analysis stays directly in 分析文件; review and runtime metadata are state, not analysis.
     const analysis: Record<string, string> = {
       "frontend.contract.json": stable(result.frontend) + "\n",
       "api-inventory.json": stable(result.apiInventory) + "\n",
       "coverage.json": stable(result.coverage) + "\n",
       "field-audit.json": stable(result.fieldAudit) + "\n",
       "analysis-quality.json": stable(result.quality) + "\n",
-      "document1.diff": document1Diff,
+    };
+    const state: Record<string, string> = {
       "review-context.json": stable(result.reviewContext) + "\n",
       "review-queue.json": stable(result.review) + "\n",
       "run.json": stable({ project: result.project, feature: result.feature, cache: result.cache, durationMs: result.durationMs,
@@ -95,16 +95,18 @@ export async function writeOutputs(result: PipelineResult, outputDirectory: stri
         document1Changed, reviewPending: result.review.pending, quality: result.quality.summary,
         qualityStatus: result.quality.status }) + "\n",
     };
-    const final = { [document1Name]: result.document1 };
-    const artifacts: Record<string, string> = Object.fromEntries([
-      ...Object.entries(analysis).map(([name, text]) => [`${ANALYSIS_DIRECTORY}/${name}`, text]),
-      ...Object.entries(final),
-    ]);
+    const visible: Record<string, string> = {
+      ...Object.fromEntries(Object.entries(analysis).map(([name, text]) => [`${ANALYSIS_DIRECTORY}/${name}`, text])),
+      ...Object.fromEntries(Object.entries(state).map(([name, text]) => [`${ANALYSIS_DIRECTORY}/state/${name}`, text])),
+      [document1Name]: result.document1,
+    };
+    // The immutable snapshot also keeps the change patch, which is never published at the analysis root.
+    const artifacts: Record<string, string> = { ...visible, [`${ANALYSIS_DIRECTORY}/document1.diff`]: document1Diff };
     // Runtime timings and version patches must not create a new history entry on a warm rerun.
     const revision = digest(Object.fromEntries(Object.entries(artifacts).filter(([name]) => !transientArtifact(name)))).slice(7);
     const relativeRun = `runs/${revision}`;
     const runDirectory = path.join(layout.analysisDirectory, "runs", revision);
-    const files = Object.keys(artifacts);
+    const files = Object.keys(visible);
     const manifest = { project: result.project, feature: result.feature, revision, runDirectory: relativeRun, files };
     const snapshotFile = path.join(runDirectory, "manifest.json");
     const savedSnapshot = await readState(snapshotFile);
@@ -115,12 +117,22 @@ export async function writeOutputs(result: PipelineResult, outputDirectory: stri
       if (stable(latestSchema.parse(savedSnapshot)) !== stable(manifest)) throw new AnalysisError("INVALID_INPUT", "History manifest mismatch");
       await verifySnapshot(runDirectory, artifacts);
     }
-    for (const [name, text] of Object.entries(artifacts)) {
+    for (const [name, text] of Object.entries(visible)) {
       if (name === document1Name && publication.document1.status === "unchanged") continue;
       await atomicWrite(path.join(layout.outputDirectory, name), text);
     }
-    // Remove only previously published optional files, never arbitrary user files or historical runs.
-    for (const file of removedLegacyFiles) await removeGeneratedFile(file);
+    // Keep only files this layout publishes; drop manifest-tracked generated leftovers, never user files or runs/.
+    const retained = new Set(files);
+    const generatedName = (relative: string) => relative === document2Name
+      || (relative.startsWith(`${ANALYSIS_DIRECTORY}/`) && !relative.slice(ANALYSIS_DIRECTORY.length + 1).includes("/")
+        && [...ANALYSIS_FILES, ...STATE_FILES, "document1.diff", "backend.contract.json", "diff.json", "api-audit.md"]
+          .includes(relative.slice(ANALYSIS_DIRECTORY.length + 1)));
+    const removedLegacyFiles: string[] = [];
+    for (const relative of (latest?.files ?? []).filter(name => !retained.has(name) && generatedName(name))) {
+      const file = path.join(layout.featureDirectory, relative);
+      if (await removeGeneratedFile(file)) removedLegacyFiles.push(file);
+    }
+    if (removedLegacyFiles.length) publication.removedLegacyFiles = removedLegacyFiles;
     // Commit pointer always resolves to a complete immutable snapshot, even during a failed update.
     await atomicWrite(latestFile, stable(manifest) + "\n");
     await atomicWrite(previousFile, stable(current) + "\n");
@@ -128,7 +140,11 @@ export async function writeOutputs(result: PipelineResult, outputDirectory: stri
       apiInventoryFile: path.join(layout.analysisDirectory, "api-inventory.json"),
       coverageFile: path.join(layout.analysisDirectory, "coverage.json"),
       qualityFile: path.join(layout.analysisDirectory, "analysis-quality.json"),
-      fieldAuditFile: path.join(layout.analysisDirectory, "field-audit.json"), document1File };
+      fieldAuditFile: path.join(layout.analysisDirectory, "field-audit.json"), document1File,
+      analysisFiles: ANALYSIS_FILES.map(name => path.join(layout.analysisDirectory, name)),
+      reviewContextFile: path.join(layout.analysisDirectory, "state", "review-context.json"),
+      reviewQueueFile: path.join(layout.analysisDirectory, "state", "review-queue.json"),
+      runFile: path.join(layout.analysisDirectory, "state", "run.json") };
     return { ...outputs, outputs, publication, document1Changed, document1Diff };
   }));
 }
@@ -138,6 +154,11 @@ export async function runWorkflow(input: unknown) {
   const pipeline = await resolvePipelineInput({ ...parsed.pipeline,
     outputDirectory: parsed.outputDirectory ?? parsed.pipeline.outputDirectory });
   const outputDirectory = pipeline.outputDirectory;
+  // Create the feature folder and its analysis folder first, so every artifact has a stable home.
+  const prepared = outputLayout(pipeline.project, outputDirectory, pipeline.stateDirectory, pipeline.feature ?? pipeline.project);
+  await safeDirectory(prepared.featureDirectory);
+  await safeDirectory(prepared.analysisDirectory);
+  await safeDirectory(prepared.stateDirectory);
   const result = await runPipeline(pipeline);
   if (pipeline.qualityMode === "strict" && result.quality.status !== "checks-passed") {
     throw new AnalysisError("INVALID_INPUT", `Quality gate blocked publication: ${result.quality.summary.blocking} unresolved checks. Use build_contract and read_analysis quality to resolve them, or qualityMode=draft to save an explicitly unverified draft`);

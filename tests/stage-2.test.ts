@@ -218,7 +218,7 @@ describe("contract build and rendering", () => {
     const markdown = renderContractMd({ contract });
     expect(markdown).not.toContain("附录");
     expect(markdown).toContain("**使用位置**");
-    expect(markdown).toContain("来源 / 使用位置");
+    expect(markdown).toMatch(/\| 来源 \/ 使用位置 \||全部字段来源：/);
     expect(markdown).toContain("rewards\\[\\].detail.label");
     expect(markdown).toContain("src/models.ts:L2");
     expect(markdown).not.toContain("待前端审核");
@@ -284,6 +284,6 @@ describe("contract build and rendering", () => {
     const contract = buildContract({ project: name, prd, demo, generatedAt: timestamp });
     expect(contract.endpoints.length).toBeGreaterThan(0);
     expect(contractSchema.safeParse(contract).success).toBe(true);
-    expect(renderContractMd({ contract })).toContain("来源 / 使用位置");
+    expect(renderContractMd({ contract })).toMatch(/\| 来源 \/ 使用位置 \||全部字段来源：/);
   });
 });

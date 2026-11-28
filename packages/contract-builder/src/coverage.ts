@@ -15,12 +15,13 @@ export const coverageSchema = z.strictObject({
   inventory: z.array(z.strictObject({ file: text, status: z.enum(["analyzed", "unsupported", "ignored"]), reason: text })),
   items: z.array(z.strictObject({
     id: text, kind: z.enum(["section", "need", "endpoint", "interaction", "field", "page", "business"]),
-    name: text, status: z.enum(["covered", "candidate", "frontend-only", "context", "pending"]),
+    name: text, status: z.enum(["covered", "attributed", "candidate", "frontend-only", "context", "pending"]),
     endpointIds: z.array(text), evidence: z.array(evidenceSchema), reason: text,
   })),
   sourceIssues: z.array(text),
   summary: z.strictObject({
-    total: z.number().int().nonnegative(), covered: z.number().int().nonnegative(), candidate: z.number().int().nonnegative(),
+    total: z.number().int().nonnegative(), covered: z.number().int().nonnegative(), attributed: z.number().int().nonnegative(),
+    candidate: z.number().int().nonnegative(),
     frontendOnly: z.number().int().nonnegative(), context: z.number().int().nonnegative(), pending: z.number().int().nonnegative(),
     conclusion: z.enum(["needs-review", "known-items-accounted"]),
   }),
@@ -50,9 +51,13 @@ export function buildCoverage(input: { contract: Contract; prd: PrdAnalysis; dem
     evidence: Coverage["items"][number]["evidence"], endpoints: Contract["endpoints"], reason: string,
     status?: Coverage["items"][number]["status"]) {
     // Image transcripts are second-hand sources: they may support a candidate, never a declared item.
+    // Attribution closes the item for review: an explicitly linked section/field is accounted for once,
+    // while its evidence grade stays candidate. Only unlinked items remain pending.
     const imageOnly = evidence.length > 0 && evidence.every(item => item.type === "image");
     items.push({ id, kind, name, evidence, endpointIds: endpoints.map(item => item.id), reason,
-      status: status ?? (!endpoints.length ? "pending" : imageOnly || endpoints.some(item => item.extensions?.["x-proposed"] || item.extensions?.["x-prd-only"]) ? "candidate" : "covered") });
+      status: status ?? (!endpoints.length ? "pending"
+        : imageOnly || endpoints.some(item => item.extensions?.["x-proposed"] || item.extensions?.["x-prd-only"]) ? "attributed"
+        : "covered") });
   }
   const supplementsFor = (key: string) => (business?.requirements ?? []).filter(item => item.targets.includes(key));
   for (const section of prd.sections) {
@@ -106,9 +111,8 @@ export function buildCoverage(input: { contract: Contract; prd: PrdAnalysis; dem
       const endpoints = fieldEndpoints.get(key) ?? [];
       record(key, "field", `${field.scope}.${field.path.join(".")}`, [field.evidence], endpoints,
         !endpoints.length ? "字段未进入契约；检查归属、方向、命名冲突或不支持的结构"
-          : field.type === "unknown" || field.direction === "unknown" || field.required === null ? "字段已保留，类型、方向或必填性仍待核对" : "字段已进入参数契约",
-        endpoints.length && (field.type === "unknown" || field.direction === "unknown" || field.required === null ||
-          prefix === "prd-field" && index >= prd.fields.length) ? "candidate" : undefined);
+          : "字段已归属接口；类型与必填性以字段表和质量检查为准",
+        endpoints.length ? "attributed" : undefined);
     }
   }
   for (const component of demo.components) {
@@ -132,8 +136,8 @@ export function buildCoverage(input: { contract: Contract; prd: PrdAnalysis; dem
       : `需求输入 ${source.format}；原始位置见 sourceDocuments.locations`,
   })), ...(demo.inventory ?? demo.files.map(file => ({ file, status: "analyzed" as const, reason: "旧分析未记录逐文件解析范围" })))];
   const coverage = coverageSchema.parse({ version: "0.1", prdHash: prd.hash, ...(input.demo ? { demoHash: input.demo.hash } : {}), inventory, items, sourceIssues,
-    summary: { total: items.length, covered: count("covered"), candidate: count("candidate"), frontendOnly: count("frontend-only"),
-      context: count("context"), pending: count("pending"),
+    summary: { total: items.length, covered: count("covered"), attributed: count("attributed"), candidate: count("candidate"),
+      frontendOnly: count("frontend-only"), context: count("context"), pending: count("pending"),
       conclusion: count("pending") || count("candidate") || sourceIssues.length || inventory.some(item => item.status === "unsupported")
         ? "needs-review" : "known-items-accounted" } });
   const apiInventory: ApiInventory = contract.endpoints.map(endpoint => {

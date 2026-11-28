@@ -202,7 +202,8 @@ describe("evidenced English schema design and business analysis", () => {
     expect(json).toContainEqual({ dateRange: { start: "2026-11-04", end: "2026-11-05" }, reportId: "100001" });
     expect(json).toContainEqual({ columns: [{ fieldId: "date", name: "日期" }, { fieldId: "cost", name: "消耗" }],
       permissions: { canView: true }, state: { key: "ready" } });
-    expect(markdown).toContain("参数设计建议，非已发布字段");
+    expect(markdown).toContain("技术名为建议，待后端确认");
+    expect(markdown).toContain("业务概念：报表标识");
     expect(markdown).not.toContain('"报表标识":');
     expect(input.businessAnalysis.requirements[0]!.fields[0]!.confidence).toBe(1);
     expect(buildCoverage({ contract, prd: input.prd, demo: input.demo }).coverage.summary.conclusion).toBe("needs-review");

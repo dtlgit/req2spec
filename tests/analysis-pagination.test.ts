@@ -44,6 +44,41 @@ describe("bounded analysis retrieval", () => {
       await expect(readAnalysis(store, { ref, view: "document1", offset: first.nextOffset! })).rejects.toThrow();
     });
   });
+  it("cuts pages on record boundaries so no record is split between calls", async () => {
+    await temporary(async store => {
+      const sections = Array.from({ length: 4 }, (_, index) => ({
+        id: `PRD-00${index + 1}`, heading: `章节${index}`, category: "unknown",
+        text: "内容".repeat(20), evidence: { type: "prd", file: "prd.md", loc: `L${index + 1}`, quote: "内容" },
+      }));
+      const ref = await store.put("prd", { analysis: { hash: `sha256:${"2".repeat(64)}`, document: "prd.md", sections }, source: { text: "占位" } });
+      const first = await readAnalysis(store, { ref, view: "sections", limit: 512 });
+      expect(first.nextOffset).not.toBeNull();
+      expect(first.text.trimEnd().endsWith("}")).toBe(true);
+      expect(first.text.split("\n\n").filter(Boolean).map(item => JSON.parse(item)).length).toBeGreaterThan(0);
+      const second = await readAnalysis(store, { ref, view: "sections", limit: 512, offset: first.nextOffset! });
+      expect(second.text.startsWith("{")).toBe(true);
+      expect(() => second.text.split("\n\n").filter(Boolean).map(item => JSON.parse(item))).not.toThrow();
+    });
+  });
+  it("returns verbatim section text in the digest for small sources only", async () => {
+    await temporary(async store => {
+      const small = Array.from({ length: 2 }, (_, index) => ({
+        id: `PRD-00${index + 1}`, heading: `章节${index}`, category: "unknown",
+        text: `第${index}章正文`, evidence: { type: "prd", file: "prd.md", loc: `L${index + 1}`, quote: `第${index}章正文` },
+      }));
+      const hash = `sha256:${"3".repeat(64)}`;
+      const smallRef = await store.put("prd", { analysis: { hash, document: "prd.md", sections: small }, source: { text: "占位" } });
+      const summary = JSON.parse((await readAnalysis(store, { ref: smallRef, view: "digest" })).text);
+      expect(summary.verbatim).toBe(true);
+      expect(summary.sections[0].preview).toBe("第0章正文");
+      const large = [{ ...small[0], id: "PRD-001", text: "长正文".repeat(1200) }];
+      const largeRef = await store.put("prd", { analysis: { hash: `sha256:${"4".repeat(64)}`, document: "prd.md", sections: large }, source: { text: "占位" } });
+      const skeleton = JSON.parse((await readAnalysis(store, { ref: largeRef, view: "digest" })).text);
+      expect(skeleton.verbatim).toBe(false);
+      expect(skeleton.sections[0].preview.endsWith("…")).toBe(true);
+      expect(skeleton.sections[0].preview.length).toBeLessThan("长正文".repeat(1200).length);
+    });
+  });
   it("serializes a selected immutable view only once but revalidates every page", async () => {
     const store = new ArtifactStore();
     let serializations = 0;

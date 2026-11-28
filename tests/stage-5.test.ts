@@ -147,11 +147,11 @@ describe("content cache and immutable workflow", () => {
     expect((await readdir(first.runDirectory)).sort()).toEqual([ANALYSIS_DIRECTORY, "manifest.json", document1Name].sort());
     expect(first.result.document1.split("\n")[0]).toBe("# 签到前端接口需求说明书 v0.1");
     expect(latest).toMatchObject({ project: pipeline.project, feature: pipeline.feature });
-    const firstMetadata = await readFile(path.join(first.runDirectory, ANALYSIS_DIRECTORY, "run.json"), "utf8");
+    const firstMetadata = await readFile(path.join(first.runDirectory, ANALYSIS_DIRECTORY, "state", "run.json"), "utf8");
     const repeated = await runWorkflow({ pipeline, outputDirectory });
     expect(repeated.document1Changed).toBe(false);
     expect(repeated.runDirectory).toBe(first.runDirectory);
-    expect(await readFile(path.join(first.runDirectory, ANALYSIS_DIRECTORY, "run.json"), "utf8")).toBe(firstMetadata);
+    expect(await readFile(path.join(first.runDirectory, ANALYSIS_DIRECTORY, "state", "run.json"), "utf8")).toBe(firstMetadata);
     expect(await readdir(path.join(first.analysisDirectory, "runs"))).toHaveLength(1);
     const next = await runWorkflow({ pipeline: { ...pipeline, prd: { text: "# Changed PRD\n## Additional flow" } }, outputDirectory });
     expect(next.document1Changed).toBe(true);
@@ -455,6 +455,17 @@ describe("baseline-bound human reviews", () => {
     const queue = await getReviewQueue({ frontend, stateDirectory: await temporary() });
     expect(queue.items).toHaveLength(1);
     expect(queue.items[0]!.pointer).toBe("/endpoints/0/response/fields/0/items/children/0");
+  });
+  it("folds requirement-derived fields into their candidate endpoint instead of queueing each field", async () => {
+    const frontend = contract("frontend", [], [field("frontend", "points", { confidence: 0.5 })]);
+    frontend.endpoints[0]!.extensions = { ...frontend.endpoints[0]!.extensions, "x-proposed": true };
+    frontend.endpoints[0]!.response.fields[0]!.extensions = { ...frontend.endpoints[0]!.response.fields[0]!.extensions,
+      "x-business-supplement": true };
+    const queue = await getReviewQueue({ frontend, stateDirectory: await temporary() });
+    expect(queue.items.filter(item => item.kind === "field")).toHaveLength(0);
+    const endpointItem = queue.items.find(item => item.kind === "endpoint")!;
+    expect(endpointItem.reasons).toContain("LOW_CONFIDENCE_FIELDS×1");
+    expect(queue.pending).toBe(1);
   });
   it("does not queue confidence exactly 0.7 by threshold alone", async () => {
     const queue = await getReviewQueue({ frontend: contract("frontend", [], [field("frontend", "points", { confidence: 0.7 })]),

@@ -52,7 +52,10 @@ export function compactToolRegistry(store: ArtifactStore): Tool[] {
           transcripts: (prd.sourceDocuments as { format?: string }[] | undefined)
             ?.filter(item => item.format === "image-transcript").length ?? 0,
           imageRefs: ((prd.imageSources as { ref: string }[] | undefined) ?? []).map(image => image.ref),
-          fields: prd.fields.length, unknowns: prd.unknowns.length, next: "read_analysis: sources, sections, scenarios, needs, fields" } };
+          fields: prd.fields.length, unknowns: prd.unknowns.length,
+          ui: { shape: prd.uiModel?.shape ?? "unknown",
+            groups: (prd.uiModel?.groups ?? []).map((group: { label: string; control: string }) => `${group.label}(${group.control})`) },
+          next: "read_analysis: digest 一次看全貌；再按需读 sources/sections 取逐字证据" } };
       },
     },
     ingest_demo: {
@@ -78,7 +81,9 @@ export function compactToolRegistry(store: ArtifactStore): Tool[] {
         return { result: { frontendRef: await store.put("contract", result), endpoints: result.contract.endpoints.length,
           inventory: result.apiInventory.length, coverage: result.coverage.summary, fieldAudit: result.fieldAudit.summary,
           quality: { status: result.quality.status, ...result.quality.summary },
-          next: "read_analysis: quality, inventory, field-audit, endpoints, coverage; resolve blockers before qualityMode=strict publication" } };
+          blocking: result.quality.issues.filter((issue: { severity: string }) => issue.severity === "blocking").slice(0, 20)
+            .map((issue: { code: string; subject: string; message: string }) => ({ code: issue.code, subject: issue.subject, message: issue.message })),
+          next: "按 blocking 逐条修复；细节用 read_analysis digest 或 focus 读取，不必通读" } };
       },
     },
     render_contract_md: {
@@ -115,8 +120,12 @@ export function compactToolRegistry(store: ArtifactStore): Tool[] {
         const result = { project: pipeline.project, feature: pipeline.feature, frontendRef, document1Ref,
           endpoints: pipeline.frontend.endpoints.length, inventory: pipeline.apiInventory.length,
           coverage: pipeline.coverage.summary, fieldAudit: pipeline.fieldAudit.summary,
-          quality: { status: pipeline.quality.status, ...pipeline.quality.summary }, review: await reviewSummary(pipeline.review),
-          outputs: pipeline.outputs, publication: pipeline.publication, cache: pipeline.cache, durationMs: pipeline.durationMs };
+          quality: { status: pipeline.quality.status, ...pipeline.quality.summary },
+          blocking: pipeline.quality.issues.filter((issue: { severity: string }) => issue.severity === "blocking").slice(0, 20)
+            .map((issue: { code: string; subject: string; message: string }) => ({ code: issue.code, subject: issue.subject, message: issue.message })),
+          review: await reviewSummary(pipeline.review),
+          outputs: pipeline.outputs, publication: pipeline.publication, cache: pipeline.cache,
+          timings: pipeline.timings, durationMs: pipeline.durationMs };
         const pipelineRef = await store.put("pipeline", { ...result, apiInventory: pipeline.apiInventory,
           coverage: pipeline.coverage, quality: pipeline.quality, review: pipeline.review });
         return { result: { ...result, pipelineRef } };
@@ -143,7 +152,7 @@ export function compactToolRegistry(store: ArtifactStore): Tool[] {
     },
   };
   return [...toolRegistry.map(tool => ({ ...tool, ...overrides[tool.name] })), {
-    name: "read_analysis", description: "Read original source, API inventory, quality blockers, field-audit, complete nested endpoints and the SINGLE document by ref. Follow nextOffset to null, preferably limit=12000. Read requirements sources without filters first. Query is literal ALL-term retrieval, not understanding. Quality checks are not accuracy measurements.",
+    name: "read_analysis", description: "Read by ref. Start with view=digest: one compact skeleton of sources, UI groups, sections, scenarios, needs, fields and blockers, so a small input needs one call instead of five. Then read sources/sections only when verbatim quotes are needed and follow nextOffset to null. Read requirements sources without filters; query is literal ALL-term retrieval, not understanding. Quality checks are not accuracy measurements.",
     inputSchema: readAnalysisInputSchema,
     outputSchema: z.object({ result: readAnalysisOutputSchema.optional(), error: errorBodySchema.optional(), traceId: z.uuid() }),
     openWorld: false, execute: async input => ({ result: await readAnalysis(store, input) }),

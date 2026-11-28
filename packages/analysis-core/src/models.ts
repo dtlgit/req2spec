@@ -73,6 +73,31 @@ export const sectionSchema = z.strictObject({
 export const frontendScenarioSchema = z.strictObject({
   id: text, page: text, description: text, evidence: evidenceSchema,
 });
+export const uiOptionSchema = z.strictObject({
+  label: text,
+  selected: z.boolean().nullable(),
+});
+export const uiGroupSchema = z.strictObject({
+  id: text,
+  label: text,
+  container: text.optional(),
+  page: text.optional(),
+  sectionId: text.optional(),
+  control: z.enum(["checkbox", "radio", "select", "text", "unknown"]),
+  multiple: z.boolean(),
+  options: z.array(uiOptionSchema).default([]),
+  optionCount: z.number().int().positive().optional(),
+  evidence: evidenceSchema,
+});
+export const uiModelSchema = z.strictObject({
+  version: z.literal("0.1"),
+  shape: z.enum(["collection", "form", "list", "unknown"]),
+  containers: z.array(text).default([]),
+  groups: z.array(uiGroupSchema).default([]),
+  reason: text,
+});
+export type UiGroup = z.infer<typeof uiGroupSchema>;
+export type UiModel = z.infer<typeof uiModelSchema>;
 export const prdAnalysisSchema = z.strictObject({
   analysisVersion: z.literal("0.1"),
   hash,
@@ -86,6 +111,7 @@ export const prdAnalysisSchema = z.strictObject({
   })).optional(),
   unknowns: z.array(text),
   frontendScenarios: z.array(frontendScenarioSchema).optional().describe("Requirement-origin frontend scenarios, not confirmed API calls. Resolve each as API, frontend-only or pending through businessAnalysis."),
+  uiModel: uiModelSchema.optional().describe("Controls, groups and current selections read from any requirement source, including an image transcript. It describes the screen to render, not a confirmed API boundary."),
   sourceDocuments: z.array(z.strictObject({
     file: text, format: z.enum(["text", "markdown", "docx", "xlsx", "image-transcript"]), hash,
     text: z.string(),

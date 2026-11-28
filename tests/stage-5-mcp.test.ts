@@ -48,7 +48,7 @@ async function verify(client: Client) {
       requirements: { text: "## 查询订单列表\n展示订单列表。" }, outputDirectory: directory,
     })).pipeline;
     expect(requirementsOnly.frontend.meta.demoHash).toBeUndefined();
-    expect(requirementsOnly.document1).toContain("未提供 Demo");
+    expect(requirementsOnly.document1).toContain("依据：需求材料（未取得实现证据）");
     expect(first.offline).toBe(true);
     expect(first.project).toBe(args.project);
     expect(first.feature).toBe(args.feature);

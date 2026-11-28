@@ -11,6 +11,7 @@ import {
 } from "@req2spec/analysis-core";
 import { readOfficeRequirement, REQUIREMENT_PARSER_VERSION, type RequirementDocument } from "./office.js";
 import { IMAGE_PARSER_VERSION, MAX_IMAGES, MAX_IMAGE_TOTAL_BYTES, readImageSource, type ImageSource } from "./image.js";
+import { extractUiModel, mergeUiModels, uiNeeds } from "./ui-model.js";
 
 const fileNameSchema = z.string().min(1).max(255).regex(/^(?!\.{1,2}$)[^/\\:*?"<>|\x00-\x1f]+$/);
 const imageRefSchema = z.string().regex(/^sha256:[a-f0-9]{64}$/);
@@ -41,6 +42,8 @@ export const prdInputSchema = z.union([
 export type PrdInput = z.infer<typeof prdInputSchema>;
 
 export { isPublicAddress } from "@req2spec/analysis-core";
+export { REQUIREMENT_PARSER_VERSION } from "./office.js";
+export { IMAGE_PARSER_VERSION } from "./image.js";
 
 export async function readPrdUrl(input: string) {
   const text = await readPublicTextUrl(input, "PRD");
@@ -50,7 +53,7 @@ export async function readPrdUrl(input: string) {
   return text;
 }
 
-function category(heading: string): PrdAnalysis["sections"][number]["category"] {
+function category(heading: string, text = ""): PrdAnalysis["sections"][number]["category"] {
   if (/^(请求(?:参数|字段|示例|结构(?:示例)?)?|入参|request(?: parameters?| example| body)?|input)$/i.test(heading.trim())) return "request";
   if (/^(响应(?:参数|字段|示例|结构(?:示例)?)?|返回(?:参数|字段|结构)?|出参|response(?: parameters?| example| body)?|output)$/i.test(heading.trim())) return "response";
   if (/校验|验证|validation|rules?/i.test(heading)) return "validation";
@@ -61,7 +64,48 @@ function category(heading: string): PrdAnalysis["sections"][number]["category"] 
   const operation = inferOperation(heading);
   if (operation) return operation === "read" ? "query" : "action";
   if (/提交|签到|抽奖|预约|action|submit|sign.in|reservation/i.test(heading)) return "action";
+  // Without markdown headings a section is a screen region or a control row, not a titled chapter.
+  if (text) {
+    if (/按钮|点击|提交|取消|保存|应用/.test(text)) return "action";
+    if (/[☐☑◉○●◎✓]|单选框|复选框|勾选|开关|下拉|输入框|选项/.test(text)) return "entity";
+    if (/弹窗|对话框|面板|页面|页签|入口/.test(text)) return "screen";
+  }
   return "unknown";
+}
+// A transcript/plain-text source has no headings: use the region's own first line as the section name.
+function derivedHeading(text: string) {
+  const line = text.split(/\r?\n/).map(item => item.replace(/^原文：/, "").trim())
+    .find(item => item && !item.startsWith("[IMAGE") && !item.startsWith("不确定："));
+  if (!line) return undefined;
+  const label = line.replace(/^[☐☑◉○●✓·\-\s]+/, "").split("　")[0]!.trim();
+  return label ? label.slice(0, 24) : undefined;
+}
+
+const CONTROL_MARK = /[☐☑◉○●◎✓]/;
+function mergeLoc(left: string, right: string) {
+  const start = /^L(\d+)/.exec(left)?.[1];
+  const end = /-(\d+)$/.exec(right)?.[1] ?? /^L(\d+)/.exec(right)?.[1];
+  return start && end ? `L${start}-${end}` : left;
+}
+// Visual regions are not business units: a group label and the controls under it form one section.
+// Quotes and locs are merged, so each control stays traceable inside the group.
+function mergeRegionGroups(sections: PrdAnalysis["sections"]) {
+  const merged: PrdAnalysis["sections"] = [];
+  let group: PrdAnalysis["sections"][number] | undefined;
+  for (const section of sections) {
+    if (CONTROL_MARK.test(section.text) && group) {
+      group.text = `${group.text}\n${section.text}`;
+      const loc = mergeLoc(group.evidence.loc, section.evidence.loc);
+      group.evidence = group.evidence.type === "prd" && section.evidence.type === "prd"
+        ? { ...group.evidence, loc, quote: `${group.evidence.quote}\n${section.evidence.quote}` }
+        : { ...group.evidence, loc };
+      group.category = category(group.heading, group.text);
+      continue;
+    }
+    merged.push(section);
+    group = !CONTROL_MARK.test(section.text) && section.heading.length <= 12 ? section : undefined;
+  }
+  return merged.map((section, index) => ({ ...section, id: `PRD-${String(index + 1).padStart(3, "0")}` }));
 }
 
 function endpointIn(text: string, file: string, evidence: RequestHint["evidence"]): RequestHint | undefined {
@@ -209,6 +253,8 @@ function jsonFields(value: JsonValue, context: {
 export function parsePrd(text: string, file = "prd.md"): PrdAnalysis {
   if (Buffer.byteLength(text) > MAX_FILE_BYTES) throw new AnalysisError("INPUT_TOO_LARGE", "PRD exceeds the 2 MiB limit");
   const tree = unified().use(remarkParse).use(remarkGfm).parse(text);
+  // Transcript and plain-text sources carry no headings; their regions need content-based naming.
+  const unstructured = tree.children.every(node => node.type !== "heading");
   const lines = text.split(/\r?\n/);
   const result: PrdAnalysis = {
     analysisVersion: "0.1", hash: sha256(text), document: file, sections: [], fields: [], endpoints: [], needs: [], unknowns: [], frontendScenarios: [],
@@ -263,12 +309,18 @@ export function parsePrd(text: string, file = "prd.md"): PrdAnalysis {
             : media.startsWith("text/") ? "text" : "unknown", contentType, evidence };
       }
     }
+    const sectionText = toString(node);
+    const regionHeading = unstructured ? derivedHeading(sectionText) : undefined;
+    const bareLabel = Boolean(regionHeading) && sectionText.replace(/^\[IMAGE[^\]]*\]\s*/gm, "").replace(/^原文：/gm, "")
+      .replace(/^不确定：.*$/gm, "").replace(/[\s　]/g, "") === regionHeading!.replace(/[\s　]/g, "");
+    const sectionCategory = category(regionHeading ?? heading, unstructured ? sectionText : "");
     result.sections.push({
       id: `PRD-${String(result.sections.length + 1).padStart(3, "0")}`,
-      heading, category: category(heading), text: toString(node), evidence,
+      heading: regionHeading ?? heading, category: bareLabel && sectionCategory === "unknown" ? "screen" : sectionCategory,
+      text: sectionText, evidence,
       ...(endpoint ? { endpointKey: endpoint.key } : {}),
       ...(need ? { needKey: need.key } : {}),
-      headingPath: headings.map(item => item.name),
+      headingPath: headings.length ? headings.map(item => item.name) : [regionHeading ?? heading],
     });
     if (node.type === "paragraph" || node.type === "list") {
       const paragraphs: RootContent[] = [];
@@ -324,8 +376,16 @@ export function parsePrd(text: string, file = "prd.md"): PrdAnalysis {
     }
   }
   tree.children.forEach(visit);
-  if (result.fields.length === 0) result.unknowns.push("PRD 未提供可明确识别的字段表或 JSON 示例；自然语言保留为业务证据，可通过有依据的参数设计补充。");
-  if (result.endpoints.length === 0) result.unknowns.push("需求未明确接口边界或路径，需结合业务语义及可选 Demo 使用位置形成待确认提案。");
+  if (unstructured) result.sections = mergeRegionGroups(result.sections);
+  const uiModel = extractUiModel(text, file, result.sections);
+  if (uiModel.groups.length) result.uiModel = uiModel;
+  for (const generated of uiNeeds(text, file, uiModel.groups.length ? uiModel : undefined)) {
+    const covered = result.needs!.some(need => need.operation === generated.operation
+      && (need.name.includes(generated.context?.container ?? "\u0000") || need.context?.container === generated.context?.container));
+    if (!covered) result.needs!.push(generated);
+  }
+  if (result.fields.length === 0) result.unknowns.push("需求未提供可明确识别的字段表或 JSON 示例；自然语言保留为业务证据，可通过有依据的参数设计补充。");
+  if (result.endpoints.length === 0) result.unknowns.push("需求未给出接口路径与请求方式，需结合界面交互与业务语义形成候选提案，待后端确认。");
   return prdAnalysisSchema.parse(result);
 }
 
@@ -415,6 +475,8 @@ export function analyzePrdSnapshot(snapshot: Awaited<ReturnType<typeof readPrdSn
     result.unknowns.push(...analysis.unknowns.map(message => `${analysis.document}: ${message}`));
   }
   result.hash = snapshot.hash;
+  const uiModel = mergeUiModels(analyses.map(analysis => analysis.uiModel));
+  if (uiModel) result.uiModel = uiModel;
   result.unknowns.push(...snapshot.documents.flatMap(document => document.warnings));
   for (const image of snapshot.images) {
     if (!snapshot.documents.some(document => document.derivedFrom?.imageRef === image.ref)) {

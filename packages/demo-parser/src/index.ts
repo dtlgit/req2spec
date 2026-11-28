@@ -12,6 +12,8 @@ import { traceInteraction } from "./callgraph.js";
 
 export const demoInputSchema = z.strictObject({ path: z.string().min(1) });
 export type DemoInput = z.infer<typeof demoInputSchema>;
+// Bump when static extraction changes, so cached analyses cannot be reused with new code.
+export const DEMO_PARSER_VERSION = "demo-1";
 
 function screenName(file: string) {
   return file.replace(/\.[^.]+$/, "").replace(/^src\/(?:views|pages|components)\//, "");

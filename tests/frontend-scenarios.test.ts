@@ -59,7 +59,7 @@ describe("requirement-origin frontend scenarios", () => {
     expect(contract.endpoints.map(item => item.name)).toContain("冻结账户");
     expect(contract.endpoints.find(item => item.name === "冻结账户")?.usage).toEqual([]);
     expect(buildCoverage({ contract, prd, demo, businessAnalysis }).coverage.items.find(item => item.id === scenario.id)?.status)
-      .toBe("candidate");
+      .toBe("attributed");
   });
   it("reuses an existing requirement API from the same scenario instead of creating a duplicate", () => {
     const prd = parsePrd(`## 账户操作

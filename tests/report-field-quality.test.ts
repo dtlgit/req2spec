@@ -110,6 +110,29 @@ describe("advertising report field completeness regression", () => {
     requirement.dataNeeds![0]!.evidence = { type: "prd", file: "prd.md", loc: "L3", quote: "不存在的表头依据" };
     expect(() => buildContract(source)).toThrow("Business evidence");
   });
+  it("reports every rejected requirement in one response", () => {
+    const prd = parsePrd("# 广告报表\n## 查询\n用户在报表页查询广告数据。");
+    const evidence = { type: "prd" as const, file: "prd.md", loc: "L3", quote: "用户在报表页查询广告数据。" };
+    const businessAnalysis = { prdHash: prd.hash, requirements: ["list", "detail"].map(id => ({
+      id, name: id, disposition: "api" as const, reason: "报表查询", targets: [], evidence: [evidence],
+    })) };
+    expect(() => buildContract({ project: "报表", prd, businessAnalysis }))
+      .toThrow(/requirement "list"[\s\S]*requirement "detail"/);
+  });
+  it("accepts verbatim evidence with an omitted file or a wider collected range", () => {
+    const prd = parsePrd("# 广告报表\n## 查询\n用户在报表页查询广告数据。\n结果包含总数。");
+    const quote = "用户在报表页查询广告数据。";
+    const analysis = (evidence: BusinessAnalysis["requirements"][number]["evidence"][number]) => ({
+      prdHash: prd.hash, requirements: [{ id: "query", name: "查询", operation: "read" as const,
+        disposition: "api" as const, reason: "报表查询", targets: [], evidence: [evidence], fields: [] }],
+    });
+    expect(() => buildContract({ project: "报表", prd,
+      businessAnalysis: analysis({ type: "prd", loc: "L3", quote }) })).not.toThrow();
+    expect(() => buildContract({ project: "报表", prd,
+      businessAnalysis: analysis({ type: "prd", file: "prd.md", loc: "L1-L4", quote }) })).not.toThrow();
+    expect(() => buildContract({ project: "报表", prd,
+      businessAnalysis: analysis({ type: "prd", loc: "L3", quote: "并不存在的需求" }) })).toThrow(/Business evidence.*query/);
+  });
   it("never merges different explicitly declared query paths under the same semantic need", async () => {
     const source = await input();
     const files = new Map([

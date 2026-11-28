@@ -3,6 +3,9 @@ import { lstat, mkdir, open, readFile, rename, unlink } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { AnalysisError } from "@req2spec/analysis-core";
+import { CONTRACT_BUILDER_VERSION } from "@req2spec/contract-builder";
+import { DEMO_PARSER_VERSION } from "@req2spec/demo-parser";
+import { IMAGE_PARSER_VERSION, REQUIREMENT_PARSER_VERSION } from "@req2spec/prd-parser";
 import { checkBudget, digest, stable } from "@req2spec/diff-engine";
 import type { z } from "zod";
 
@@ -44,7 +47,14 @@ export async function atomicWrite(file: string, text: string) {
   const handle = await open(temporary, "wx", 0o600);
   try {
     await handle.writeFile(text); await handle.sync(); await handle.close();
-    await rename(temporary, file);
+    // Virus scanners and indexers can briefly lock the fresh file on Windows; retry the swap.
+    for (let attempt = 0; ; attempt++) {
+      try { await rename(temporary, file); break; }
+      catch (error) {
+        if (attempt >= 2 || !["EPERM", "EACCES", "EBUSY"].includes((error as NodeJS.ErrnoException).code ?? "")) throw error;
+        await delay(20 * (attempt + 1));
+      }
+    }
   } finally { await handle.close().catch(() => {}); await unlink(temporary).catch(() => {}); }
 }
 export async function locked<T>(file: string, operation: () => Promise<T>) {
@@ -61,7 +71,10 @@ export async function locked<T>(file: string, operation: () => Promise<T>) {
 export function projectFile(directory: string, project: string, kind: string) {
   return path.join(path.resolve(directory), kind, `${digest(project).slice(7)}.json`);
 }
-const CACHE_VERSION = "0.1.0-single-document-quality-17";
+// Cache identity follows the version of every stage it can hold: bumping a parser or the
+// builder invalidates old entries instead of silently reusing stale analysis.
+const CACHE_VERSION = ["0.1.0", REQUIREMENT_PARSER_VERSION, IMAGE_PARSER_VERSION, DEMO_PARSER_VERSION,
+  CONTRACT_BUILDER_VERSION].join("+");
 export class ContentCache {
   hits: string[] = [];
   misses: string[] = [];

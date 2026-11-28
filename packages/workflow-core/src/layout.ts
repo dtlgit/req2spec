@@ -6,6 +6,10 @@ export const ANALYSIS_DIRECTORY = "分析文件";
 // Kept for callers that need to identify the previous output layout.
 export const FINAL_DIRECTORY = "最终产物";
 export const DEFAULT_OUTPUT_DIRECTORY = "req2spec-output";
+// Reusable analysis files stay directly in 分析文件; everything else is state or immutable history.
+export const ANALYSIS_FILES = ["frontend.contract.json", "api-inventory.json", "coverage.json",
+  "field-audit.json", "analysis-quality.json"] as const;
+export const STATE_FILES = ["review-context.json", "review-queue.json", "run.json"] as const;
 
 export function featureFolder(project: string) {
   const normalized = project.normalize("NFC").toLowerCase();
@@ -44,6 +48,10 @@ export const outputPathsSchema = z.strictObject({
   fieldAuditFile: z.string().optional(),
   apiInventoryFile: z.string().optional().describe("Structured API inventory in 分析文件; includes PRD-only APIs and unresolved interaction candidates."),
   coverageFile: z.string().optional().describe("Source inventory and item-by-item coverage audit in 分析文件. Known-item accounting is not a proof of full semantic understanding."),
+  analysisFiles: z.array(z.string()).describe("Reusable files kept in 分析文件 root: contract, inventory, coverage, field audit and quality audit. Read these when updating instead of re-deriving."),
+  reviewContextFile: z.string().describe("Human review context in 分析文件/state; pass it to the review command."),
+  reviewQueueFile: z.string().describe("Human review queue in 分析文件/state; confirmations persist in the same state directory."),
+  runFile: z.string().describe("Last run metadata in 分析文件/state; cache hits/misses, duration and offline mode."),
 });
 
 export const outputManifestSchema = z.strictObject({
@@ -51,7 +59,7 @@ export const outputManifestSchema = z.strictObject({
 });
 export const publicationSchema = z.strictObject({
   document1: z.strictObject({ file: z.string(), status: z.enum(["created", "updated", "unchanged"]) }),
-  removedLegacyFiles: z.array(z.string()).optional().describe("Previously generated comparison files removed on an explicit update; immutable history is preserved."),
+  removedLegacyFiles: z.array(z.string()).optional().describe("Previously generated files removed because this run no longer publishes them; manifest-tracked only, immutable history and user files are preserved."),
   updateTarget: z.strictObject({
     project: z.string(), feature: z.string(), outputDirectory: z.string(),
     existingFeatureDirectory: z.string(), stateDirectory: z.string(),

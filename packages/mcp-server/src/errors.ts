@@ -16,13 +16,26 @@ export class ToolError extends Error {
   }
 }
 
+// A bare "does not match the schema" leaves the caller guessing which nested field is wrong,
+// so every issue is reported with its exact path.
+function describePath(path: readonly PropertyKey[]) {
+  return path.reduce<string>((text, key) => typeof key === "number" ? `${text}[${key}]` : text ? `${text}.${String(key)}` : String(key), "")
+    || "(root)";
+}
+
+export function schemaMismatchMessage(error: z.ZodError) {
+  const shown = error.issues.slice(0, 10).map(issue => `${describePath(issue.path)}: ${issue.message}`);
+  const message = `Input does not match the tool schema: ${shown.join("; ")}${error.issues.length > shown.length ? ` (+${error.issues.length - shown.length} more)` : ""}`;
+  return message.length > 1500 ? `${message.slice(0, 1497)}...` : message;
+}
+
 export function errorResult(error: unknown, traceId: string): CallToolResult {
   const known = error instanceof ToolError || error instanceof AnalysisError;
   const body = {
     traceId,
     error: {
       errorCode: known ? error.errorCode : error instanceof z.ZodError ? "INVALID_INPUT" : "INTERNAL_ERROR",
-      message: known ? error.message : error instanceof z.ZodError ? "Input does not match the tool schema" : "Internal tool error",
+      message: known ? error.message : error instanceof z.ZodError ? schemaMismatchMessage(error) : "Internal tool error",
     },
   };
   return {

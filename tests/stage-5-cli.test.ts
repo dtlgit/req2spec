@@ -56,7 +56,7 @@ describe("stage5 CLI integration", () => {
     }, outputDirectory: "output" }));
     const result = JSON.parse((await run(["run", "--config", config, "--offline"])).stdout);
     const report = await readFile(result.document1File, "utf8");
-    expect(report).toContain("未提供 Demo");
+    expect(report).toContain("依据：需求材料（未取得实现证据）");
     expect(report).toContain("查询订单列表");
     expect(report).toContain("导出订单");
     expect(report).toContain(path.join(directory, "needs.md").replaceAll("\\", "/"));
@@ -73,20 +73,20 @@ describe("stage5 CLI integration", () => {
     expect((await readdir(first.featureDirectory)).sort()).toEqual([ANALYSIS_DIRECTORY, "签到前端接口需求说明书.md"].sort());
     expect(first.runDirectory).toBe(await snapshot(directory));
     expect(first.cache.misses).toContain("frontend");
-    const queue = JSON.parse(await readFile(path.join(first.analysisDirectory, "review-queue.json"), "utf8"));
+    const queue = JSON.parse(await readFile(first.reviewQueueFile, "utf8"));
     expect(queue.items.length).toBeGreaterThan(0);
     const decisions = path.join(directory, "decisions.json");
     await writeFile(decisions, JSON.stringify([{ id: queue.items[0].id, action: "confirm" }]));
-    const submitted = JSON.parse((await run(["review", "--context", path.join(first.analysisDirectory, "review-context.json"),
+    const submitted = JSON.parse((await run(["review", "--context", first.reviewContextFile,
       "--decisions", decisions, "--by", "cli-human", "--reason", "Reviewed source evidence"])).stdout);
     expect(submitted.items[0].status).toBe("confirm");
     const repeated = JSON.parse((await run(["run", "--config", config, "--offline"])).stdout);
     expect(repeated.cache.hits).toEqual(expect.arrayContaining(["prd", "demo", "frontend"]));
     expect(await readFile(repeated.document1File, "utf8")).not.toContain("cli-human");
-    const reviewed = JSON.parse(await readFile(path.join(repeated.analysisDirectory, "review-queue.json"), "utf8"));
+    const reviewed = JSON.parse(await readFile(repeated.reviewQueueFile, "utf8"));
     expect(reviewed.items.find((item: { id: string }) => item.id === queue.items[0].id).confirmedBy).toBe("cli-human");
     expect(await readFile(path.join(first.runDirectory, "签到前端接口需求说明书.md"), "utf8")).not.toContain("cli-human");
-    expect(JSON.parse(await readFile(path.join(repeated.analysisDirectory, "run.json"), "utf8")).offline).toBe(true);
+    expect(JSON.parse(await readFile(repeated.runFile, "utf8")).offline).toBe(true);
   });
   it("rejects unknown or duplicate options and implicit notification", async () => {
     const { config } = await setup();

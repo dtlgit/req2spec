@@ -1,6 +1,6 @@
 # req2spec
 
-统一需求输入，输出一份完整前端接口需求说明书供后端对齐。**使用方法以本文件为准，Agent 规范见 [AGENT.md](./AGENT.md)。**
+统一需求输入，输出一份完整前端接口需求说明书供后端对齐。文本、表格、转写、Demo 同等可用，有什么分析什么。**规范只有两份载体：使用方法以本文件为准，Agent 分析与输出规范见 [AGENT.md](./AGENT.md)；`skills/` 只给操作步骤，不复制规范。**
 
 ## 1. 安装
 
@@ -57,15 +57,19 @@ node node_modules/req2spec/release/cli.mjs --offline --transport http --port 300
 | `project/feature` | 项目/功能名称；更新保持原名 |
 | `outputDirectory` | 功能目录的父根，建议绝对路径 |
 
+- 不要求 Demo、字段表或接口路径；缺什么只记来源限制，不反复声明。图片只登记，由 Agent 转写后与文本同等分析。
+- `prd.uiModel` 抽取控件组：`label`、`control`、`options[].selected`、`optionCount`、`container/page` 与逐行证据；它是渲染依据，不是接口结论。
 - 每份文本最多 2 MiB；Office 原文件 16 MiB、解压 32 MiB。Office 仅本地，不执行宏/OCR；旧 `.doc/.xls`、PDF 先导出文本。
-- 图片只作证据：工具只登记 PNG/JPEG/WebP（单张 8 MiB、合计 24 MiB、最多 8 张）并返回 `imageRef`，不识别内容。先提交图片与文本取得 `imageRef`，再在同一次 `ingest_prd` 中提交图片和 `transcript`（要求 `imageRef` 等于 `hash`）。转写属二手来源，覆盖最高 `candidate`，规则见 [AGENT.md](./AGENT.md#图片输入)。
-- Demo 最多 500 文件/16 MiB，不接受符号链接。支持 Vue3 SFC、JS/TS 类型/mock、路由/常见请求、静态 HTML 表单/绑定；不承诺 Vue2、React/TSX、编译 bundle、运行时求值或任意动态调用图。解析限制保留未知项。
+- 图片只作证据：工具只登记 PNG/JPEG/WebP（单张 8 MiB、合计 24 MiB、最多 8 张）并返回 `imageRef`，不识别内容。先提交图片与文本取得 `imageRef`，再在同一 `ingest_prd` 提交图片与 `transcript`（`imageRef` 等于 `hash`）。转写属二手来源，覆盖最高 `candidate`，见 [AGENT.md](./AGENT.md#统一输入与证据等级)。
+- Demo 最多 500 文件/16 MiB，不接受符号链接。支持 Vue3 SFC、JS/TS 类型/mock、路由/常见请求、静态 HTML 表单/绑定；不承诺 Vue2、React/TSX、bundle、运行时求值或任意动态调用图，限制保留未知项。
 - 流水线默认离线；URL 需显式允许联网，`--offline/MCP_OFFLINE=1` 不能被 `offline:false` 覆盖。
 - 已移除 `apiDoc/apiDocRef` 及后端比较工具，旧配置须删除对应参数。
 
 ## 4. 生成与核查
 
-让 Agent 按 AGENT.md 完整阅读、补充 `businessAnalysis` 并解决质量阻塞，再以 `qualityMode: "strict"` 发布。工具不隐式调用模型，直接运行只得到静态候选。
+让 Agent 按 AGENT.md 阅读、补充 `businessAnalysis` 并解决阻塞，再以 `qualityMode: "strict"` 发布；工具不隐式调用模型，直接运行只得到静态候选。
+
+先读 `read_analysis` 的 `digest`：一次给出来源、`uiModel`、章节、场景、需求、字段与阻塞；再按 `focus` 取逐字证据。`shape=collection` 的面板按一个查询回显加一个保存建模，按返回值渲染，不逐控件造接口。
 
 最小 `run_pipeline` 输入（默认保存未验证草稿）：
 
@@ -93,14 +97,14 @@ compact 模式先 `ingest_prd` 获取 `prdRef`；`build_contract` 用 `prdRef`�
 ```text
 <输出根>/<project>-<feature>/          # 含连字符时追加 -<12位摘要> 消歧
   <feature>前端接口需求说明书.md
-  分析文件/  # 契约、清单、覆盖、字段/质量审计、latest.json、state/、runs/
+  分析文件/  # 契约/清单/覆盖/字段/质量审计/latest.json；state/ 评审运行；runs/ 历史
 ```
 
 使用返回的 `outputs.document1File`、`featureDirectory`，不手工拼路径。省略 `feature` 时新运行用 `project`，已有目录从 manifest 恢复。
 
 下次提交新来源及 `publication.updateTarget`；无上一响应则传原 `existingFeatureDirectory`。根目录取 `outputs.outputRootDirectory`，不要使用功能目录别名 `outputs.outputDirectory`。
 
-返回 `created/updated/unchanged`；相同内容复用历史，旧两级目录不自动迁移。重生成替换原文档，不合并手工润色；先读旧文件。只清理 manifest 追踪的当前旧比较文件，用户文件和历史保留。
+发布先建目录，再按 manifest 删除本次不再产出的旧生成文件，只留可复用分析文件、用户文件与 `runs/` 历史；`created/updated/unchanged` 表示主文档状态。相同内容复用历史，旧两级目录不自动迁移；重生成替换原文档，不合并手工润色。
 
 ## 6. CLI 批量运行
 
@@ -131,20 +135,20 @@ npx --offline req2spec watch --config req2spec.config.json --offline
 |---|---|
 | `echo` | 连通性，必须传 `message`，原样返回 |
 | `ingest_prd` / `ingest_demo` | 获取 `prdRef/demoRef`、hash |
-| `read_analysis` | 按 ref/view、focus/query、offset/limit 读取 |
+| `read_analysis` | 先 `digest` 读骨架，再按 ref/view、focus/query、offset/limit 取明细 |
 | `build_contract` | 获取 `frontendRef`、清单/审计摘要 |
 | `render_contract_md` | 获取 `document1Ref`，不落盘 |
 | `run_pipeline` | 落盘，返回路径及 `pipelineRef` |
 | `get_review_queue` / `submit_review` | 人工审核队列/提交 |
 
-默认 `MCP_CONTEXT_MODE=compact`（9 工具），引用存于 `MCP_ARTIFACT_DIRECTORY`，默认 `.req2spec/mcp-artifacts`；`full`（8 工具）传完整对象，不使用上述 refs。`read_analysis` 单页最多 12000 字符，沿 `nextOffset` 读完，`focus` 用精确 ID/文件名。引用、分析和状态含敏感材料，妥善保护。
+默认 `MCP_CONTEXT_MODE=compact`（9 工具），引用存于 `MCP_ARTIFACT_DIRECTORY`，默认 `.req2spec/mcp-artifacts`；`full`（8 工具）传完整对象，不使用上述 refs。`read_analysis` 单页最多 12000 字符，沿 `nextOffset` 读完，`focus` 用精确 ID/文件名。产物含敏感材料，妥善保护。
 
 省略 `generatedAt` 使用 `1970-01-01T00:00:00Z`；错误返回 `isError: true` 与 `error: {errorCode,message}`。来源/hash 错误重新 ingest，缺功能回原文补充，不编造证据。
 
 人工审核：
 
 ```powershell
-npx --offline req2spec review --context req2spec-output/广告平台-广告报表/分析文件/review-context.json
+npx --offline req2spec review --context <outputs.reviewContextFile>
 ```
 
 真人填写审核人、原因并确认，再重跑；审核不消除质量阻塞。

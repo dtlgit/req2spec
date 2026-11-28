@@ -4,7 +4,7 @@ import { unzipSync } from "fflate";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { AnalysisError, lineLoc, MAX_FILE_BYTES, sha256 } from "@req2spec/analysis-core";
 
-export const REQUIREMENT_PARSER_VERSION = "office-1";
+export const REQUIREMENT_PARSER_VERSION = "office-3";
 const MAX_OFFICE_BYTES = 16 * 1024 * 1024;
 const MAX_EXPANDED_BYTES = 32 * 1024 * 1024;
 const MAX_XML_BYTES = 8 * 1024 * 1024;

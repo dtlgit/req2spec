@@ -48,7 +48,7 @@ export class ArtifactStore {
 
 export const readAnalysisInputSchema = z.strictObject({
   ref: artifactRefSchema,
-  view: z.enum(["sources", "sections", "scenarios", "needs", "fields", "interactions", "inventory", "endpoints", "field-audit", "quality", "coverage", "review", "document1"]),
+  view: z.enum(["digest", "sources", "sections", "scenarios", "needs", "fields", "interactions", "inventory", "endpoints", "field-audit", "quality", "coverage", "review", "document1"]),
   query: z.string().trim().min(1).max(512).optional().describe("Literal search: whitespace-separated terms must ALL match the same record. Not semantic search. Search narrows retrieval, never establishes coverage."),
   focus: z.string().min(1).max(4096).optional().describe("Exact file, section/scenario ID, inventory ID or endpoint ID. field-audit also accepts requirement ID. Endpoint detail includes complete nested request and response models."),
   offset: z.number().int().nonnegative().default(0),
@@ -108,6 +108,110 @@ function sourceRows(data: Record<string, any>): Row[] {
   return result;
 }
 
+function preview(value: unknown, limit = 160) {
+  const flat = String(value ?? "").replace(/\s+/gu, " ").trim();
+  return flat.length > limit ? `${flat.slice(0, limit)}…` : flat;
+}
+function fieldNames(fields: unknown, prefix = ""): string[] {
+  if (!Array.isArray(fields)) return [];
+  return fields.flatMap((field: any) => {
+    const name = String(field?.name ?? "");
+    if (!name) return [];
+    const at = prefix ? `${prefix}.${name}` : name;
+    if (field?.type === "object") return [at, ...fieldNames(field.children, at)];
+    if (field?.type === "array") return [at, ...fieldNames([field.items], at)];
+    return [at];
+  });
+}
+function requirementDigest(data: Record<string, any>) {
+  const fields = Array.isArray(data.fields) ? data.fields : [];
+  const scopes = new Map<string, { scope: string; direction: string; count: number; paths: string[] }>();
+  for (const field of fields) {
+    const scope = String(field.scope ?? "");
+    const entry = scopes.get(scope) ?? { scope, direction: String(field.direction ?? "unknown"), count: 0, paths: [] };
+    entry.count++;
+    if (entry.paths.length < 8) entry.paths.push((field.path ?? []).join("."));
+    scopes.set(scope, entry);
+  }
+  const ui = data.uiModel;
+  const sections = Array.isArray(data.sections) ? data.sections : [];
+  // Small sources are quoted in full so one digest call can supply verbatim evidence.
+  const verbatim = sections.reduce((sum: number, section: any) => sum + String(section.text ?? "").length, 0) <= 3000;
+  return {
+    kind: "requirements", hash: data.hash, document: data.document,
+    sources: (data.sourceDocuments ?? []).map((item: any) => ({
+      file: item.file, format: item.format, chars: String(item.text ?? "").length,
+      ...(item.derivedFrom ? { derivedFrom: item.derivedFrom.imageRef } : {}),
+    })),
+    images: (data.imageSources ?? []).map((item: any) => ({
+      file: item.file, imageRef: item.ref, width: item.width, height: item.height,
+      transcript: item.transcript ? "bound" : "missing",
+    })),
+    ui: ui ? {
+      shape: ui.shape, containers: ui.containers,
+      groups: (ui.groups ?? []).map((group: any) => ({
+        id: group.id, label: group.label, control: group.control, multiple: group.multiple,
+        options: (group.options ?? []).map((option: any) => `${option.selected === true ? "[x]" : option.selected === false ? "[ ]" : "[?]"}${option.label}`),
+        ...(group.optionCount ? { optionCount: group.optionCount } : {}),
+        loc: group.evidence?.loc, ...(group.sectionId ? { sectionId: group.sectionId } : {}),
+      })),
+    } : { shape: "unknown", groups: [] },
+    sections: sections.map((section: any) => ({
+      id: section.id, category: section.category, heading: section.heading, loc: section.evidence?.loc,
+      chars: String(section.text ?? "").length, preview: verbatim ? String(section.text ?? "") : preview(section.text),
+      ...(section.endpointKey ? { endpointKey: section.endpointKey } : {}),
+      ...(section.needKey ? { needKey: section.needKey } : {}),
+    })),
+    scenarios: (data.frontendScenarios ?? []).map((scenario: any) => ({
+      id: scenario.id, page: scenario.page, loc: scenario.evidence?.loc, text: preview(scenario.description, 120),
+    })),
+    needs: (data.needs ?? []).map((need: any) => ({
+      key: need.key, name: need.name, operation: need.operation, loc: need.evidence?.loc,
+      ...(need.trigger ? { trigger: need.trigger } : {}), ...(need.context?.page ? { page: need.context.page } : {}),
+    })),
+    endpoints: (data.endpoints ?? []).map((endpoint: any) => ({ key: endpoint.key, method: endpoint.method, path: endpoint.path, loc: endpoint.evidence?.loc })),
+    fields: { total: fields.length, byScope: [...scopes.values()] },
+    unknowns: data.unknowns ?? [],
+    verbatim,
+    note: verbatim ? "来源较短，sections[].preview 已是逐字全文：可直接按 loc 引用，无需再读 sources。"
+      : "结构骨架用于规划；引用证据时仍按 loc 从 sources/sections 逐字复制。",
+  };
+}
+function contractDigest(frontend: any, data: Record<string, any>) {
+  const contract = frontend ?? data;
+  const quality = data.quality ?? contract.quality;
+  const ui = contract?.extensions?.["x-ui-model"];
+  return {
+    kind: "contract", project: contract?.meta?.project, prdHash: contract?.meta?.prdHash, demoHash: contract?.meta?.demoHash,
+    ui: ui ? {
+      shape: ui.shape, containers: ui.containers,
+      groups: (ui.groups ?? []).map((group: any) => ({
+        label: group.label, control: group.control, mapped: group.mapped,
+        request: group.requestFields ?? [], response: group.responseFields ?? [],
+      })),
+    } : undefined,
+    endpoints: (contract?.endpoints ?? []).map((endpoint: any) => ({
+      id: endpoint.id, name: endpoint.name, method: endpoint.method, path: endpoint.path,
+      operation: endpoint.extensions?.["x-operation"], status: endpoint.extensions?.["x-requirement-status"],
+      proposed: endpoint.extensions?.["x-proposed"] === true, prdOnly: endpoint.extensions?.["x-prd-only"] === true,
+      purpose: endpoint.extensions?.["x-purpose"],
+      requestFields: fieldNames(endpoint.request?.fields), responseFields: fieldNames(endpoint.response?.fields),
+      openQuestions: (endpoint.openQuestions ?? []).slice(0, 4),
+    })),
+    quality: quality ? {
+      status: quality.status, blocking: quality.summary?.blocking, warnings: quality.summary?.warnings,
+      blockingIssues: (quality.issues ?? []).filter((issue: any) => issue.severity === "blocking")
+        .slice(0, 20).map((issue: any) => ({ code: issue.code, subject: issue.subject, message: issue.message })),
+    } : undefined,
+    coverage: (data.coverage ?? contract.coverage)?.summary,
+    fieldAudit: (data.fieldAudit ?? contract.fieldAudit)?.summary,
+    inventory: (data.apiInventory ?? []).slice(0, 40).map((item: any) => ({
+      id: item.id, name: item.name, status: item.requirementStatus,
+      ...(item.operation ? { operation: item.operation } : {}), ...(item.path ? { path: item.path } : {}),
+    })),
+    note: "摘要用于一次判定边界与阻塞；细节仍按 focus 读取 endpoints / quality / field-audit。",
+  };
+}
 type Selection = { text: string; matchedRecords: number };
 const selections = new WeakMap<ArtifactStore, Map<string, Selection>>();
 function remember(store: ArtifactStore, key: string, value: Selection) {
@@ -131,14 +235,16 @@ export async function readAnalysis(store: ArtifactStore, input: unknown) {
   const data = raw.analysis ?? raw;
   const resolve = async (ref: string | undefined, fallback: any) => ref ? (await store.get(ref)).value : fallback;
   const allowed: Record<Kind, string[]> = {
-    prd: ["sources", "sections", "scenarios", "needs", "fields", "endpoints"],
-    demo: ["sources", "fields", "interactions"], contract: ["inventory", "endpoints", "field-audit", "quality", "coverage"],
+    prd: ["digest", "sources", "sections", "scenarios", "needs", "fields", "endpoints"],
+    demo: ["digest", "sources", "fields", "interactions"], contract: ["digest", "inventory", "endpoints", "field-audit", "quality", "coverage"],
     review: ["review"],
-    pipeline: ["inventory", "endpoints", "field-audit", "quality", "coverage", "review", "document1"],
+    pipeline: ["digest", "inventory", "endpoints", "field-audit", "quality", "coverage", "review", "document1"],
     markdown: ["document1"],
   };
-  if (!allowed[record.kind].includes(parsed.view)) throw new AnalysisError("INVALID_INPUT", "View is not supported by this analysis kind");
-  const front = ["endpoints", "field-audit"].includes(parsed.view)
+  if (!allowed[record.kind].includes(parsed.view)) {
+    throw new AnalysisError("INVALID_INPUT", `View "${parsed.view}" is not supported by this analysis kind (${record.kind}); readable views: ${allowed[record.kind].join(", ")}${record.kind === "prd" ? "; inventory/quality belong to run_pipeline results" : ""}`);
+  }
+  const front = ["digest", "endpoints", "field-audit"].includes(parsed.view)
     ? await resolve(data.frontendRef, data.frontend ?? data) : undefined;
   const frontend = front?.contract ?? front;
   const documents: Record<string, any> = {};
@@ -151,6 +257,16 @@ export async function readAnalysis(store: ArtifactStore, input: unknown) {
   if (!selection) {
     let selected: Row[];
     switch (parsed.view) {
+      case "digest": selected = [{ id: "digest", text: JSON.stringify(record.kind === "prd" ? requirementDigest(data)
+        : record.kind === "demo" ? {
+          kind: "implementation", hash: data.hash,
+          frameworks: (data.frameworks ?? []).map((item: any) => ({ name: item.name, supported: item.supported })),
+          files: data.files ?? [],
+          requests: (data.requests ?? []).map((item: any) => ({ key: item.key, loc: item.evidence?.loc })),
+          interactions: (data.interactions ?? []).map((item: any) => ({ id: item.id, label: item.label, disposition: item.disposition, loc: item.evidence?.loc })),
+          fields: (data.fields ?? []).length, unknowns: data.unknowns ?? [],
+          note: "实现证据摘要；需求范围不受 Demo 限制。",
+        } : contractDigest(frontend, data), null, 2) }]; break;
       case "sources": selected = sourceRows(data); break;
       case "sections": selected = rows(data.sections, "section", parsed.focus); break;
       case "scenarios": selected = rows(data.frontendScenarios, "scenario", parsed.focus); break;
@@ -182,6 +298,9 @@ export async function readAnalysis(store: ArtifactStore, input: unknown) {
   let end = Math.min(parsed.offset + parsed.limit, text.length);
   // Avoid splitting a UTF-16 surrogate pair across retrieval pages.
   if (end < text.length && /[\uD800-\uDBFF]/.test(text[end - 1]!)) end--;
+  // Records are joined by a blank line: end on that boundary so no record is split and re-read.
+  const boundary = end < text.length ? text.indexOf("\n\n", end) : -1;
+  if (boundary >= 0 && boundary + 2 - end <= parsed.limit) end = boundary + 2;
   return readAnalysisOutputSchema.parse({
     ref: parsed.ref, view: parsed.view, matchedRecords, totalChars: text.length, offset: parsed.offset,
     nextOffset: end < text.length ? end : null, complete: end === text.length,

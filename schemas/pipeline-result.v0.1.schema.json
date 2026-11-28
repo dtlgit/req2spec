@@ -1202,6 +1202,33 @@
       ],
       "additionalProperties": false
     },
+    "timings": {
+      "type": "object",
+      "properties": {
+        "parse": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Milliseconds reading and analyzing requirements plus Demo"
+        },
+        "build": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Milliseconds building the contract"
+        },
+        "render": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Milliseconds rendering the Markdown document"
+        }
+      },
+      "required": [
+        "parse",
+        "build",
+        "render"
+      ],
+      "additionalProperties": false,
+      "description": "Per-stage milliseconds for uncached work; a cached stage is near zero, so a slow run shows where the time went"
+    },
     "durationMs": {
       "type": "number",
       "minimum": 0
@@ -1265,6 +1292,25 @@
         "coverageFile": {
           "description": "Source inventory and item-by-item coverage audit in 分析文件. Known-item accounting is not a proof of full semantic understanding.",
           "type": "string"
+        },
+        "analysisFiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Reusable files kept in 分析文件 root: contract, inventory, coverage, field audit and quality audit. Read these when updating instead of re-deriving."
+        },
+        "reviewContextFile": {
+          "type": "string",
+          "description": "Human review context in 分析文件/state; pass it to the review command."
+        },
+        "reviewQueueFile": {
+          "type": "string",
+          "description": "Human review queue in 分析文件/state; confirmations persist in the same state directory."
+        },
+        "runFile": {
+          "type": "string",
+          "description": "Last run metadata in 分析文件/state; cache hits/misses, duration and offline mode."
         }
       },
       "required": [
@@ -1277,7 +1323,11 @@
         "stateDirectory",
         "runDirectory",
         "latestFile",
-        "document1File"
+        "document1File",
+        "analysisFiles",
+        "reviewContextFile",
+        "reviewQueueFile",
+        "runFile"
       ],
       "additionalProperties": false
     },
@@ -1306,7 +1356,7 @@
           "additionalProperties": false
         },
         "removedLegacyFiles": {
-          "description": "Previously generated comparison files removed on an explicit update; immutable history is preserved.",
+          "description": "Previously generated files removed because this run no longer publishes them; manifest-tracked only, immutable history and user files are preserved.",
           "type": "array",
           "items": {
             "type": "string"
@@ -1695,6 +1745,7 @@
                 "type": "string",
                 "enum": [
                   "covered",
+                  "attributed",
                   "candidate",
                   "frontend-only",
                   "context",
@@ -1901,6 +1952,11 @@
               "minimum": 0,
               "maximum": 9007199254740991
             },
+            "attributed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
             "candidate": {
               "type": "integer",
               "minimum": 0,
@@ -1932,6 +1988,7 @@
           "required": [
             "total",
             "covered",
+            "attributed",
             "candidate",
             "frontendOnly",
             "context",
@@ -2284,6 +2341,8 @@
                   "FIELD_NOT_MODELED",
                   "FIELD_FACT_UNCONFIRMED",
                   "SOURCE_LIMITATION",
+                  "NAMING_CONVENTION_DRIFT",
+                  "EVIDENCE_RANGE_LOOSE",
                   "IMAGE_TRANSCRIPT_UNVERIFIED",
                   "IMAGE_REGION_MISSING",
                   "IMAGE_SOURCE_UNREADABLE"
@@ -2547,6 +2606,7 @@
     "review",
     "reviewContext",
     "cache",
+    "timings",
     "durationMs",
     "withinFiveMinutes",
     "offline",

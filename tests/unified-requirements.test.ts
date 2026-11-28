@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { access, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import ExcelJS from "exceljs";
@@ -91,10 +91,10 @@ describe("unified requirements with optional Demo", () => {
     const { result } = first;
     expect(result.frontend.meta.demoHash).toBeUndefined();
     expect(result.coverage.demoHash).toBeUndefined();
-    expect(result.document1).toContain("根据需求材料整理的接口设计稿，未提供 Demo");
+    expect(result.document1).toContain("依据：需求材料（未取得实现证据）");
     expect(result.document1).toContain('"page": 1');
     expect(result.document1).toContain('"total": 12');
-    expect(result.document1).toContain("未提供 Demo，仅记录需求来源，不声明代码使用位置");
+    expect(result.document1).toContain("未取得实现证据，仅记录需求来源");
     expect(result.document1.match(/^## .+$/gm)?.slice(0, 3)).toEqual(["## 文档说明", "## 接口需求总览", "## 前端交互与接口映射"]);
     expect(result.frontend.endpoints[0]?.usage).toEqual([]);
     expect(result.apiInventory.length).toBeGreaterThan(0);
@@ -134,9 +134,20 @@ describe("unified requirements with optional Demo", () => {
     const result = await runPipeline({ project: "product", requirements: { text: markdown },
       outputDirectory: directory });
     expect(result).not.toHaveProperty("document2");
+    expect(result.timings.parse + result.timings.build + result.timings.render).toBeLessThanOrEqual(result.durationMs + 3);
     expect(result.quality.summary.accuracyClaim).toBe("not-measured");
     expect(result.frontend.endpoints[0]?.request.fields.some(field => field.name === "page")).toBe(true);
     expect(result.document1).not.toContain("Demo 源码");
+  });
+
+  it("leaves no output folders behind when the run is rejected", async () => {
+    const directory = await temporary();
+    const outputDirectory = path.join(directory, "out");
+    await expect(runPipeline({ project: "product", requirements: { text: markdown }, outputDirectory,
+      businessAnalysis: { prdHash: `sha256:${"a".repeat(64)}`, requirements: [] } }))
+      .rejects.toThrow(/stale/);
+    await expect(access(path.join(outputDirectory, "product-product"))).rejects.toThrow();
+    await expect(access(outputDirectory)).rejects.toThrow();
   });
 
   it("normalizes DOCX paragraphs/tables and links original positions without fake line numbers", async () => {

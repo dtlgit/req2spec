@@ -39,6 +39,8 @@
               "FIELD_NOT_MODELED",
               "FIELD_FACT_UNCONFIRMED",
               "SOURCE_LIMITATION",
+              "NAMING_CONVENTION_DRIFT",
+              "EVIDENCE_RANGE_LOOSE",
               "IMAGE_TRANSCRIPT_UNVERIFIED",
               "IMAGE_REGION_MISSING",
               "IMAGE_SOURCE_UNREADABLE"

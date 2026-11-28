@@ -39,7 +39,7 @@ describe("incremental document format compatibility", () => {
       const positions = sections.map(section => detail.indexOf(section));
       expect(positions.every(position => position >= 0)).toBe(true);
       expect(positions).toEqual([...positions].sort((a, b) => a - b));
-      expect(detail).toContain("| 来源 / 使用位置 |");
+      expect(detail).toMatch(/\| 来源 \/ 使用位置 \||全部字段来源：/);
     }
     const examples = [...markdown.matchAll(/```json\n([\s\S]*?)\n```/g)].map(match => JSON.parse(match[1]!));
     expect(examples).toContainEqual({ products: [{ product_id: "P001", product_name: "产品A" }] });
@@ -107,6 +107,73 @@ function closeDialog() { visible.value = false; }
     expect(table).not.toContain("click");
   });
 
+  it("keeps one mapping row per page and never presents a requirement document as a usage location", () => {
+    const image = `[IMAGE sha256:${"a".repeat(64)}`;
+    const transcript = [
+      `${image} 区域 14,12,120,24]`, "原文：数据范围", "不确定：无", "",
+      `${image} 区域 238,52,190,26]`, "原文：☑ 剔除代投渠道", "不确定：无", "",
+      `${image} 区域 338,370,126,44]`, "原文：取消　应用", "不确定：无",
+    ].join("\n");
+    const prd = parsePrd(transcript, "截图转写.md");
+    const group = prd.sections.find(section => section.text.includes("数据范围"))!.evidence;
+    const checkbox = prd.sections.find(section => section.text.includes("剔除代投渠道"))!.evidence;
+    const buttons = prd.sections.find(section => section.text.includes("取消"))!.evidence;
+    const businessAnalysis: BusinessAnalysis = { prdHash: prd.hash, requirements: [{
+      id: "save", name: "保存统计口径设置", operation: "update", disposition: "api", reason: "应用按钮提交口径设置",
+      targets: [prd.sections.find(section => section.text.includes("取消"))!.id], evidence: [buttons],
+      frontend: { page: "统计口径设置弹窗", trigger: "点击「应用」按钮", outcome: "口径按所选值保存", preconditions: [], failures: [] },
+      fields: [
+        { scope: "business:save", path: ["dataRange"], type: "object", required: null, nullable: false, enum: [],
+          desc: "数据范围分组", role: "submit", source: "prd", evidence: group, confidence: 0.6, usage: [], direction: "request",
+          design: { sourceLabel: "数据范围", reason: "分组标题" } },
+        { scope: "business:save", path: ["dataRange", "excludeAgencyChannel"], type: "boolean", required: null, nullable: false, enum: [],
+          desc: "是否剔除代投渠道", role: "submit", source: "prd", evidence: checkbox, confidence: 0.6, usage: [], direction: "request",
+          design: { sourceLabel: "剔除代投渠道", reason: "复选框文案" } },
+      ],
+    }] };
+    const contract = buildContract({ project: "广告数据报表", prd, businessAnalysis });
+    const markdown = renderContractMd({ contract }), table = mapping(markdown);
+    expect(contract.endpoints).toHaveLength(1);
+    expect(table.match(/EP-001/g)).toHaveLength(1);
+    expect(table).not.toContain("使用位置（提交输入）");
+    expect(markdown).toContain("未取得实现证据，仅记录需求来源。");
+    expect(markdown).not.toContain("[IMAGE");
+    expect(markdown).not.toContain("sha256:");
+    expect(markdown).not.toContain("未分类原文");
+    expect(markdown).toContain("业务概念：剔除代投渠道");
+  });
+
+  it("defines an identical request/response shape once and drops a constant source column", () => {
+    const text = "# 账户\n## 界面说明\n查询账户时展示 account_id、status 与 level。\n## 交互说明\n保存账户时提交 account_id、status 与 level。";
+    const prd = parsePrd(text);
+    const query = prd.sections.find(section => section.text.includes("查询账户时展示"))!;
+    const save = prd.sections.find(section => section.text.includes("保存账户时提交"))!;
+    const fields = (direction: "request" | "response") => ["account_id", "status", "level"].map(name => ({
+      scope: "business", path: [name], type: "string" as const, required: true, nullable: false, enum: [],
+      desc: name, role: (direction === "request" ? "submit" : "display") as "submit" | "display", source: "prd" as const,
+      evidence: direction === "request" ? save.evidence : query.evidence, confidence: 0.6, usage: [], direction,
+    }));
+    const businessAnalysis: BusinessAnalysis = { prdHash: prd.hash, requirements: [
+      { id: "query", name: "查询账户", operation: "read", disposition: "api", reason: "查询并展示账户字段",
+        targets: [], evidence: [query.evidence],
+        frontend: { page: "账户页", trigger: "进入账户页", outcome: "展示账户字段", preconditions: [], failures: [] },
+        dataNeeds: [{ id: "show", label: "账户字段", direction: "response", fieldPaths: [["account_id"]], evidence: query.evidence }],
+        fields: fields("response") },
+      { id: "save", name: "保存账户", operation: "update", disposition: "api", reason: "保存账户字段",
+        targets: [], evidence: [save.evidence],
+        frontend: { page: "账户页", trigger: "点击保存按钮", outcome: "账户字段保存成功", preconditions: [], failures: [] },
+        dataNeeds: [{ id: "submit", label: "提交账户字段", direction: "request", fieldPaths: [["account_id"]], evidence: save.evidence }],
+        fields: fields("request") },
+    ] };
+    const contract = buildContract({ project: "账户", prd, businessAnalysis });
+    const markdown = renderContractMd({ contract });
+    expect(contract.endpoints).toHaveLength(2);
+    expect(markdown).toMatch(/与 EP-\d{3} 的请求字段同构/);
+    expect(markdown.match(/^\| 参数 \| 类型 \| 必填 \| 说明 \| 约束 \/ 状态 \|$/gm)).toHaveLength(1);
+    expect(markdown).not.toContain("| 来源 / 使用位置 |");
+    expect(markdown).toContain("全部字段来源：");
+  });
+
   it("does not turn standalone request declarations into verified click triggers", async () => {
     const demo = await analyzeDemoSnapshot({ files: new Map([["api.ts", 'fetch("/accounts");']]), hash: sha256("api-only") });
     const contract = buildContract({ project: "账户", prd: parsePrd("# 账户"), demo });
@@ -172,7 +239,6 @@ function closeDialog() { visible.value = false; }
     const first = renderContractMd({ contract: buildContract(input) });
     expect(renderContractMd({ contract: buildContract(input) })).toBe(first);
     expect(headings(first).slice(0, 3)).toEqual(requiredHeadings);
-    expect([...first.matchAll(/^\| 参数 \| 类型 \| (必填|必返) \| 说明 \| 约束 \/ 状态 \| 来源 \/ 使用位置 \|$/gm)])
-      .toHaveLength(2);
+    expect([...first.matchAll(/^\| 参数 \| 类型 \| (必填|必返) \| 说明/gm)]).toHaveLength(2);
   });
 });

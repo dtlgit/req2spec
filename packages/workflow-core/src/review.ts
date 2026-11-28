@@ -73,20 +73,32 @@ function candidates(context: Context): Item[] {
     contract.endpoints.forEach((endpoint, index) => {
       const base = `/endpoints/${index}`;
       const label = `${endpoint.method} ${endpoint.path}`;
-      if (endpoint.parseConfidence === "low" || endpoint.pathConfidence < 0.7 || endpoint.extensions?.["x-proposed"]) {
-        add("endpoint", side, base, label, ["LOW_CONFIDENCE_ENDPOINT"], endpoint.evidence);
-      }
+      const endpointQueued = endpoint.parseConfidence === "low" || endpoint.pathConfidence < 0.7 || endpoint.extensions?.["x-proposed"];
+      // A field-level item must be a decision: parse ambiguity is one, business inference is not.
+      // Inferred fields fold into their endpoint item instead of flooding the queue.
+      const inferred: string[] = [];
       function visit(field: Field, pointer: string, labelPath: string) {
         const reasons = [];
         if (field.confidence < 0.7) reasons.push("LOW_CONFIDENCE_FIELD");
         if (field.parseConfidence === "low") reasons.push("LOW_PARSE_CONFIDENCE");
-        if (reasons.length) add("field", side, pointer, `${label} ${labelPath}`, reasons, field.evidence);
+        // Declared fields are not decisions: the PRD table already names them, and a low parser
+        // confidence is not a business question. Inferred fields fold into their candidate endpoint.
+        // Observed Demo fields keep their own item, because a scalar correction needs a field target.
+        const declared = field.extensions?.["x-prd-only"] === true;
+        const derived = field.extensions?.["x-business-supplement"] === true;
+        if (reasons.includes("LOW_PARSE_CONFIDENCE")) add("field", side, pointer, `${label} ${labelPath}`, reasons, field.evidence);
+        else if (reasons.length && !declared) {
+          if (derived && endpointQueued) inferred.push(labelPath);
+          else add("field", side, pointer, `${label} ${labelPath}`, reasons, field.evidence);
+        }
         if (field.type === "object") field.children.forEach((child, i) => visit(child, `${pointer}/children/${i}`, `${labelPath}.${child.name}`));
         if (field.type === "array") visit(field.items, `${pointer}/items`, `${labelPath}[]`);
         if (field.type === "union") field.variants.forEach((child, i) => visit(child, `${pointer}/variants/${i}`, `${labelPath}|${i}`));
       }
       for (const direction of ["request", "response"] as const) endpoint[direction].fields.forEach((field, i) =>
         visit(field, `${base}/${direction}/fields/${i}`, `${direction}:${field.location ?? ""}:${field.name}`));
+      if (endpointQueued) add("endpoint", side, base, label,
+        ["LOW_CONFIDENCE_ENDPOINT", ...(inferred.length ? [`LOW_CONFIDENCE_FIELDS×${inferred.length}`] : [])], endpoint.evidence);
     });
   }
   context.diff?.differences.forEach((item, index) => {

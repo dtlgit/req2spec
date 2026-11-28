@@ -47,7 +47,7 @@ async function loadConfig(file: string, offline: boolean) {
 }
 async function review(args: string[]) {
   const values = options(args, ["--context", "--decisions", "--by", "--reason"]);
-  if (!values["--context"]) throw new Error("review requires --context <generated review-context.json>");
+  if (!values["--context"]) throw new Error("review requires --context <outputs.reviewContextFile>");
   const context = await json(values["--context"]) as Record<string, unknown>;
   const queue = await getReviewQueue(context);
   if (!queue.pending) { console.log("No pending reviews."); return; }

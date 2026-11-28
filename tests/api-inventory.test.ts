@@ -76,6 +76,15 @@ describe("required API inventory and source reconciliation", () => {
     expect(markdown).not.toContain("/__proposal/");
     expect(markdown).not.toContain("sha256:");
   });
+  it("closes attributed items for review without upgrading their evidence grade", async () => {
+    const value = await supplement();
+    const contract = buildContract(value);
+    const { coverage } = buildCoverage({ ...value, contract });
+    const section = coverage.items.find(item => item.kind === "section" && item.endpointIds.length)!;
+    expect(section.status).toBe("attributed");
+    expect(coverage.items.filter(item => item.kind === "field").every(item => item.status === "attributed")).toBe(true);
+    expect(coverage.summary.attributed).toBeGreaterThan(0);
+  });
   it("keeps an explicit PRD endpoint and identifies unknown-direction fields as pending", async () => {
     const prd = parsePrd(`## POST /accounts
 | 参数 | 类型 | 必填 | 说明 |
@@ -175,7 +184,7 @@ describe("evidence-bound semantic supplements", () => {
     expect(contract.endpoints[0]!.request.fields[0]).toMatchObject({ name: "account_id", confidence: 0.65,
       extensions: { "x-business-supplement": true }, usedAt: [] });
     expect(coverage.items.find(item => item.id === "business:freeze")?.status).toBe("candidate");
-    expect(renderContractMd({ contract })).toContain("Agent 语义补充，待核对");
+    expect(renderContractMd({ contract })).toContain("均由需求依据推导，非源码观测");
     expect(input.businessAnalysis.requirements[0]!.fields[0]!.confidence).toBe(1);
   });
   it.each(["stale", "quote", "line", "field", "substring", "target", "ambiguous", "usage", "duplicate", "no-operation"] as const)(

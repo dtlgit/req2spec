@@ -9,6 +9,8 @@ import { describe, expect, it } from "vitest";
 import { createLogger } from "../packages/mcp-server/src/logger.js";
 import { createServer, executeTool } from "../packages/mcp-server/src/server.js";
 import { startHttpServer } from "../packages/mcp-server/src/http.js";
+import { errorResult } from "../packages/mcp-server/src/errors.js";
+import { pipelineInputSchema } from "../packages/workflow-core/src/pipeline.js";
 
 const createClient = () => new Client({ name: "stage-1-test-client", version: "0.1.0" });
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
@@ -78,6 +80,31 @@ describe("MCP skeleton", () => {
       await client.close();
       await server.close();
     }
+  });
+
+  it("reports the offending input path instead of a generic schema message", () => {
+    const hash = `sha256:${"a".repeat(64)}`;
+    const extra = pipelineInputSchema.safeParse({
+      project: "probe", requirements: { text: "用户在列表页查询广告数据。" },
+      businessAnalysis: { prdHash: hash, requirements: [], fields: [] },
+    });
+    expect(extra.success).toBe(false);
+    const extraBody = errorResult(extra.error, "trace").structuredContent as { error: { errorCode: string; message: string } };
+    expect(extraBody.error.errorCode).toBe("INVALID_INPUT");
+    expect(extraBody.error.message).toContain("businessAnalysis");
+    expect(extraBody.error.message).toContain("fields");
+
+    const missing = pipelineInputSchema.safeParse({
+      project: "probe", requirements: { text: "用户在列表页查询广告数据。" },
+      businessAnalysis: { prdHash: hash, requirements: [{
+        id: "list", name: "查询列表", disposition: "api", reason: "列表页查询",
+        evidence: [{ type: "prd", quote: "查询广告数据", loc: "L1" }],
+        fields: [{ scope: "list", path: ["list"], type: "string" }],
+      }] },
+    });
+    expect(missing.success).toBe(false);
+    const missingBody = errorResult(missing.error, "trace").structuredContent as { error: { message: string } };
+    expect(missingBody.error.message).toContain("requirements[0].fields[0]");
   });
 
   it("sanitizes unexpected errors and does not log sensitive arguments", async () => {
